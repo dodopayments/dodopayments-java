@@ -587,7 +587,7 @@ private constructor(
                     .sleeper(sleeper)
                     .clock(clock)
                     .maxRetries(maxRetries)
-                    .idempotencyHeader("Idempotency-Key")
+                    .idempotencyHeader("X-Idempotency-Key")
                     .build()
 
             val workloadIdentityTokenManager =
