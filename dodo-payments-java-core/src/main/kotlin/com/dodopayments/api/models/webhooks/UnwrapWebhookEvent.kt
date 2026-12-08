@@ -73,6 +73,8 @@ private constructor(
     private val subscriptionOnHold: SubscriptionOnHoldWebhookEvent? = null,
     private val subscriptionPastDue: SubscriptionPastDueWebhookEvent? = null,
     private val subscriptionPaused: SubscriptionPausedWebhookEvent? = null,
+    private val subscriptionPaymentMethodInactive: SubscriptionPaymentMethodInactiveWebhookEvent? =
+        null,
     private val subscriptionPlanChanged: SubscriptionPlanChangedWebhookEvent? = null,
     private val subscriptionRenewed: SubscriptionRenewedWebhookEvent? = null,
     private val subscriptionUnpaused: SubscriptionUnpausedWebhookEvent? = null,
@@ -217,6 +219,10 @@ private constructor(
     fun subscriptionPaused(): Optional<SubscriptionPausedWebhookEvent> =
         Optional.ofNullable(subscriptionPaused)
 
+    fun subscriptionPaymentMethodInactive():
+        Optional<SubscriptionPaymentMethodInactiveWebhookEvent> =
+        Optional.ofNullable(subscriptionPaymentMethodInactive)
+
     fun subscriptionPlanChanged(): Optional<SubscriptionPlanChangedWebhookEvent> =
         Optional.ofNullable(subscriptionPlanChanged)
 
@@ -333,6 +339,8 @@ private constructor(
     fun isSubscriptionPastDue(): Boolean = subscriptionPastDue != null
 
     fun isSubscriptionPaused(): Boolean = subscriptionPaused != null
+
+    fun isSubscriptionPaymentMethodInactive(): Boolean = subscriptionPaymentMethodInactive != null
 
     fun isSubscriptionPlanChanged(): Boolean = subscriptionPlanChanged != null
 
@@ -479,6 +487,9 @@ private constructor(
     fun asSubscriptionPaused(): SubscriptionPausedWebhookEvent =
         subscriptionPaused.getOrThrow("subscriptionPaused")
 
+    fun asSubscriptionPaymentMethodInactive(): SubscriptionPaymentMethodInactiveWebhookEvent =
+        subscriptionPaymentMethodInactive.getOrThrow("subscriptionPaymentMethodInactive")
+
     fun asSubscriptionPlanChanged(): SubscriptionPlanChangedWebhookEvent =
         subscriptionPlanChanged.getOrThrow("subscriptionPlanChanged")
 
@@ -588,6 +599,8 @@ private constructor(
             subscriptionOnHold != null -> visitor.visitSubscriptionOnHold(subscriptionOnHold)
             subscriptionPastDue != null -> visitor.visitSubscriptionPastDue(subscriptionPastDue)
             subscriptionPaused != null -> visitor.visitSubscriptionPaused(subscriptionPaused)
+            subscriptionPaymentMethodInactive != null ->
+                visitor.visitSubscriptionPaymentMethodInactive(subscriptionPaymentMethodInactive)
             subscriptionPlanChanged != null ->
                 visitor.visitSubscriptionPlanChanged(subscriptionPlanChanged)
             subscriptionRenewed != null -> visitor.visitSubscriptionRenewed(subscriptionRenewed)
@@ -863,6 +876,12 @@ private constructor(
                     subscriptionPaused.validate()
                 }
 
+                override fun visitSubscriptionPaymentMethodInactive(
+                    subscriptionPaymentMethodInactive: SubscriptionPaymentMethodInactiveWebhookEvent
+                ) {
+                    subscriptionPaymentMethodInactive.validate()
+                }
+
                 override fun visitSubscriptionPlanChanged(
                     subscriptionPlanChanged: SubscriptionPlanChangedWebhookEvent
                 ) {
@@ -1089,6 +1108,10 @@ private constructor(
                     subscriptionPaused: SubscriptionPausedWebhookEvent
                 ) = subscriptionPaused.validity()
 
+                override fun visitSubscriptionPaymentMethodInactive(
+                    subscriptionPaymentMethodInactive: SubscriptionPaymentMethodInactiveWebhookEvent
+                ) = subscriptionPaymentMethodInactive.validity()
+
                 override fun visitSubscriptionPlanChanged(
                     subscriptionPlanChanged: SubscriptionPlanChangedWebhookEvent
                 ) = subscriptionPlanChanged.validity()
@@ -1170,6 +1193,7 @@ private constructor(
             subscriptionOnHold == other.subscriptionOnHold &&
             subscriptionPastDue == other.subscriptionPastDue &&
             subscriptionPaused == other.subscriptionPaused &&
+            subscriptionPaymentMethodInactive == other.subscriptionPaymentMethodInactive &&
             subscriptionPlanChanged == other.subscriptionPlanChanged &&
             subscriptionRenewed == other.subscriptionRenewed &&
             subscriptionUnpaused == other.subscriptionUnpaused &&
@@ -1230,6 +1254,7 @@ private constructor(
             subscriptionOnHold,
             subscriptionPastDue,
             subscriptionPaused,
+            subscriptionPaymentMethodInactive,
             subscriptionPlanChanged,
             subscriptionRenewed,
             subscriptionUnpaused,
@@ -1309,6 +1334,8 @@ private constructor(
                 "UnwrapWebhookEvent{subscriptionPastDue=$subscriptionPastDue}"
             subscriptionPaused != null ->
                 "UnwrapWebhookEvent{subscriptionPaused=$subscriptionPaused}"
+            subscriptionPaymentMethodInactive != null ->
+                "UnwrapWebhookEvent{subscriptionPaymentMethodInactive=$subscriptionPaymentMethodInactive}"
             subscriptionPlanChanged != null ->
                 "UnwrapWebhookEvent{subscriptionPlanChanged=$subscriptionPlanChanged}"
             subscriptionRenewed != null ->
@@ -1537,6 +1564,14 @@ private constructor(
             UnwrapWebhookEvent(subscriptionPaused = subscriptionPaused)
 
         @JvmStatic
+        fun ofSubscriptionPaymentMethodInactive(
+            subscriptionPaymentMethodInactive: SubscriptionPaymentMethodInactiveWebhookEvent
+        ) =
+            UnwrapWebhookEvent(
+                subscriptionPaymentMethodInactive = subscriptionPaymentMethodInactive
+            )
+
+        @JvmStatic
         fun ofSubscriptionPlanChanged(
             subscriptionPlanChanged: SubscriptionPlanChangedWebhookEvent
         ) = UnwrapWebhookEvent(subscriptionPlanChanged = subscriptionPlanChanged)
@@ -1684,6 +1719,10 @@ private constructor(
         fun visitSubscriptionPastDue(subscriptionPastDue: SubscriptionPastDueWebhookEvent): T
 
         fun visitSubscriptionPaused(subscriptionPaused: SubscriptionPausedWebhookEvent): T
+
+        fun visitSubscriptionPaymentMethodInactive(
+            subscriptionPaymentMethodInactive: SubscriptionPaymentMethodInactiveWebhookEvent
+        ): T
 
         fun visitSubscriptionPlanChanged(
             subscriptionPlanChanged: SubscriptionPlanChangedWebhookEvent
@@ -2003,6 +2042,15 @@ private constructor(
                         ?.let { UnwrapWebhookEvent(subscriptionPaused = it, _json = json) }
                         ?: UnwrapWebhookEvent(_json = json)
                 }
+                "subscription.payment_method_inactive" -> {
+                    return tryDeserialize(
+                            node,
+                            jacksonTypeRef<SubscriptionPaymentMethodInactiveWebhookEvent>(),
+                        )
+                        ?.let {
+                            UnwrapWebhookEvent(subscriptionPaymentMethodInactive = it, _json = json)
+                        } ?: UnwrapWebhookEvent(_json = json)
+                }
                 "subscription.plan_changed" -> {
                     return tryDeserialize(
                             node,
@@ -2114,6 +2162,8 @@ private constructor(
                 value.subscriptionPastDue != null ->
                     generator.writeObject(value.subscriptionPastDue)
                 value.subscriptionPaused != null -> generator.writeObject(value.subscriptionPaused)
+                value.subscriptionPaymentMethodInactive != null ->
+                    generator.writeObject(value.subscriptionPaymentMethodInactive)
                 value.subscriptionPlanChanged != null ->
                     generator.writeObject(value.subscriptionPlanChanged)
                 value.subscriptionRenewed != null ->

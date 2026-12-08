@@ -26,6 +26,8 @@ import com.dodopayments.api.models.brands.BrandRetrieveParams
 import com.dodopayments.api.models.brands.BrandUpdateImagesParams
 import com.dodopayments.api.models.brands.BrandUpdateImagesResponse
 import com.dodopayments.api.models.brands.BrandUpdateParams
+import com.dodopayments.api.services.blocking.brands.PolicyService
+import com.dodopayments.api.services.blocking.brands.PolicyServiceImpl
 import java.util.function.Consumer
 import kotlin.jvm.optionals.getOrNull
 
@@ -36,10 +38,14 @@ class BrandServiceImpl internal constructor(private val clientOptions: ClientOpt
         WithRawResponseImpl(clientOptions)
     }
 
+    private val policies: PolicyService by lazy { PolicyServiceImpl(clientOptions) }
+
     override fun withRawResponse(): BrandService.WithRawResponse = withRawResponse
 
     override fun withOptions(modifier: Consumer<ClientOptions.Builder>): BrandService =
         BrandServiceImpl(clientOptions.toBuilder().apply(modifier::accept).build())
+
+    override fun policies(): PolicyService = policies
 
     override fun create(params: BrandCreateParams, requestOptions: RequestOptions): Brand =
         // post /brands
@@ -77,12 +83,18 @@ class BrandServiceImpl internal constructor(private val clientOptions: ClientOpt
         private val errorHandler: Handler<HttpResponse> =
             errorHandler(errorBodyHandler(clientOptions.jsonMapper))
 
+        private val policies: PolicyService.WithRawResponse by lazy {
+            PolicyServiceImpl.WithRawResponseImpl(clientOptions)
+        }
+
         override fun withOptions(
             modifier: Consumer<ClientOptions.Builder>
         ): BrandService.WithRawResponse =
             BrandServiceImpl.WithRawResponseImpl(
                 clientOptions.toBuilder().apply(modifier::accept).build()
             )
+
+        override fun policies(): PolicyService.WithRawResponse = policies
 
         private val createHandler: Handler<Brand> = jsonHandler<Brand>(clientOptions.jsonMapper)
 

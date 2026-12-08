@@ -191,6 +191,7 @@ private constructor(
     private constructor(
         private val paymentMethod: JsonField<PaymentMethod>,
         private val paymentMethodId: JsonField<String>,
+        private val vaultStored: JsonField<Boolean>,
         private val card: JsonField<Card>,
         private val lastUsedAt: JsonField<OffsetDateTime>,
         private val paymentMethodType: JsonField<PaymentMethodTypes>,
@@ -206,6 +207,9 @@ private constructor(
             @JsonProperty("payment_method_id")
             @ExcludeMissing
             paymentMethodId: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("vault_stored")
+            @ExcludeMissing
+            vaultStored: JsonField<Boolean> = JsonMissing.of(),
             @JsonProperty("card") @ExcludeMissing card: JsonField<Card> = JsonMissing.of(),
             @JsonProperty("last_used_at")
             @ExcludeMissing
@@ -219,6 +223,7 @@ private constructor(
         ) : this(
             paymentMethod,
             paymentMethodId,
+            vaultStored,
             card,
             lastUsedAt,
             paymentMethodType,
@@ -239,6 +244,19 @@ private constructor(
         fun paymentMethodId(): String = paymentMethodId.getRequired("payment_method_id")
 
         /**
+         * False for a card that is saved without its card number, only with its mandate (RBI
+         * card-on-file rules for cards issued in India). Renewals and other merchant-initiated
+         * charges can use it. A payment that the customer starts cannot: the customer must enter
+         * the card details again. True for every other saved payment method.
+         *
+         * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or is
+         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         */
+        fun vaultStored(): Boolean = vaultStored.getRequired("vault_stored")
+
+        /**
+         * The card behind a payment method, as a succeeded payment recorded it.
+         *
          * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g.
          *   if the server responded with an unexpected value).
          */
@@ -287,6 +305,15 @@ private constructor(
         @JsonProperty("payment_method_id")
         @ExcludeMissing
         fun _paymentMethodId(): JsonField<String> = paymentMethodId
+
+        /**
+         * Returns the raw JSON value of [vaultStored].
+         *
+         * Unlike [vaultStored], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("vault_stored")
+        @ExcludeMissing
+        fun _vaultStored(): JsonField<Boolean> = vaultStored
 
         /**
          * Returns the raw JSON value of [card].
@@ -345,6 +372,7 @@ private constructor(
              * ```java
              * .paymentMethod()
              * .paymentMethodId()
+             * .vaultStored()
              * ```
              */
             @JvmStatic fun builder() = Builder()
@@ -355,6 +383,7 @@ private constructor(
 
             private var paymentMethod: JsonField<PaymentMethod>? = null
             private var paymentMethodId: JsonField<String>? = null
+            private var vaultStored: JsonField<Boolean>? = null
             private var card: JsonField<Card> = JsonMissing.of()
             private var lastUsedAt: JsonField<OffsetDateTime> = JsonMissing.of()
             private var paymentMethodType: JsonField<PaymentMethodTypes> = JsonMissing.of()
@@ -365,6 +394,7 @@ private constructor(
             internal fun from(item: Item) = apply {
                 paymentMethod = item.paymentMethod
                 paymentMethodId = item.paymentMethodId
+                vaultStored = item.vaultStored
                 card = item.card
                 lastUsedAt = item.lastUsedAt
                 paymentMethodType = item.paymentMethodType
@@ -400,6 +430,26 @@ private constructor(
                 this.paymentMethodId = paymentMethodId
             }
 
+            /**
+             * False for a card that is saved without its card number, only with its mandate (RBI
+             * card-on-file rules for cards issued in India). Renewals and other merchant-initiated
+             * charges can use it. A payment that the customer starts cannot: the customer must
+             * enter the card details again. True for every other saved payment method.
+             */
+            fun vaultStored(vaultStored: Boolean) = vaultStored(JsonField.of(vaultStored))
+
+            /**
+             * Sets [Builder.vaultStored] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.vaultStored] with a well-typed [Boolean] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun vaultStored(vaultStored: JsonField<Boolean>) = apply {
+                this.vaultStored = vaultStored
+            }
+
+            /** The card behind a payment method, as a succeeded payment recorded it. */
             fun card(card: Card?) = card(JsonField.ofNullable(card))
 
             /** Alias for calling [Builder.card] with `card.orElse(null)`. */
@@ -513,6 +563,7 @@ private constructor(
              * ```java
              * .paymentMethod()
              * .paymentMethodId()
+             * .vaultStored()
              * ```
              *
              * @throws IllegalStateException if any required field is unset.
@@ -521,6 +572,7 @@ private constructor(
                 Item(
                     checkRequired("paymentMethod", paymentMethod),
                     checkRequired("paymentMethodId", paymentMethodId),
+                    checkRequired("vaultStored", vaultStored),
                     card,
                     lastUsedAt,
                     paymentMethodType,
@@ -547,6 +599,7 @@ private constructor(
 
             paymentMethod().validate()
             paymentMethodId()
+            vaultStored()
             card().ifPresent { it.validate() }
             lastUsedAt()
             paymentMethodType().ifPresent { it.validate() }
@@ -572,6 +625,7 @@ private constructor(
         internal fun validity(): Int =
             (paymentMethod.asKnown().getOrNull()?.validity() ?: 0) +
                 (if (paymentMethodId.asKnown().isPresent) 1 else 0) +
+                (if (vaultStored.asKnown().isPresent) 1 else 0) +
                 (card.asKnown().getOrNull()?.validity() ?: 0) +
                 (if (lastUsedAt.asKnown().isPresent) 1 else 0) +
                 (paymentMethodType.asKnown().getOrNull()?.validity() ?: 0) +
@@ -796,6 +850,7 @@ private constructor(
             override fun toString() = value.toString()
         }
 
+        /** The card behind a payment method, as a succeeded payment recorded it. */
         class Card
         @JsonCreator(mode = JsonCreator.Mode.DISABLED)
         private constructor(
@@ -1258,6 +1313,7 @@ private constructor(
             return other is Item &&
                 paymentMethod == other.paymentMethod &&
                 paymentMethodId == other.paymentMethodId &&
+                vaultStored == other.vaultStored &&
                 card == other.card &&
                 lastUsedAt == other.lastUsedAt &&
                 paymentMethodType == other.paymentMethodType &&
@@ -1269,6 +1325,7 @@ private constructor(
             Objects.hash(
                 paymentMethod,
                 paymentMethodId,
+                vaultStored,
                 card,
                 lastUsedAt,
                 paymentMethodType,
@@ -1280,7 +1337,7 @@ private constructor(
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Item{paymentMethod=$paymentMethod, paymentMethodId=$paymentMethodId, card=$card, lastUsedAt=$lastUsedAt, paymentMethodType=$paymentMethodType, recurringEnabled=$recurringEnabled, additionalProperties=$additionalProperties}"
+            "Item{paymentMethod=$paymentMethod, paymentMethodId=$paymentMethodId, vaultStored=$vaultStored, card=$card, lastUsedAt=$lastUsedAt, paymentMethodType=$paymentMethodType, recurringEnabled=$recurringEnabled, additionalProperties=$additionalProperties}"
     }
 
     override fun equals(other: Any?): Boolean {
