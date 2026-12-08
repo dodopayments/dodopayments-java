@@ -20,8 +20,11 @@ import kotlin.jvm.optionals.getOrNull
 class CheckoutSessionCustomization
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(
+    private val checkoutVariant: JsonField<CheckoutVariant>,
     private val forceLanguage: JsonField<String>,
     private val paymentMethodLayout: JsonField<PaymentMethodLayout>,
+    private val showInlineDiscountInput: JsonField<Boolean>,
+    private val showNonExpressPaymentMethods: JsonField<Boolean>,
     private val showOnDemandTag: JsonField<Boolean>,
     private val showOrderDetails: JsonField<Boolean>,
     private val theme: JsonField<Theme>,
@@ -31,12 +34,21 @@ private constructor(
 
     @JsonCreator
     private constructor(
+        @JsonProperty("checkout_variant")
+        @ExcludeMissing
+        checkoutVariant: JsonField<CheckoutVariant> = JsonMissing.of(),
         @JsonProperty("force_language")
         @ExcludeMissing
         forceLanguage: JsonField<String> = JsonMissing.of(),
         @JsonProperty("payment_method_layout")
         @ExcludeMissing
         paymentMethodLayout: JsonField<PaymentMethodLayout> = JsonMissing.of(),
+        @JsonProperty("show_inline_discount_input")
+        @ExcludeMissing
+        showInlineDiscountInput: JsonField<Boolean> = JsonMissing.of(),
+        @JsonProperty("show_non_express_payment_methods")
+        @ExcludeMissing
+        showNonExpressPaymentMethods: JsonField<Boolean> = JsonMissing.of(),
         @JsonProperty("show_on_demand_tag")
         @ExcludeMissing
         showOnDemandTag: JsonField<Boolean> = JsonMissing.of(),
@@ -48,14 +60,29 @@ private constructor(
         @ExcludeMissing
         themeConfig: JsonField<ThemeConfig> = JsonMissing.of(),
     ) : this(
+        checkoutVariant,
         forceLanguage,
         paymentMethodLayout,
+        showInlineDiscountInput,
+        showNonExpressPaymentMethods,
         showOnDemandTag,
         showOrderDetails,
         theme,
         themeConfig,
         mutableMapOf(),
     )
+
+    /**
+     * Which checkout the buyer sees. `express` always uses the single-page checkout, whatever the
+     * value of `feature_flags.single_page`.
+     *
+     * Default is `standard`
+     *
+     * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g. if
+     *   the server responded with an unexpected value).
+     */
+    fun checkoutVariant(): Optional<CheckoutVariant> =
+        checkoutVariant.getOptional("checkout_variant")
 
     /**
      * Force the checkout interface to render in a specific language (e.g. `en`, `es`)
@@ -66,16 +93,42 @@ private constructor(
     fun forceLanguage(): Optional<String> = forceLanguage.getOptional("force_language")
 
     /**
-     * How a single-page checkout shows the payment methods. You can set it only when
-     * `feature_flags.single_page` is true.
+     * How a single-page checkout shows the payment methods. Set it only with
+     * `feature_flags.single_page: true`. Otherwise, Dodo Payments can ignore it or refuse the
+     * request.
      *
-     * Default is `accordion`.
+     * If you do not set it, Dodo Payments selects the layout.
      *
      * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g. if
      *   the server responded with an unexpected value).
      */
     fun paymentMethodLayout(): Optional<PaymentMethodLayout> =
         paymentMethodLayout.getOptional("payment_method_layout")
+
+    /**
+     * Show a discount code field in an inline single-page checkout. Inline checkouts have no order
+     * summary, so the field is off unless you enable it here. It has no effect when
+     * `feature_flags.allow_discount_code` is false, or outside an inline single-page checkout.
+     *
+     * Default is false
+     *
+     * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g. if
+     *   the server responded with an unexpected value).
+     */
+    fun showInlineDiscountInput(): Optional<Boolean> =
+        showInlineDiscountInput.getOptional("show_inline_discount_input")
+
+    /**
+     * Show the payment methods that are not express (wallet) methods in an express checkout. It has
+     * no effect when `checkout_variant` is `standard`.
+     *
+     * Default is true
+     *
+     * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g. if
+     *   the server responded with an unexpected value).
+     */
+    fun showNonExpressPaymentMethods(): Optional<Boolean> =
+        showNonExpressPaymentMethods.getOptional("show_non_express_payment_methods")
 
     /**
      * Show on demand tag
@@ -116,6 +169,15 @@ private constructor(
     fun themeConfig(): Optional<ThemeConfig> = themeConfig.getOptional("theme_config")
 
     /**
+     * Returns the raw JSON value of [checkoutVariant].
+     *
+     * Unlike [checkoutVariant], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("checkout_variant")
+    @ExcludeMissing
+    fun _checkoutVariant(): JsonField<CheckoutVariant> = checkoutVariant
+
+    /**
      * Returns the raw JSON value of [forceLanguage].
      *
      * Unlike [forceLanguage], this method doesn't throw if the JSON field has an unexpected type.
@@ -133,6 +195,26 @@ private constructor(
     @JsonProperty("payment_method_layout")
     @ExcludeMissing
     fun _paymentMethodLayout(): JsonField<PaymentMethodLayout> = paymentMethodLayout
+
+    /**
+     * Returns the raw JSON value of [showInlineDiscountInput].
+     *
+     * Unlike [showInlineDiscountInput], this method doesn't throw if the JSON field has an
+     * unexpected type.
+     */
+    @JsonProperty("show_inline_discount_input")
+    @ExcludeMissing
+    fun _showInlineDiscountInput(): JsonField<Boolean> = showInlineDiscountInput
+
+    /**
+     * Returns the raw JSON value of [showNonExpressPaymentMethods].
+     *
+     * Unlike [showNonExpressPaymentMethods], this method doesn't throw if the JSON field has an
+     * unexpected type.
+     */
+    @JsonProperty("show_non_express_payment_methods")
+    @ExcludeMissing
+    fun _showNonExpressPaymentMethods(): JsonField<Boolean> = showNonExpressPaymentMethods
 
     /**
      * Returns the raw JSON value of [showOnDemandTag].
@@ -192,8 +274,11 @@ private constructor(
     /** A builder for [CheckoutSessionCustomization]. */
     class Builder internal constructor() {
 
+        private var checkoutVariant: JsonField<CheckoutVariant> = JsonMissing.of()
         private var forceLanguage: JsonField<String> = JsonMissing.of()
         private var paymentMethodLayout: JsonField<PaymentMethodLayout> = JsonMissing.of()
+        private var showInlineDiscountInput: JsonField<Boolean> = JsonMissing.of()
+        private var showNonExpressPaymentMethods: JsonField<Boolean> = JsonMissing.of()
         private var showOnDemandTag: JsonField<Boolean> = JsonMissing.of()
         private var showOrderDetails: JsonField<Boolean> = JsonMissing.of()
         private var theme: JsonField<Theme> = JsonMissing.of()
@@ -202,13 +287,36 @@ private constructor(
 
         @JvmSynthetic
         internal fun from(checkoutSessionCustomization: CheckoutSessionCustomization) = apply {
+            checkoutVariant = checkoutSessionCustomization.checkoutVariant
             forceLanguage = checkoutSessionCustomization.forceLanguage
             paymentMethodLayout = checkoutSessionCustomization.paymentMethodLayout
+            showInlineDiscountInput = checkoutSessionCustomization.showInlineDiscountInput
+            showNonExpressPaymentMethods = checkoutSessionCustomization.showNonExpressPaymentMethods
             showOnDemandTag = checkoutSessionCustomization.showOnDemandTag
             showOrderDetails = checkoutSessionCustomization.showOrderDetails
             theme = checkoutSessionCustomization.theme
             themeConfig = checkoutSessionCustomization.themeConfig
             additionalProperties = checkoutSessionCustomization.additionalProperties.toMutableMap()
+        }
+
+        /**
+         * Which checkout the buyer sees. `express` always uses the single-page checkout, whatever
+         * the value of `feature_flags.single_page`.
+         *
+         * Default is `standard`
+         */
+        fun checkoutVariant(checkoutVariant: CheckoutVariant) =
+            checkoutVariant(JsonField.of(checkoutVariant))
+
+        /**
+         * Sets [Builder.checkoutVariant] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.checkoutVariant] with a well-typed [CheckoutVariant]
+         * value instead. This method is primarily for setting the field to an undocumented or not
+         * yet supported value.
+         */
+        fun checkoutVariant(checkoutVariant: JsonField<CheckoutVariant>) = apply {
+            this.checkoutVariant = checkoutVariant
         }
 
         /** Force the checkout interface to render in a specific language (e.g. `en`, `es`) */
@@ -231,10 +339,11 @@ private constructor(
         }
 
         /**
-         * How a single-page checkout shows the payment methods. You can set it only when
-         * `feature_flags.single_page` is true.
+         * How a single-page checkout shows the payment methods. Set it only with
+         * `feature_flags.single_page: true`. Otherwise, Dodo Payments can ignore it or refuse the
+         * request.
          *
-         * Default is `accordion`.
+         * If you do not set it, Dodo Payments selects the layout.
          */
         fun paymentMethodLayout(paymentMethodLayout: PaymentMethodLayout?) =
             paymentMethodLayout(JsonField.ofNullable(paymentMethodLayout))
@@ -254,6 +363,47 @@ private constructor(
          */
         fun paymentMethodLayout(paymentMethodLayout: JsonField<PaymentMethodLayout>) = apply {
             this.paymentMethodLayout = paymentMethodLayout
+        }
+
+        /**
+         * Show a discount code field in an inline single-page checkout. Inline checkouts have no
+         * order summary, so the field is off unless you enable it here. It has no effect when
+         * `feature_flags.allow_discount_code` is false, or outside an inline single-page checkout.
+         *
+         * Default is false
+         */
+        fun showInlineDiscountInput(showInlineDiscountInput: Boolean) =
+            showInlineDiscountInput(JsonField.of(showInlineDiscountInput))
+
+        /**
+         * Sets [Builder.showInlineDiscountInput] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.showInlineDiscountInput] with a well-typed [Boolean]
+         * value instead. This method is primarily for setting the field to an undocumented or not
+         * yet supported value.
+         */
+        fun showInlineDiscountInput(showInlineDiscountInput: JsonField<Boolean>) = apply {
+            this.showInlineDiscountInput = showInlineDiscountInput
+        }
+
+        /**
+         * Show the payment methods that are not express (wallet) methods in an express checkout. It
+         * has no effect when `checkout_variant` is `standard`.
+         *
+         * Default is true
+         */
+        fun showNonExpressPaymentMethods(showNonExpressPaymentMethods: Boolean) =
+            showNonExpressPaymentMethods(JsonField.of(showNonExpressPaymentMethods))
+
+        /**
+         * Sets [Builder.showNonExpressPaymentMethods] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.showNonExpressPaymentMethods] with a well-typed
+         * [Boolean] value instead. This method is primarily for setting the field to an
+         * undocumented or not yet supported value.
+         */
+        fun showNonExpressPaymentMethods(showNonExpressPaymentMethods: JsonField<Boolean>) = apply {
+            this.showNonExpressPaymentMethods = showNonExpressPaymentMethods
         }
 
         /**
@@ -355,8 +505,11 @@ private constructor(
          */
         fun build(): CheckoutSessionCustomization =
             CheckoutSessionCustomization(
+                checkoutVariant,
                 forceLanguage,
                 paymentMethodLayout,
+                showInlineDiscountInput,
+                showNonExpressPaymentMethods,
                 showOnDemandTag,
                 showOrderDetails,
                 theme,
@@ -380,8 +533,11 @@ private constructor(
             return@apply
         }
 
+        checkoutVariant().ifPresent { it.validate() }
         forceLanguage()
         paymentMethodLayout().ifPresent { it.validate() }
+        showInlineDiscountInput()
+        showNonExpressPaymentMethods()
         showOnDemandTag()
         showOrderDetails()
         theme().ifPresent { it.validate() }
@@ -404,18 +560,168 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        (if (forceLanguage.asKnown().isPresent) 1 else 0) +
+        (checkoutVariant.asKnown().getOrNull()?.validity() ?: 0) +
+            (if (forceLanguage.asKnown().isPresent) 1 else 0) +
             (paymentMethodLayout.asKnown().getOrNull()?.validity() ?: 0) +
+            (if (showInlineDiscountInput.asKnown().isPresent) 1 else 0) +
+            (if (showNonExpressPaymentMethods.asKnown().isPresent) 1 else 0) +
             (if (showOnDemandTag.asKnown().isPresent) 1 else 0) +
             (if (showOrderDetails.asKnown().isPresent) 1 else 0) +
             (theme.asKnown().getOrNull()?.validity() ?: 0) +
             (themeConfig.asKnown().getOrNull()?.validity() ?: 0)
 
     /**
-     * How a single-page checkout shows the payment methods. You can set it only when
-     * `feature_flags.single_page` is true.
+     * Which checkout the buyer sees. `express` always uses the single-page checkout, whatever the
+     * value of `feature_flags.single_page`.
      *
-     * Default is `accordion`.
+     * Default is `standard`
+     */
+    class CheckoutVariant @JsonCreator private constructor(private val value: JsonField<String>) :
+        Enum {
+
+        /**
+         * Returns this class instance's raw value.
+         *
+         * This is usually only useful if this instance was deserialized from data that doesn't
+         * match any known member, and you want to know that value. For example, if the SDK is on an
+         * older version than the API, then the API may respond with new members that the SDK is
+         * unaware of.
+         */
+        @com.fasterxml.jackson.annotation.JsonValue fun _value(): JsonField<String> = value
+
+        companion object {
+
+            @JvmField val STANDARD = of("standard")
+
+            @JvmField val EXPRESS = of("express")
+
+            @JvmStatic fun of(value: String) = CheckoutVariant(JsonField.of(value))
+        }
+
+        /** An enum containing [CheckoutVariant]'s known values. */
+        enum class Known {
+            STANDARD,
+            EXPRESS,
+        }
+
+        /**
+         * An enum containing [CheckoutVariant]'s known values, as well as an [_UNKNOWN] member.
+         *
+         * An instance of [CheckoutVariant] can contain an unknown value in a couple of cases:
+         * - It was deserialized from data that doesn't match any known member. For example, if the
+         *   SDK is on an older version than the API, then the API may respond with new members that
+         *   the SDK is unaware of.
+         * - It was constructed with an arbitrary value using the [of] method.
+         */
+        enum class Value {
+            STANDARD,
+            EXPRESS,
+            /**
+             * An enum member indicating that [CheckoutVariant] was instantiated with an unknown
+             * value.
+             */
+            _UNKNOWN,
+        }
+
+        /**
+         * Returns an enum member corresponding to this class instance's value, or [Value._UNKNOWN]
+         * if the class was instantiated with an unknown value.
+         *
+         * Use the [known] method instead if you're certain the value is always known or if you want
+         * to throw for the unknown case.
+         */
+        fun value(): Value =
+            when (this) {
+                STANDARD -> Value.STANDARD
+                EXPRESS -> Value.EXPRESS
+                else -> Value._UNKNOWN
+            }
+
+        /**
+         * Returns an enum member corresponding to this class instance's value.
+         *
+         * Use the [value] method instead if you're uncertain the value is always known and don't
+         * want to throw for the unknown case.
+         *
+         * @throws DodoPaymentsInvalidDataException if this class instance's value is a not a known
+         *   member.
+         */
+        fun known(): Known =
+            when (this) {
+                STANDARD -> Known.STANDARD
+                EXPRESS -> Known.EXPRESS
+                else -> throw DodoPaymentsInvalidDataException("Unknown CheckoutVariant: $value")
+            }
+
+        /**
+         * Returns this class instance's primitive wire representation.
+         *
+         * This differs from the [toString] method because that method is primarily for debugging
+         * and generally doesn't throw.
+         *
+         * @throws DodoPaymentsInvalidDataException if this class instance's value does not have the
+         *   expected primitive type.
+         */
+        fun asString(): String =
+            _value().asString().orElseThrow {
+                DodoPaymentsInvalidDataException("Value is not a String")
+            }
+
+        private var validated: Boolean = false
+
+        /**
+         * Validates that the types of all values in this object match their expected types
+         * recursively.
+         *
+         * This method is _not_ forwards compatible with new types from the API for existing fields.
+         *
+         * @throws DodoPaymentsInvalidDataException if any value type in this object doesn't match
+         *   its expected type.
+         */
+        fun validate(): CheckoutVariant = apply {
+            if (validated) {
+                return@apply
+            }
+
+            known()
+            validated = true
+        }
+
+        fun isValid(): Boolean =
+            try {
+                validate()
+                true
+            } catch (e: DodoPaymentsInvalidDataException) {
+                false
+            }
+
+        /**
+         * Returns a score indicating how many valid values are contained in this object
+         * recursively.
+         *
+         * Used for best match union deserialization.
+         */
+        @JvmSynthetic internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
+
+        override fun equals(other: Any?): Boolean {
+            if (this === other) {
+                return true
+            }
+
+            return other is CheckoutVariant && value == other.value
+        }
+
+        override fun hashCode() = value.hashCode()
+
+        override fun toString() = value.toString()
+    }
+
+    /**
+     * How a single-page checkout shows the payment methods. Set it only with
+     * `feature_flags.single_page: true`. Otherwise, Dodo Payments can ignore it or refuse the
+     * request.
+     *
+     * If you do not set it, Dodo Payments selects the layout.
      */
     class PaymentMethodLayout
     @JsonCreator
@@ -712,8 +1018,11 @@ private constructor(
         }
 
         return other is CheckoutSessionCustomization &&
+            checkoutVariant == other.checkoutVariant &&
             forceLanguage == other.forceLanguage &&
             paymentMethodLayout == other.paymentMethodLayout &&
+            showInlineDiscountInput == other.showInlineDiscountInput &&
+            showNonExpressPaymentMethods == other.showNonExpressPaymentMethods &&
             showOnDemandTag == other.showOnDemandTag &&
             showOrderDetails == other.showOrderDetails &&
             theme == other.theme &&
@@ -723,8 +1032,11 @@ private constructor(
 
     private val hashCode: Int by lazy {
         Objects.hash(
+            checkoutVariant,
             forceLanguage,
             paymentMethodLayout,
+            showInlineDiscountInput,
+            showNonExpressPaymentMethods,
             showOnDemandTag,
             showOrderDetails,
             theme,
@@ -736,5 +1048,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "CheckoutSessionCustomization{forceLanguage=$forceLanguage, paymentMethodLayout=$paymentMethodLayout, showOnDemandTag=$showOnDemandTag, showOrderDetails=$showOrderDetails, theme=$theme, themeConfig=$themeConfig, additionalProperties=$additionalProperties}"
+        "CheckoutSessionCustomization{checkoutVariant=$checkoutVariant, forceLanguage=$forceLanguage, paymentMethodLayout=$paymentMethodLayout, showInlineDiscountInput=$showInlineDiscountInput, showNonExpressPaymentMethods=$showNonExpressPaymentMethods, showOnDemandTag=$showOnDemandTag, showOrderDetails=$showOrderDetails, theme=$theme, themeConfig=$themeConfig, additionalProperties=$additionalProperties}"
 }

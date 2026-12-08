@@ -13,8 +13,11 @@ internal class CheckoutSessionCustomizationTest {
     fun create() {
         val checkoutSessionCustomization =
             CheckoutSessionCustomization.builder()
+                .checkoutVariant(CheckoutSessionCustomization.CheckoutVariant.STANDARD)
                 .forceLanguage("force_language")
                 .paymentMethodLayout(CheckoutSessionCustomization.PaymentMethodLayout.ACCORDION)
+                .showInlineDiscountInput(true)
+                .showNonExpressPaymentMethods(true)
                 .showOnDemandTag(true)
                 .showOrderDetails(true)
                 .theme(CheckoutSessionCustomization.Theme.DARK)
@@ -70,9 +73,13 @@ internal class CheckoutSessionCustomizationTest {
                 )
                 .build()
 
+        assertThat(checkoutSessionCustomization.checkoutVariant())
+            .contains(CheckoutSessionCustomization.CheckoutVariant.STANDARD)
         assertThat(checkoutSessionCustomization.forceLanguage()).contains("force_language")
         assertThat(checkoutSessionCustomization.paymentMethodLayout())
             .contains(CheckoutSessionCustomization.PaymentMethodLayout.ACCORDION)
+        assertThat(checkoutSessionCustomization.showInlineDiscountInput()).contains(true)
+        assertThat(checkoutSessionCustomization.showNonExpressPaymentMethods()).contains(true)
         assertThat(checkoutSessionCustomization.showOnDemandTag()).contains(true)
         assertThat(checkoutSessionCustomization.showOrderDetails()).contains(true)
         assertThat(checkoutSessionCustomization.theme())
@@ -135,8 +142,11 @@ internal class CheckoutSessionCustomizationTest {
         val jsonMapper = jsonMapper()
         val checkoutSessionCustomization =
             CheckoutSessionCustomization.builder()
+                .checkoutVariant(CheckoutSessionCustomization.CheckoutVariant.STANDARD)
                 .forceLanguage("force_language")
                 .paymentMethodLayout(CheckoutSessionCustomization.PaymentMethodLayout.ACCORDION)
+                .showInlineDiscountInput(true)
+                .showNonExpressPaymentMethods(true)
                 .showOnDemandTag(true)
                 .showOrderDetails(true)
                 .theme(CheckoutSessionCustomization.Theme.DARK)
