@@ -6,8 +6,11 @@ import com.dodopayments.api.core.ExcludeMissing
 import com.dodopayments.api.core.JsonField
 import com.dodopayments.api.core.JsonMissing
 import com.dodopayments.api.core.JsonValue
+import com.dodopayments.api.core.checkKnown
 import com.dodopayments.api.core.checkRequired
+import com.dodopayments.api.core.toImmutable
 import com.dodopayments.api.errors.DodoPaymentsInvalidDataException
+import com.dodopayments.api.models.subscriptions.AttachAddon
 import com.fasterxml.jackson.annotation.JsonAnyGetter
 import com.fasterxml.jackson.annotation.JsonAnySetter
 import com.fasterxml.jackson.annotation.JsonCreator
@@ -22,6 +25,7 @@ class OneTimeProductCartItem
 private constructor(
     private val productId: JsonField<String>,
     private val quantity: JsonField<Int>,
+    private val addons: JsonField<List<AttachAddon>>,
     private val amount: JsonField<Int>,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
@@ -30,8 +34,11 @@ private constructor(
     private constructor(
         @JsonProperty("product_id") @ExcludeMissing productId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("quantity") @ExcludeMissing quantity: JsonField<Int> = JsonMissing.of(),
+        @JsonProperty("addons")
+        @ExcludeMissing
+        addons: JsonField<List<AttachAddon>> = JsonMissing.of(),
         @JsonProperty("amount") @ExcludeMissing amount: JsonField<Int> = JsonMissing.of(),
-    ) : this(productId, quantity, amount, mutableMapOf())
+    ) : this(productId, quantity, addons, amount, mutableMapOf())
 
     /**
      * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or is
@@ -44,6 +51,14 @@ private constructor(
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
      */
     fun quantity(): Int = quantity.getRequired("quantity")
+
+    /**
+     * The add-ons of this product line. The payment charges each add-on one time.
+     *
+     * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g. if
+     *   the server responded with an unexpected value).
+     */
+    fun addons(): Optional<List<AttachAddon>> = addons.getOptional("addons")
 
     /**
      * Amount the customer pays if pay_what_you_want is enabled. If disabled then amount will be
@@ -68,6 +83,13 @@ private constructor(
      * Unlike [quantity], this method doesn't throw if the JSON field has an unexpected type.
      */
     @JsonProperty("quantity") @ExcludeMissing fun _quantity(): JsonField<Int> = quantity
+
+    /**
+     * Returns the raw JSON value of [addons].
+     *
+     * Unlike [addons], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("addons") @ExcludeMissing fun _addons(): JsonField<List<AttachAddon>> = addons
 
     /**
      * Returns the raw JSON value of [amount].
@@ -107,6 +129,7 @@ private constructor(
 
         private var productId: JsonField<String>? = null
         private var quantity: JsonField<Int>? = null
+        private var addons: JsonField<MutableList<AttachAddon>>? = null
         private var amount: JsonField<Int> = JsonMissing.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
@@ -114,6 +137,7 @@ private constructor(
         internal fun from(oneTimeProductCartItem: OneTimeProductCartItem) = apply {
             productId = oneTimeProductCartItem.productId
             quantity = oneTimeProductCartItem.quantity
+            addons = oneTimeProductCartItem.addons.map { it.toMutableList() }
             amount = oneTimeProductCartItem.amount
             additionalProperties = oneTimeProductCartItem.additionalProperties.toMutableMap()
         }
@@ -138,6 +162,35 @@ private constructor(
          * method is primarily for setting the field to an undocumented or not yet supported value.
          */
         fun quantity(quantity: JsonField<Int>) = apply { this.quantity = quantity }
+
+        /** The add-ons of this product line. The payment charges each add-on one time. */
+        fun addons(addons: List<AttachAddon>?) = addons(JsonField.ofNullable(addons))
+
+        /** Alias for calling [Builder.addons] with `addons.orElse(null)`. */
+        fun addons(addons: Optional<List<AttachAddon>>) = addons(addons.getOrNull())
+
+        /**
+         * Sets [Builder.addons] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.addons] with a well-typed `List<AttachAddon>` value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun addons(addons: JsonField<List<AttachAddon>>) = apply {
+            this.addons = addons.map { it.toMutableList() }
+        }
+
+        /**
+         * Adds a single [AttachAddon] to [addons].
+         *
+         * @throws IllegalStateException if the field was previously set to a non-list.
+         */
+        fun addAddon(addon: AttachAddon) = apply {
+            addons =
+                (addons ?: JsonField.of(mutableListOf())).also {
+                    checkKnown("addons", it).add(addon)
+                }
+        }
 
         /**
          * Amount the customer pays if pay_what_you_want is enabled. If disabled then amount will be
@@ -200,6 +253,7 @@ private constructor(
             OneTimeProductCartItem(
                 checkRequired("productId", productId),
                 checkRequired("quantity", quantity),
+                (addons ?: JsonMissing.of()).map { it.toImmutable() },
                 amount,
                 additionalProperties.toMutableMap(),
             )
@@ -222,6 +276,7 @@ private constructor(
 
         productId()
         quantity()
+        addons().ifPresent { it.forEach { it.validate() } }
         amount()
         validated = true
     }
@@ -243,6 +298,7 @@ private constructor(
     internal fun validity(): Int =
         (if (productId.asKnown().isPresent) 1 else 0) +
             (if (quantity.asKnown().isPresent) 1 else 0) +
+            (addons.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) +
             (if (amount.asKnown().isPresent) 1 else 0)
 
     override fun equals(other: Any?): Boolean {
@@ -253,16 +309,17 @@ private constructor(
         return other is OneTimeProductCartItem &&
             productId == other.productId &&
             quantity == other.quantity &&
+            addons == other.addons &&
             amount == other.amount &&
             additionalProperties == other.additionalProperties
     }
 
     private val hashCode: Int by lazy {
-        Objects.hash(productId, quantity, amount, additionalProperties)
+        Objects.hash(productId, quantity, addons, amount, additionalProperties)
     }
 
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "OneTimeProductCartItem{productId=$productId, quantity=$quantity, amount=$amount, additionalProperties=$additionalProperties}"
+        "OneTimeProductCartItem{productId=$productId, quantity=$quantity, addons=$addons, amount=$amount, additionalProperties=$additionalProperties}"
 }
