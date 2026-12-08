@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.129.0](https://github.com/dodopayments/dodopayments-java/compare/v1.128.0...v1.129.0) (2026-12-08)
+
+
+### Features
+
+* **api:** audit logs, catalog translations, brand policies and Ethoca refunds; list query filters sent as repeated keys ([3a322d3](https://github.com/dodopayments/dodopayments-java/commit/3a322d3c22169b31d052a896aa0409e2271d66a9))
+* **api:** audit logs, catalog translations, brand policies and Ethoca refunds; list query filters sent as repeated keys ([860d764](https://github.com/dodopayments/dodopayments-java/commit/860d764e3d162dd380a15f6c57e750e994f43377))
+
 ## [1.128.0](https://github.com/dodopayments/dodopayments-java/compare/v1.127.2...v1.128.0) (2026-12-08)
 
 
