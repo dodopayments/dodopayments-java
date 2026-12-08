@@ -77,6 +77,7 @@ internal class ProductUpdateParamsTest {
                     .build()
             )
             .pricingMode(PricingMode.BY_CURRENCY)
+            .receiptNote("receipt_note")
             .taxCategory(TaxCategory.DIGITAL_PRODUCTS)
             .build()
     }
@@ -155,6 +156,7 @@ internal class ProductUpdateParamsTest {
                         .build()
                 )
                 .pricingMode(PricingMode.BY_CURRENCY)
+                .receiptNote("receipt_note")
                 .taxCategory(TaxCategory.DIGITAL_PRODUCTS)
                 .build()
 
@@ -224,6 +226,7 @@ internal class ProductUpdateParamsTest {
                 )
             )
         assertThat(body.pricingMode()).contains(PricingMode.BY_CURRENCY)
+        assertThat(body.receiptNote()).contains("receipt_note")
         assertThat(body.taxCategory()).contains(TaxCategory.DIGITAL_PRODUCTS)
     }
 

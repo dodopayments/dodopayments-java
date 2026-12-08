@@ -3,7 +3,9 @@
 package com.dodopayments.api.models.payments
 
 import com.dodopayments.api.core.jsonMapper
+import com.dodopayments.api.models.subscriptions.AttachAddon
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
+import kotlin.jvm.optionals.getOrNull
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -12,10 +14,17 @@ internal class OneTimeProductCartItemTest {
     @Test
     fun create() {
         val oneTimeProductCartItem =
-            OneTimeProductCartItem.builder().productId("product_id").quantity(0).amount(0).build()
+            OneTimeProductCartItem.builder()
+                .productId("product_id")
+                .quantity(0)
+                .addAddon(AttachAddon.builder().addonId("addon_id").quantity(0).build())
+                .amount(0)
+                .build()
 
         assertThat(oneTimeProductCartItem.productId()).isEqualTo("product_id")
         assertThat(oneTimeProductCartItem.quantity()).isEqualTo(0)
+        assertThat(oneTimeProductCartItem.addons().getOrNull())
+            .containsExactly(AttachAddon.builder().addonId("addon_id").quantity(0).build())
         assertThat(oneTimeProductCartItem.amount()).contains(0)
     }
 
@@ -23,7 +32,12 @@ internal class OneTimeProductCartItemTest {
     fun roundtrip() {
         val jsonMapper = jsonMapper()
         val oneTimeProductCartItem =
-            OneTimeProductCartItem.builder().productId("product_id").quantity(0).amount(0).build()
+            OneTimeProductCartItem.builder()
+                .productId("product_id")
+                .quantity(0)
+                .addAddon(AttachAddon.builder().addonId("addon_id").quantity(0).build())
+                .amount(0)
+                .build()
 
         val roundtrippedOneTimeProductCartItem =
             jsonMapper.readValue(
