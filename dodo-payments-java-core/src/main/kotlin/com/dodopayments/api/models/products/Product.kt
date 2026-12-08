@@ -48,6 +48,7 @@ private constructor(
     private val name: JsonField<String>,
     private val pricingMode: JsonField<PricingMode>,
     private val productCollectionId: JsonField<String>,
+    private val receiptNote: JsonField<String>,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
 
@@ -105,6 +106,9 @@ private constructor(
         @JsonProperty("product_collection_id")
         @ExcludeMissing
         productCollectionId: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("receipt_note")
+        @ExcludeMissing
+        receiptNote: JsonField<String> = JsonMissing.of(),
     ) : this(
         brandId,
         businessId,
@@ -128,6 +132,7 @@ private constructor(
         name,
         pricingMode,
         productCollectionId,
+        receiptNote,
         mutableMapOf(),
     )
 
@@ -314,6 +319,15 @@ private constructor(
      */
     fun productCollectionId(): Optional<String> =
         productCollectionId.getOptional("product_collection_id")
+
+    /**
+     * The note that the receipt email and the receipt PDF of a purchase show for this product.
+     * `null` shows that the product has no note.
+     *
+     * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g. if
+     *   the server responded with an unexpected value).
+     */
+    fun receiptNote(): Optional<String> = receiptNote.getOptional("receipt_note")
 
     /**
      * Returns the raw JSON value of [brandId].
@@ -506,6 +520,15 @@ private constructor(
     @ExcludeMissing
     fun _productCollectionId(): JsonField<String> = productCollectionId
 
+    /**
+     * Returns the raw JSON value of [receiptNote].
+     *
+     * Unlike [receiptNote], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("receipt_note")
+    @ExcludeMissing
+    fun _receiptNote(): JsonField<String> = receiptNote
+
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
         additionalProperties.put(key, value)
@@ -568,6 +591,7 @@ private constructor(
         private var name: JsonField<String> = JsonMissing.of()
         private var pricingMode: JsonField<PricingMode> = JsonMissing.of()
         private var productCollectionId: JsonField<String> = JsonMissing.of()
+        private var receiptNote: JsonField<String> = JsonMissing.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
@@ -594,6 +618,7 @@ private constructor(
             name = product.name
             pricingMode = product.pricingMode
             productCollectionId = product.productCollectionId
+            receiptNote = product.receiptNote
             additionalProperties = product.additionalProperties.toMutableMap()
         }
 
@@ -1000,6 +1025,24 @@ private constructor(
             this.productCollectionId = productCollectionId
         }
 
+        /**
+         * The note that the receipt email and the receipt PDF of a purchase show for this product.
+         * `null` shows that the product has no note.
+         */
+        fun receiptNote(receiptNote: String?) = receiptNote(JsonField.ofNullable(receiptNote))
+
+        /** Alias for calling [Builder.receiptNote] with `receiptNote.orElse(null)`. */
+        fun receiptNote(receiptNote: Optional<String>) = receiptNote(receiptNote.getOrNull())
+
+        /**
+         * Sets [Builder.receiptNote] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.receiptNote] with a well-typed [String] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
+         */
+        fun receiptNote(receiptNote: JsonField<String>) = apply { this.receiptNote = receiptNote }
+
         fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
             this.additionalProperties.clear()
             putAllAdditionalProperties(additionalProperties)
@@ -1066,6 +1109,7 @@ private constructor(
                 name,
                 pricingMode,
                 productCollectionId,
+                receiptNote,
                 additionalProperties.toMutableMap(),
             )
     }
@@ -1107,6 +1151,7 @@ private constructor(
         name()
         pricingMode().ifPresent { it.validate() }
         productCollectionId()
+        receiptNote()
         validated = true
     }
 
@@ -1146,7 +1191,8 @@ private constructor(
             (licenseKeyDuration.asKnown().getOrNull()?.validity() ?: 0) +
             (if (name.asKnown().isPresent) 1 else 0) +
             (pricingMode.asKnown().getOrNull()?.validity() ?: 0) +
-            (if (productCollectionId.asKnown().isPresent) 1 else 0)
+            (if (productCollectionId.asKnown().isPresent) 1 else 0) +
+            (if (receiptNote.asKnown().isPresent) 1 else 0)
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -1176,6 +1222,7 @@ private constructor(
             name == other.name &&
             pricingMode == other.pricingMode &&
             productCollectionId == other.productCollectionId &&
+            receiptNote == other.receiptNote &&
             additionalProperties == other.additionalProperties
     }
 
@@ -1203,6 +1250,7 @@ private constructor(
             name,
             pricingMode,
             productCollectionId,
+            receiptNote,
             additionalProperties,
         )
     }
@@ -1210,5 +1258,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "Product{brandId=$brandId, businessId=$businessId, createdAt=$createdAt, creditEntitlements=$creditEntitlements, entitlements=$entitlements, isRecurring=$isRecurring, licenseKeyEnabled=$licenseKeyEnabled, metadata=$metadata, price=$price, productId=$productId, taxCategory=$taxCategory, updatedAt=$updatedAt, addons=$addons, description=$description, digitalProductDelivery=$digitalProductDelivery, image=$image, licenseKeyActivationMessage=$licenseKeyActivationMessage, licenseKeyActivationsLimit=$licenseKeyActivationsLimit, licenseKeyDuration=$licenseKeyDuration, name=$name, pricingMode=$pricingMode, productCollectionId=$productCollectionId, additionalProperties=$additionalProperties}"
+        "Product{brandId=$brandId, businessId=$businessId, createdAt=$createdAt, creditEntitlements=$creditEntitlements, entitlements=$entitlements, isRecurring=$isRecurring, licenseKeyEnabled=$licenseKeyEnabled, metadata=$metadata, price=$price, productId=$productId, taxCategory=$taxCategory, updatedAt=$updatedAt, addons=$addons, description=$description, digitalProductDelivery=$digitalProductDelivery, image=$image, licenseKeyActivationMessage=$licenseKeyActivationMessage, licenseKeyActivationsLimit=$licenseKeyActivationsLimit, licenseKeyDuration=$licenseKeyDuration, name=$name, pricingMode=$pricingMode, productCollectionId=$productCollectionId, receiptNote=$receiptNote, additionalProperties=$additionalProperties}"
 }
