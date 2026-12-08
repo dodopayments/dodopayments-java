@@ -1,13 +1,5 @@
 # Changelog
 
-## [1.128.0](https://github.com/dodopayments/dodopayments-java/compare/v1.127.2...v1.128.0) (2026-12-08)
-
-
-### Features
-
-* **client:** send an X-Idempotency-Key with each call that is not a GET ([c22053f](https://github.com/dodopayments/dodopayments-java/commit/c22053f4109d406eb377d3202705c01abd682221))
-* **client:** send an X-Idempotency-Key with each call that is not a GET ([c079d56](https://github.com/dodopayments/dodopayments-java/commit/c079d565fac7bd233f8cc8489be4a44f8924c6e9))
-
 ## [1.127.2](https://github.com/dodopayments/dodopayments-java/compare/v1.127.1...v1.127.2) (2026-11-16)
 
 
