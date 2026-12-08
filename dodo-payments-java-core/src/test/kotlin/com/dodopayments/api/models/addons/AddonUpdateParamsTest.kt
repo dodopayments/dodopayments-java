@@ -4,6 +4,7 @@ package com.dodopayments.api.models.addons
 
 import com.dodopayments.api.models.misc.Currency
 import com.dodopayments.api.models.misc.TaxCategory
+import kotlin.jvm.optionals.getOrNull
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -16,8 +17,12 @@ internal class AddonUpdateParamsTest {
             .currency(Currency.AED)
             .description("description")
             .imageId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+            .maxQuantity(0)
+            .minQuantity(0)
             .name("name")
             .price(0)
+            .addPriceTier(AddonPriceTier.builder().min(0).unitPrice(0).max(0).build())
+            .pricingModel(AddonPricingModel.FLAT)
             .taxCategory(TaxCategory.DIGITAL_PRODUCTS)
             .build()
     }
@@ -39,8 +44,12 @@ internal class AddonUpdateParamsTest {
                 .currency(Currency.AED)
                 .description("description")
                 .imageId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+                .maxQuantity(0)
+                .minQuantity(0)
                 .name("name")
                 .price(0)
+                .addPriceTier(AddonPriceTier.builder().min(0).unitPrice(0).max(0).build())
+                .pricingModel(AddonPricingModel.FLAT)
                 .taxCategory(TaxCategory.DIGITAL_PRODUCTS)
                 .build()
 
@@ -49,8 +58,13 @@ internal class AddonUpdateParamsTest {
         assertThat(body.currency()).contains(Currency.AED)
         assertThat(body.description()).contains("description")
         assertThat(body.imageId()).contains("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+        assertThat(body.maxQuantity()).contains(0)
+        assertThat(body.minQuantity()).contains(0)
         assertThat(body.name()).contains("name")
         assertThat(body.price()).contains(0)
+        assertThat(body.priceTiers().getOrNull())
+            .containsExactly(AddonPriceTier.builder().min(0).unitPrice(0).max(0).build())
+        assertThat(body.pricingModel()).contains(AddonPricingModel.FLAT)
         assertThat(body.taxCategory()).contains(TaxCategory.DIGITAL_PRODUCTS)
     }
 

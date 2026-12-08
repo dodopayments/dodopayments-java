@@ -115,6 +115,7 @@ internal class ProductTest {
                 .name("name")
                 .pricingMode(PricingMode.BY_CURRENCY)
                 .productCollectionId("product_collection_id")
+                .receiptNote("receipt_note")
                 .build()
 
         assertThat(product.brandId()).isEqualTo("brand_id")
@@ -211,6 +212,7 @@ internal class ProductTest {
         assertThat(product.name()).contains("name")
         assertThat(product.pricingMode()).contains(PricingMode.BY_CURRENCY)
         assertThat(product.productCollectionId()).contains("product_collection_id")
+        assertThat(product.receiptNote()).contains("receipt_note")
     }
 
     @Test
@@ -308,6 +310,7 @@ internal class ProductTest {
                 .name("name")
                 .pricingMode(PricingMode.BY_CURRENCY)
                 .productCollectionId("product_collection_id")
+                .receiptNote("receipt_note")
                 .build()
 
         val roundtrippedProduct =

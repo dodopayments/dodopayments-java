@@ -32,6 +32,7 @@ internal class CheckoutSessionFlagsTest {
                 .requireCardholderName(true)
                 .requirePhoneNumber(true)
                 .requireTaxId(true)
+                .requireTermsAcceptance(true)
                 .singlePage(true)
                 .build()
 
@@ -54,6 +55,7 @@ internal class CheckoutSessionFlagsTest {
         assertThat(checkoutSessionFlags.requireCardholderName()).contains(true)
         assertThat(checkoutSessionFlags.requirePhoneNumber()).contains(true)
         assertThat(checkoutSessionFlags.requireTaxId()).contains(true)
+        assertThat(checkoutSessionFlags.requireTermsAcceptance()).contains(true)
         assertThat(checkoutSessionFlags.singlePage()).contains(true)
     }
 
@@ -81,6 +83,7 @@ internal class CheckoutSessionFlagsTest {
                 .requireCardholderName(true)
                 .requirePhoneNumber(true)
                 .requireTaxId(true)
+                .requireTermsAcceptance(true)
                 .singlePage(true)
                 .build()
 
