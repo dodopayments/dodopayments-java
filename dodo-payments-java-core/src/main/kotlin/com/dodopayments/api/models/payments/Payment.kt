@@ -16,6 +16,7 @@ import com.dodopayments.api.models.disputes.Dispute
 import com.dodopayments.api.models.misc.CountryCode
 import com.dodopayments.api.models.misc.Currency
 import com.dodopayments.api.models.misc.Metadata
+import com.dodopayments.api.models.subscriptions.AddonCartResponseItem
 import com.fasterxml.jackson.annotation.JsonAnyGetter
 import com.fasterxml.jackson.annotation.JsonAnySetter
 import com.fasterxml.jackson.annotation.JsonCreator
@@ -29,6 +30,7 @@ import kotlin.jvm.optionals.getOrNull
 class Payment
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(
+    private val acceptedPolicies: JsonField<List<AcceptedPolicy>>,
     private val billing: JsonField<BillingAddress>,
     private val brandId: JsonField<String>,
     private val businessId: JsonField<String>,
@@ -49,6 +51,7 @@ private constructor(
     private val settlementAmount: JsonField<Int>,
     private val settlementCurrency: JsonField<Currency>,
     private val subscriptionIds: JsonField<List<String>>,
+    private val termsAccepted: JsonField<Boolean>,
     private val totalAmount: JsonField<Int>,
     private val cardExpMonth: JsonField<String>,
     private val cardExpYear: JsonField<String>,
@@ -76,6 +79,7 @@ private constructor(
     private val status: JsonField<IntentStatus>,
     private val subscriptionId: JsonField<String>,
     private val tax: JsonField<Int>,
+    private val termsAcceptedAt: JsonField<OffsetDateTime>,
     private val threeDSFlow: JsonField<ThreeDSFlow>,
     private val threeDSStatus: JsonField<ThreeDSStatus>,
     private val threeDSVersion: JsonField<String>,
@@ -85,6 +89,9 @@ private constructor(
 
     @JsonCreator
     private constructor(
+        @JsonProperty("accepted_policies")
+        @ExcludeMissing
+        acceptedPolicies: JsonField<List<AcceptedPolicy>> = JsonMissing.of(),
         @JsonProperty("billing")
         @ExcludeMissing
         billing: JsonField<BillingAddress> = JsonMissing.of(),
@@ -137,6 +144,9 @@ private constructor(
         @JsonProperty("subscription_ids")
         @ExcludeMissing
         subscriptionIds: JsonField<List<String>> = JsonMissing.of(),
+        @JsonProperty("terms_accepted")
+        @ExcludeMissing
+        termsAccepted: JsonField<Boolean> = JsonMissing.of(),
         @JsonProperty("total_amount")
         @ExcludeMissing
         totalAmount: JsonField<Int> = JsonMissing.of(),
@@ -208,6 +218,9 @@ private constructor(
         @ExcludeMissing
         subscriptionId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("tax") @ExcludeMissing tax: JsonField<Int> = JsonMissing.of(),
+        @JsonProperty("terms_accepted_at")
+        @ExcludeMissing
+        termsAcceptedAt: JsonField<OffsetDateTime> = JsonMissing.of(),
         @JsonProperty("three_ds_flow")
         @ExcludeMissing
         threeDSFlow: JsonField<ThreeDSFlow> = JsonMissing.of(),
@@ -221,6 +234,7 @@ private constructor(
         @ExcludeMissing
         updatedAt: JsonField<OffsetDateTime> = JsonMissing.of(),
     ) : this(
+        acceptedPolicies,
         billing,
         brandId,
         businessId,
@@ -241,6 +255,7 @@ private constructor(
         settlementAmount,
         settlementCurrency,
         subscriptionIds,
+        termsAccepted,
         totalAmount,
         cardExpMonth,
         cardExpYear,
@@ -268,12 +283,22 @@ private constructor(
         status,
         subscriptionId,
         tax,
+        termsAcceptedAt,
         threeDSFlow,
         threeDSStatus,
         threeDSVersion,
         updatedAt,
         mutableMapOf(),
     )
+
+    /**
+     * The policy links that the customer accepted, one item for each brand. Empty when
+     * `terms_accepted` is false.
+     *
+     * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or is
+     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     */
+    fun acceptedPolicies(): List<AcceptedPolicy> = acceptedPolicies.getRequired("accepted_policies")
 
     /**
      * Billing address details for payments
@@ -455,6 +480,16 @@ private constructor(
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
      */
     fun subscriptionIds(): List<String> = subscriptionIds.getRequired("subscription_ids")
+
+    /**
+     * True when the customer accepted the policy links of the merchant at checkout. A later payment
+     * of the same subscription (a renewal, a retry or a plan change) shows the acceptance of the
+     * first payment of the subscription.
+     *
+     * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or is
+     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     */
+    fun termsAccepted(): Boolean = termsAccepted.getRequired("terms_accepted")
 
     /**
      * Total amount charged to the customer including tax, in the currency's smallest unit (e.g.
@@ -694,6 +729,15 @@ private constructor(
     fun tax(): Optional<Int> = tax.getOptional("tax")
 
     /**
+     * The time when the customer accepted the policy links. Null when `terms_accepted` is false.
+     *
+     * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g. if
+     *   the server responded with an unexpected value).
+     */
+    fun termsAcceptedAt(): Optional<OffsetDateTime> =
+        termsAcceptedAt.getOptional("terms_accepted_at")
+
+    /**
      * How the cardholder completed the 3DS authentication. The value is null when the processor
      * does not report it.
      *
@@ -727,6 +771,16 @@ private constructor(
      *   the server responded with an unexpected value).
      */
     fun updatedAt(): Optional<OffsetDateTime> = updatedAt.getOptional("updated_at")
+
+    /**
+     * Returns the raw JSON value of [acceptedPolicies].
+     *
+     * Unlike [acceptedPolicies], this method doesn't throw if the JSON field has an unexpected
+     * type.
+     */
+    @JsonProperty("accepted_policies")
+    @ExcludeMissing
+    fun _acceptedPolicies(): JsonField<List<AcceptedPolicy>> = acceptedPolicies
 
     /**
      * Returns the raw JSON value of [billing].
@@ -898,6 +952,15 @@ private constructor(
     @JsonProperty("subscription_ids")
     @ExcludeMissing
     fun _subscriptionIds(): JsonField<List<String>> = subscriptionIds
+
+    /**
+     * Returns the raw JSON value of [termsAccepted].
+     *
+     * Unlike [termsAccepted], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("terms_accepted")
+    @ExcludeMissing
+    fun _termsAccepted(): JsonField<Boolean> = termsAccepted
 
     /**
      * Returns the raw JSON value of [totalAmount].
@@ -1137,6 +1200,15 @@ private constructor(
     @JsonProperty("tax") @ExcludeMissing fun _tax(): JsonField<Int> = tax
 
     /**
+     * Returns the raw JSON value of [termsAcceptedAt].
+     *
+     * Unlike [termsAcceptedAt], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("terms_accepted_at")
+    @ExcludeMissing
+    fun _termsAcceptedAt(): JsonField<OffsetDateTime> = termsAcceptedAt
+
+    /**
      * Returns the raw JSON value of [threeDSFlow].
      *
      * Unlike [threeDSFlow], this method doesn't throw if the JSON field has an unexpected type.
@@ -1191,6 +1263,7 @@ private constructor(
          *
          * The following fields are required:
          * ```java
+         * .acceptedPolicies()
          * .billing()
          * .brandId()
          * .businessId()
@@ -1211,6 +1284,7 @@ private constructor(
          * .settlementAmount()
          * .settlementCurrency()
          * .subscriptionIds()
+         * .termsAccepted()
          * .totalAmount()
          * ```
          */
@@ -1220,6 +1294,7 @@ private constructor(
     /** A builder for [Payment]. */
     class Builder internal constructor() {
 
+        private var acceptedPolicies: JsonField<MutableList<AcceptedPolicy>>? = null
         private var billing: JsonField<BillingAddress>? = null
         private var brandId: JsonField<String>? = null
         private var businessId: JsonField<String>? = null
@@ -1240,6 +1315,7 @@ private constructor(
         private var settlementAmount: JsonField<Int>? = null
         private var settlementCurrency: JsonField<Currency>? = null
         private var subscriptionIds: JsonField<MutableList<String>>? = null
+        private var termsAccepted: JsonField<Boolean>? = null
         private var totalAmount: JsonField<Int>? = null
         private var cardExpMonth: JsonField<String> = JsonMissing.of()
         private var cardExpYear: JsonField<String> = JsonMissing.of()
@@ -1267,6 +1343,7 @@ private constructor(
         private var status: JsonField<IntentStatus> = JsonMissing.of()
         private var subscriptionId: JsonField<String> = JsonMissing.of()
         private var tax: JsonField<Int> = JsonMissing.of()
+        private var termsAcceptedAt: JsonField<OffsetDateTime> = JsonMissing.of()
         private var threeDSFlow: JsonField<ThreeDSFlow> = JsonMissing.of()
         private var threeDSStatus: JsonField<ThreeDSStatus> = JsonMissing.of()
         private var threeDSVersion: JsonField<String> = JsonMissing.of()
@@ -1275,6 +1352,7 @@ private constructor(
 
         @JvmSynthetic
         internal fun from(payment: Payment) = apply {
+            acceptedPolicies = payment.acceptedPolicies.map { it.toMutableList() }
             billing = payment.billing
             brandId = payment.brandId
             businessId = payment.businessId
@@ -1295,6 +1373,7 @@ private constructor(
             settlementAmount = payment.settlementAmount
             settlementCurrency = payment.settlementCurrency
             subscriptionIds = payment.subscriptionIds.map { it.toMutableList() }
+            termsAccepted = payment.termsAccepted
             totalAmount = payment.totalAmount
             cardExpMonth = payment.cardExpMonth
             cardExpYear = payment.cardExpYear
@@ -1322,11 +1401,42 @@ private constructor(
             status = payment.status
             subscriptionId = payment.subscriptionId
             tax = payment.tax
+            termsAcceptedAt = payment.termsAcceptedAt
             threeDSFlow = payment.threeDSFlow
             threeDSStatus = payment.threeDSStatus
             threeDSVersion = payment.threeDSVersion
             updatedAt = payment.updatedAt
             additionalProperties = payment.additionalProperties.toMutableMap()
+        }
+
+        /**
+         * The policy links that the customer accepted, one item for each brand. Empty when
+         * `terms_accepted` is false.
+         */
+        fun acceptedPolicies(acceptedPolicies: List<AcceptedPolicy>) =
+            acceptedPolicies(JsonField.of(acceptedPolicies))
+
+        /**
+         * Sets [Builder.acceptedPolicies] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.acceptedPolicies] with a well-typed
+         * `List<AcceptedPolicy>` value instead. This method is primarily for setting the field to
+         * an undocumented or not yet supported value.
+         */
+        fun acceptedPolicies(acceptedPolicies: JsonField<List<AcceptedPolicy>>) = apply {
+            this.acceptedPolicies = acceptedPolicies.map { it.toMutableList() }
+        }
+
+        /**
+         * Adds a single [AcceptedPolicy] to [acceptedPolicies].
+         *
+         * @throws IllegalStateException if the field was previously set to a non-list.
+         */
+        fun addAcceptedPolicy(acceptedPolicy: AcceptedPolicy) = apply {
+            acceptedPolicies =
+                (acceptedPolicies ?: JsonField.of(mutableListOf())).also {
+                    checkKnown("acceptedPolicies", it).add(acceptedPolicy)
+                }
         }
 
         /** Billing address details for payments */
@@ -1683,6 +1793,24 @@ private constructor(
                 (subscriptionIds ?: JsonField.of(mutableListOf())).also {
                     checkKnown("subscriptionIds", it).add(subscriptionId)
                 }
+        }
+
+        /**
+         * True when the customer accepted the policy links of the merchant at checkout. A later
+         * payment of the same subscription (a renewal, a retry or a plan change) shows the
+         * acceptance of the first payment of the subscription.
+         */
+        fun termsAccepted(termsAccepted: Boolean) = termsAccepted(JsonField.of(termsAccepted))
+
+        /**
+         * Sets [Builder.termsAccepted] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.termsAccepted] with a well-typed [Boolean] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun termsAccepted(termsAccepted: JsonField<Boolean>) = apply {
+            this.termsAccepted = termsAccepted
         }
 
         /**
@@ -2239,6 +2367,28 @@ private constructor(
         fun tax(tax: JsonField<Int>) = apply { this.tax = tax }
 
         /**
+         * The time when the customer accepted the policy links. Null when `terms_accepted` is
+         * false.
+         */
+        fun termsAcceptedAt(termsAcceptedAt: OffsetDateTime?) =
+            termsAcceptedAt(JsonField.ofNullable(termsAcceptedAt))
+
+        /** Alias for calling [Builder.termsAcceptedAt] with `termsAcceptedAt.orElse(null)`. */
+        fun termsAcceptedAt(termsAcceptedAt: Optional<OffsetDateTime>) =
+            termsAcceptedAt(termsAcceptedAt.getOrNull())
+
+        /**
+         * Sets [Builder.termsAcceptedAt] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.termsAcceptedAt] with a well-typed [OffsetDateTime]
+         * value instead. This method is primarily for setting the field to an undocumented or not
+         * yet supported value.
+         */
+        fun termsAcceptedAt(termsAcceptedAt: JsonField<OffsetDateTime>) = apply {
+            this.termsAcceptedAt = termsAcceptedAt
+        }
+
+        /**
          * How the cardholder completed the 3DS authentication. The value is null when the processor
          * does not report it.
          */
@@ -2343,6 +2493,7 @@ private constructor(
          *
          * The following fields are required:
          * ```java
+         * .acceptedPolicies()
          * .billing()
          * .brandId()
          * .businessId()
@@ -2363,6 +2514,7 @@ private constructor(
          * .settlementAmount()
          * .settlementCurrency()
          * .subscriptionIds()
+         * .termsAccepted()
          * .totalAmount()
          * ```
          *
@@ -2370,6 +2522,7 @@ private constructor(
          */
         fun build(): Payment =
             Payment(
+                checkRequired("acceptedPolicies", acceptedPolicies).map { it.toImmutable() },
                 checkRequired("billing", billing),
                 checkRequired("brandId", brandId),
                 checkRequired("businessId", businessId),
@@ -2390,6 +2543,7 @@ private constructor(
                 checkRequired("settlementAmount", settlementAmount),
                 checkRequired("settlementCurrency", settlementCurrency),
                 checkRequired("subscriptionIds", subscriptionIds).map { it.toImmutable() },
+                checkRequired("termsAccepted", termsAccepted),
                 checkRequired("totalAmount", totalAmount),
                 cardExpMonth,
                 cardExpYear,
@@ -2417,6 +2571,7 @@ private constructor(
                 status,
                 subscriptionId,
                 tax,
+                termsAcceptedAt,
                 threeDSFlow,
                 threeDSStatus,
                 threeDSVersion,
@@ -2440,6 +2595,7 @@ private constructor(
             return@apply
         }
 
+        acceptedPolicies().forEach { it.validate() }
         billing().validate()
         brandId()
         businessId()
@@ -2460,6 +2616,7 @@ private constructor(
         settlementAmount()
         settlementCurrency().validate()
         subscriptionIds()
+        termsAccepted()
         totalAmount()
         cardExpMonth()
         cardExpYear()
@@ -2487,6 +2644,7 @@ private constructor(
         status().ifPresent { it.validate() }
         subscriptionId()
         tax()
+        termsAcceptedAt()
         threeDSFlow().ifPresent { it.validate() }
         threeDSStatus().ifPresent { it.validate() }
         threeDSVersion()
@@ -2509,7 +2667,8 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        (billing.asKnown().getOrNull()?.validity() ?: 0) +
+        (acceptedPolicies.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) +
+            (billing.asKnown().getOrNull()?.validity() ?: 0) +
             (if (brandId.asKnown().isPresent) 1 else 0) +
             (if (businessId.asKnown().isPresent) 1 else 0) +
             (if (createdAt.asKnown().isPresent) 1 else 0) +
@@ -2529,6 +2688,7 @@ private constructor(
             (if (settlementAmount.asKnown().isPresent) 1 else 0) +
             (settlementCurrency.asKnown().getOrNull()?.validity() ?: 0) +
             (subscriptionIds.asKnown().getOrNull()?.size ?: 0) +
+            (if (termsAccepted.asKnown().isPresent) 1 else 0) +
             (if (totalAmount.asKnown().isPresent) 1 else 0) +
             (if (cardExpMonth.asKnown().isPresent) 1 else 0) +
             (if (cardExpYear.asKnown().isPresent) 1 else 0) +
@@ -2556,6 +2716,7 @@ private constructor(
             (status.asKnown().getOrNull()?.validity() ?: 0) +
             (if (subscriptionId.asKnown().isPresent) 1 else 0) +
             (if (tax.asKnown().isPresent) 1 else 0) +
+            (if (termsAcceptedAt.asKnown().isPresent) 1 else 0) +
             (threeDSFlow.asKnown().getOrNull()?.validity() ?: 0) +
             (threeDSStatus.asKnown().getOrNull()?.validity() ?: 0) +
             (if (threeDSVersion.asKnown().isPresent) 1 else 0) +
@@ -2716,6 +2877,7 @@ private constructor(
     private constructor(
         private val productId: JsonField<String>,
         private val quantity: JsonField<Int>,
+        private val addons: JsonField<List<AddonCartResponseItem>>,
         private val additionalProperties: MutableMap<String, JsonValue>,
     ) {
 
@@ -2725,7 +2887,10 @@ private constructor(
             @ExcludeMissing
             productId: JsonField<String> = JsonMissing.of(),
             @JsonProperty("quantity") @ExcludeMissing quantity: JsonField<Int> = JsonMissing.of(),
-        ) : this(productId, quantity, mutableMapOf())
+            @JsonProperty("addons")
+            @ExcludeMissing
+            addons: JsonField<List<AddonCartResponseItem>> = JsonMissing.of(),
+        ) : this(productId, quantity, addons, mutableMapOf())
 
         /**
          * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or is
@@ -2740,6 +2905,14 @@ private constructor(
         fun quantity(): Int = quantity.getRequired("quantity")
 
         /**
+         * The add-ons of this product line. Empty when the line has no add-ons.
+         *
+         * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g.
+         *   if the server responded with an unexpected value).
+         */
+        fun addons(): Optional<List<AddonCartResponseItem>> = addons.getOptional("addons")
+
+        /**
          * Returns the raw JSON value of [productId].
          *
          * Unlike [productId], this method doesn't throw if the JSON field has an unexpected type.
@@ -2752,6 +2925,15 @@ private constructor(
          * Unlike [quantity], this method doesn't throw if the JSON field has an unexpected type.
          */
         @JsonProperty("quantity") @ExcludeMissing fun _quantity(): JsonField<Int> = quantity
+
+        /**
+         * Returns the raw JSON value of [addons].
+         *
+         * Unlike [addons], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("addons")
+        @ExcludeMissing
+        fun _addons(): JsonField<List<AddonCartResponseItem>> = addons
 
         @JsonAnySetter
         private fun putAdditionalProperty(key: String, value: JsonValue) {
@@ -2784,12 +2966,14 @@ private constructor(
 
             private var productId: JsonField<String>? = null
             private var quantity: JsonField<Int>? = null
+            private var addons: JsonField<MutableList<AddonCartResponseItem>>? = null
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
             @JvmSynthetic
             internal fun from(productCart: ProductCart) = apply {
                 productId = productCart.productId
                 quantity = productCart.quantity
+                addons = productCart.addons.map { it.toMutableList() }
                 additionalProperties = productCart.additionalProperties.toMutableMap()
             }
 
@@ -2814,6 +2998,32 @@ private constructor(
              * supported value.
              */
             fun quantity(quantity: JsonField<Int>) = apply { this.quantity = quantity }
+
+            /** The add-ons of this product line. Empty when the line has no add-ons. */
+            fun addons(addons: List<AddonCartResponseItem>) = addons(JsonField.of(addons))
+
+            /**
+             * Sets [Builder.addons] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.addons] with a well-typed
+             * `List<AddonCartResponseItem>` value instead. This method is primarily for setting the
+             * field to an undocumented or not yet supported value.
+             */
+            fun addons(addons: JsonField<List<AddonCartResponseItem>>) = apply {
+                this.addons = addons.map { it.toMutableList() }
+            }
+
+            /**
+             * Adds a single [AddonCartResponseItem] to [addons].
+             *
+             * @throws IllegalStateException if the field was previously set to a non-list.
+             */
+            fun addAddon(addon: AddonCartResponseItem) = apply {
+                addons =
+                    (addons ?: JsonField.of(mutableListOf())).also {
+                        checkKnown("addons", it).add(addon)
+                    }
+            }
 
             fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
                 this.additionalProperties.clear()
@@ -2851,6 +3061,7 @@ private constructor(
                 ProductCart(
                     checkRequired("productId", productId),
                     checkRequired("quantity", quantity),
+                    (addons ?: JsonMissing.of()).map { it.toImmutable() },
                     additionalProperties.toMutableMap(),
                 )
         }
@@ -2873,6 +3084,7 @@ private constructor(
 
             productId()
             quantity()
+            addons().ifPresent { it.forEach { it.validate() } }
             validated = true
         }
 
@@ -2893,7 +3105,8 @@ private constructor(
         @JvmSynthetic
         internal fun validity(): Int =
             (if (productId.asKnown().isPresent) 1 else 0) +
-                (if (quantity.asKnown().isPresent) 1 else 0)
+                (if (quantity.asKnown().isPresent) 1 else 0) +
+                (addons.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0)
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -2903,17 +3116,18 @@ private constructor(
             return other is ProductCart &&
                 productId == other.productId &&
                 quantity == other.quantity &&
+                addons == other.addons &&
                 additionalProperties == other.additionalProperties
         }
 
         private val hashCode: Int by lazy {
-            Objects.hash(productId, quantity, additionalProperties)
+            Objects.hash(productId, quantity, addons, additionalProperties)
         }
 
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "ProductCart{productId=$productId, quantity=$quantity, additionalProperties=$additionalProperties}"
+            "ProductCart{productId=$productId, quantity=$quantity, addons=$addons, additionalProperties=$additionalProperties}"
     }
 
     override fun equals(other: Any?): Boolean {
@@ -2922,6 +3136,7 @@ private constructor(
         }
 
         return other is Payment &&
+            acceptedPolicies == other.acceptedPolicies &&
             billing == other.billing &&
             brandId == other.brandId &&
             businessId == other.businessId &&
@@ -2942,6 +3157,7 @@ private constructor(
             settlementAmount == other.settlementAmount &&
             settlementCurrency == other.settlementCurrency &&
             subscriptionIds == other.subscriptionIds &&
+            termsAccepted == other.termsAccepted &&
             totalAmount == other.totalAmount &&
             cardExpMonth == other.cardExpMonth &&
             cardExpYear == other.cardExpYear &&
@@ -2969,6 +3185,7 @@ private constructor(
             status == other.status &&
             subscriptionId == other.subscriptionId &&
             tax == other.tax &&
+            termsAcceptedAt == other.termsAcceptedAt &&
             threeDSFlow == other.threeDSFlow &&
             threeDSStatus == other.threeDSStatus &&
             threeDSVersion == other.threeDSVersion &&
@@ -2978,6 +3195,7 @@ private constructor(
 
     private val hashCode: Int by lazy {
         Objects.hash(
+            acceptedPolicies,
             billing,
             brandId,
             businessId,
@@ -2998,6 +3216,7 @@ private constructor(
             settlementAmount,
             settlementCurrency,
             subscriptionIds,
+            termsAccepted,
             totalAmount,
             cardExpMonth,
             cardExpYear,
@@ -3025,6 +3244,7 @@ private constructor(
             status,
             subscriptionId,
             tax,
+            termsAcceptedAt,
             threeDSFlow,
             threeDSStatus,
             threeDSVersion,
@@ -3036,5 +3256,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "Payment{billing=$billing, brandId=$brandId, businessId=$businessId, createdAt=$createdAt, currency=$currency, customer=$customer, digitalProductsDelivered=$digitalProductsDelivered, disputes=$disputes, includesUsage=$includesUsage, isMultiSubscription=$isMultiSubscription, isUpdatePaymentMethod=$isUpdatePaymentMethod, metadata=$metadata, paymentId=$paymentId, paymentProvider=$paymentProvider, refunds=$refunds, retryAttempt=$retryAttempt, servicePeriods=$servicePeriods, settlementAmount=$settlementAmount, settlementCurrency=$settlementCurrency, subscriptionIds=$subscriptionIds, totalAmount=$totalAmount, cardExpMonth=$cardExpMonth, cardExpYear=$cardExpYear, cardHolderName=$cardHolderName, cardIssuingCountry=$cardIssuingCountry, cardLastFour=$cardLastFour, cardNetwork=$cardNetwork, cardType=$cardType, chargeType=$chargeType, checkoutSessionId=$checkoutSessionId, customFieldResponses=$customFieldResponses, discountId=$discountId, discounts=$discounts, errorCode=$errorCode, errorMessage=$errorMessage, invoiceId=$invoiceId, invoiceUrl=$invoiceUrl, paymentLink=$paymentLink, paymentMethod=$paymentMethod, paymentMethodId=$paymentMethodId, paymentMethodType=$paymentMethodType, productCart=$productCart, refundStatus=$refundStatus, settlementTax=$settlementTax, status=$status, subscriptionId=$subscriptionId, tax=$tax, threeDSFlow=$threeDSFlow, threeDSStatus=$threeDSStatus, threeDSVersion=$threeDSVersion, updatedAt=$updatedAt, additionalProperties=$additionalProperties}"
+        "Payment{acceptedPolicies=$acceptedPolicies, billing=$billing, brandId=$brandId, businessId=$businessId, createdAt=$createdAt, currency=$currency, customer=$customer, digitalProductsDelivered=$digitalProductsDelivered, disputes=$disputes, includesUsage=$includesUsage, isMultiSubscription=$isMultiSubscription, isUpdatePaymentMethod=$isUpdatePaymentMethod, metadata=$metadata, paymentId=$paymentId, paymentProvider=$paymentProvider, refunds=$refunds, retryAttempt=$retryAttempt, servicePeriods=$servicePeriods, settlementAmount=$settlementAmount, settlementCurrency=$settlementCurrency, subscriptionIds=$subscriptionIds, termsAccepted=$termsAccepted, totalAmount=$totalAmount, cardExpMonth=$cardExpMonth, cardExpYear=$cardExpYear, cardHolderName=$cardHolderName, cardIssuingCountry=$cardIssuingCountry, cardLastFour=$cardLastFour, cardNetwork=$cardNetwork, cardType=$cardType, chargeType=$chargeType, checkoutSessionId=$checkoutSessionId, customFieldResponses=$customFieldResponses, discountId=$discountId, discounts=$discounts, errorCode=$errorCode, errorMessage=$errorMessage, invoiceId=$invoiceId, invoiceUrl=$invoiceUrl, paymentLink=$paymentLink, paymentMethod=$paymentMethod, paymentMethodId=$paymentMethodId, paymentMethodType=$paymentMethodType, productCart=$productCart, refundStatus=$refundStatus, settlementTax=$settlementTax, status=$status, subscriptionId=$subscriptionId, tax=$tax, termsAcceptedAt=$termsAcceptedAt, threeDSFlow=$threeDSFlow, threeDSStatus=$threeDSStatus, threeDSVersion=$threeDSVersion, updatedAt=$updatedAt, additionalProperties=$additionalProperties}"
 }

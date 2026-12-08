@@ -701,17 +701,21 @@ private constructor(
 
             @JvmField val DEFLECTION_FEES_REVERSAL = of("deflection_fees_reversal")
 
-            @JvmField val MODERATION_FEES = of("moderation_fees")
-
             @JvmField val RESERVE_HOLD = of("reserve_hold")
 
             @JvmField val RESERVE_RELEASE = of("reserve_release")
+
+            @JvmField val MODERATION_FEES = of("moderation_fees")
 
             @JvmField val DODO_FIXED_FEE = of("dodo_fixed_fee")
 
             @JvmField val INTERCHANGE_FEE = of("interchange_fee")
 
             @JvmField val SCHEME_FEE = of("scheme_fee")
+
+            @JvmField val OPENING_BALANCE = of("opening_balance")
+
+            @JvmField val FEE_CREDIT = of("fee_credit")
 
             @JvmStatic fun of(value: String) = EventType(JsonField.of(value))
         }
@@ -746,12 +750,14 @@ private constructor(
             DISPUTE_FEES_REVERSAL,
             DEFLECTION_FEES,
             DEFLECTION_FEES_REVERSAL,
-            MODERATION_FEES,
             RESERVE_HOLD,
             RESERVE_RELEASE,
+            MODERATION_FEES,
             DODO_FIXED_FEE,
             INTERCHANGE_FEE,
             SCHEME_FEE,
+            OPENING_BALANCE,
+            FEE_CREDIT,
         }
 
         /**
@@ -792,12 +798,14 @@ private constructor(
             DISPUTE_FEES_REVERSAL,
             DEFLECTION_FEES,
             DEFLECTION_FEES_REVERSAL,
-            MODERATION_FEES,
             RESERVE_HOLD,
             RESERVE_RELEASE,
+            MODERATION_FEES,
             DODO_FIXED_FEE,
             INTERCHANGE_FEE,
             SCHEME_FEE,
+            OPENING_BALANCE,
+            FEE_CREDIT,
             /**
              * An enum member indicating that [EventType] was instantiated with an unknown value.
              */
@@ -841,12 +849,14 @@ private constructor(
                 DISPUTE_FEES_REVERSAL -> Value.DISPUTE_FEES_REVERSAL
                 DEFLECTION_FEES -> Value.DEFLECTION_FEES
                 DEFLECTION_FEES_REVERSAL -> Value.DEFLECTION_FEES_REVERSAL
-                MODERATION_FEES -> Value.MODERATION_FEES
                 RESERVE_HOLD -> Value.RESERVE_HOLD
                 RESERVE_RELEASE -> Value.RESERVE_RELEASE
+                MODERATION_FEES -> Value.MODERATION_FEES
                 DODO_FIXED_FEE -> Value.DODO_FIXED_FEE
                 INTERCHANGE_FEE -> Value.INTERCHANGE_FEE
                 SCHEME_FEE -> Value.SCHEME_FEE
+                OPENING_BALANCE -> Value.OPENING_BALANCE
+                FEE_CREDIT -> Value.FEE_CREDIT
                 else -> Value._UNKNOWN
             }
 
@@ -889,12 +899,14 @@ private constructor(
                 DISPUTE_FEES_REVERSAL -> Known.DISPUTE_FEES_REVERSAL
                 DEFLECTION_FEES -> Known.DEFLECTION_FEES
                 DEFLECTION_FEES_REVERSAL -> Known.DEFLECTION_FEES_REVERSAL
-                MODERATION_FEES -> Known.MODERATION_FEES
                 RESERVE_HOLD -> Known.RESERVE_HOLD
                 RESERVE_RELEASE -> Known.RESERVE_RELEASE
+                MODERATION_FEES -> Known.MODERATION_FEES
                 DODO_FIXED_FEE -> Known.DODO_FIXED_FEE
                 INTERCHANGE_FEE -> Known.INTERCHANGE_FEE
                 SCHEME_FEE -> Known.SCHEME_FEE
+                OPENING_BALANCE -> Known.OPENING_BALANCE
+                FEE_CREDIT -> Known.FEE_CREDIT
                 else -> throw DodoPaymentsInvalidDataException("Unknown EventType: $value")
             }
 
