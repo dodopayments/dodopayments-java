@@ -17,6 +17,7 @@ import com.dodopayments.api.core.http.HttpResponseFor
 import com.dodopayments.api.core.http.parseable
 import com.dodopayments.api.core.prepareAsync
 import com.dodopayments.api.models.payouts.breakup.details.DetailDownloadCsvParams
+import com.dodopayments.api.models.payouts.breakup.details.DetailDownloadXlsxParams
 import com.dodopayments.api.models.payouts.breakup.details.DetailListPageAsync
 import com.dodopayments.api.models.payouts.breakup.details.DetailListPageResponse
 import com.dodopayments.api.models.payouts.breakup.details.DetailListParams
@@ -49,6 +50,13 @@ class DetailServiceAsyncImpl internal constructor(private val clientOptions: Cli
     ): CompletableFuture<Void?> =
         // get /payouts/{payout_id}/breakup/details/csv
         withRawResponse().downloadCsv(params, requestOptions).thenAccept {}
+
+    override fun downloadXlsx(
+        params: DetailDownloadXlsxParams,
+        requestOptions: RequestOptions,
+    ): CompletableFuture<HttpResponse> =
+        // get /payouts/{payout_id}/breakup/details/xlsx
+        withRawResponse().downloadXlsx(params, requestOptions)
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         DetailServiceAsync.WithRawResponse {
@@ -128,6 +136,30 @@ class DetailServiceAsyncImpl internal constructor(private val clientOptions: Cli
                         response.use { downloadCsvHandler.handle(it) }
                     }
                 }
+        }
+
+        override fun downloadXlsx(
+            params: DetailDownloadXlsxParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponse> {
+            // We check here instead of in the params builder because this can be specified
+            // positionally or in the params class.
+            checkRequired("payoutId", params.payoutId().getOrNull())
+            val request =
+                HttpRequest.builder()
+                    .method(HttpMethod.GET)
+                    .baseUrl(clientOptions.baseUrl())
+                    .addPathSegments("payouts", params._pathParam(0), "breakup", "details", "xlsx")
+                    .putHeader(
+                        "Accept",
+                        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    )
+                    .build()
+                    .prepareAsync(clientOptions, params)
+            val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
+            return request
+                .thenComposeAsync { clientOptions.httpClient.executeAsync(it, requestOptions) }
+                .thenApply { response -> errorHandler.handle(response) }
         }
     }
 }

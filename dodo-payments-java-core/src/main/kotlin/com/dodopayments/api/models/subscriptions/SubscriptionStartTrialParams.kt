@@ -34,8 +34,9 @@ import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
 /**
- * Creates an invoice-led subscription and a paid $0 invoice for the trial. The first invoice after
- * the trial bills at `trial_ends_at`.
+ * Creates an invoice-led subscription and a first invoice for the trial. A free trial gets a paid
+ * $0 invoice. A paid trial gets an open invoice for the trial fee, and the subscription starts when
+ * the customer pays it. The first invoice after the trial bills the full price at `trial_ends_at`.
  */
 class SubscriptionStartTrialParams
 private constructor(
@@ -90,7 +91,7 @@ private constructor(
     fun paymentMethodId(): Optional<String> = body.paymentMethodId()
 
     /**
-     * The terms of the invoices after the trial.
+     * The terms of the trial fee invoice and of the invoices after the trial.
      *
      * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g. if
      *   the server responded with an unexpected value).
@@ -355,7 +356,7 @@ private constructor(
             body.paymentMethodId(paymentMethodId)
         }
 
-        /** The terms of the invoices after the trial. */
+        /** The terms of the trial fee invoice and of the invoices after the trial. */
         fun paymentTerms(paymentTerms: PaymentTerms?) = apply { body.paymentTerms(paymentTerms) }
 
         /** Alias for calling [Builder.paymentTerms] with `paymentTerms.orElse(null)`. */
@@ -607,7 +608,10 @@ private constructor(
 
     override fun _queryParams(): QueryParams = additionalQueryParams
 
-    /** Starts an invoice-led subscription with a free trial. A paid $0 invoice covers the trial. */
+    /**
+     * Starts an invoice-led subscription with a trial. The first invoice covers the trial. It is $0
+     * for a free trial. For a paid trial, it bills the trial fee of the product.
+     */
     class Body
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
     private constructor(
@@ -715,7 +719,7 @@ private constructor(
         fun paymentMethodId(): Optional<String> = paymentMethodId.getOptional("payment_method_id")
 
         /**
-         * The terms of the invoices after the trial.
+         * The terms of the trial fee invoice and of the invoices after the trial.
          *
          * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g.
          *   if the server responded with an unexpected value).
@@ -994,7 +998,7 @@ private constructor(
                 this.paymentMethodId = paymentMethodId
             }
 
-            /** The terms of the invoices after the trial. */
+            /** The terms of the trial fee invoice and of the invoices after the trial. */
             fun paymentTerms(paymentTerms: PaymentTerms?) =
                 paymentTerms(JsonField.ofNullable(paymentTerms))
 
@@ -1566,7 +1570,7 @@ private constructor(
             "BillingAddress{country=$country, city=$city, state=$state, street=$street, zipcode=$zipcode, additionalProperties=$additionalProperties}"
     }
 
-    /** The terms of the invoices after the trial. */
+    /** The terms of the trial fee invoice and of the invoices after the trial. */
     @JsonDeserialize(using = PaymentTerms.Deserializer::class)
     @JsonSerialize(using = PaymentTerms.Serializer::class)
     class PaymentTerms
