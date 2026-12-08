@@ -173,6 +173,15 @@ private constructor(
     fun pricingMode(): Optional<PricingMode> = body.pricingMode()
 
     /**
+     * The note that the receipt email and the receipt PDF of a purchase show for this product, 1 to
+     * 1000 characters, not only white space.
+     *
+     * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g. if
+     *   the server responded with an unexpected value).
+     */
+    fun receiptNote(): Optional<String> = body.receiptNote()
+
+    /**
      * Returns the raw JSON value of [name].
      *
      * Unlike [name], this method doesn't throw if the JSON field has an unexpected type.
@@ -286,6 +295,13 @@ private constructor(
      * Unlike [pricingMode], this method doesn't throw if the JSON field has an unexpected type.
      */
     fun _pricingMode(): JsonField<PricingMode> = body._pricingMode()
+
+    /**
+     * Returns the raw JSON value of [receiptNote].
+     *
+     * Unlike [receiptNote], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    fun _receiptNote(): JsonField<String> = body._receiptNote()
 
     fun _additionalBodyProperties(): Map<String, JsonValue> = body._additionalProperties()
 
@@ -695,6 +711,24 @@ private constructor(
             body.pricingMode(pricingMode)
         }
 
+        /**
+         * The note that the receipt email and the receipt PDF of a purchase show for this product,
+         * 1 to 1000 characters, not only white space.
+         */
+        fun receiptNote(receiptNote: String?) = apply { body.receiptNote(receiptNote) }
+
+        /** Alias for calling [Builder.receiptNote] with `receiptNote.orElse(null)`. */
+        fun receiptNote(receiptNote: Optional<String>) = receiptNote(receiptNote.getOrNull())
+
+        /**
+         * Sets [Builder.receiptNote] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.receiptNote] with a well-typed [String] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
+         */
+        fun receiptNote(receiptNote: JsonField<String>) = apply { body.receiptNote(receiptNote) }
+
         fun additionalBodyProperties(additionalBodyProperties: Map<String, JsonValue>) = apply {
             body.additionalProperties(additionalBodyProperties)
         }
@@ -858,6 +892,7 @@ private constructor(
         private val licenseKeyEnabled: JsonField<Boolean>,
         private val metadata: JsonField<Metadata>,
         private val pricingMode: JsonField<PricingMode>,
+        private val receiptNote: JsonField<String>,
         private val additionalProperties: MutableMap<String, JsonValue>,
     ) {
 
@@ -902,6 +937,9 @@ private constructor(
             @JsonProperty("pricing_mode")
             @ExcludeMissing
             pricingMode: JsonField<PricingMode> = JsonMissing.of(),
+            @JsonProperty("receipt_note")
+            @ExcludeMissing
+            receiptNote: JsonField<String> = JsonMissing.of(),
         ) : this(
             name,
             price,
@@ -918,6 +956,7 @@ private constructor(
             licenseKeyEnabled,
             metadata,
             pricingMode,
+            receiptNote,
             mutableMapOf(),
         )
 
@@ -1070,6 +1109,15 @@ private constructor(
         fun pricingMode(): Optional<PricingMode> = pricingMode.getOptional("pricing_mode")
 
         /**
+         * The note that the receipt email and the receipt PDF of a purchase show for this product,
+         * 1 to 1000 characters, not only white space.
+         *
+         * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g.
+         *   if the server responded with an unexpected value).
+         */
+        fun receiptNote(): Optional<String> = receiptNote.getOptional("receipt_note")
+
+        /**
          * Returns the raw JSON value of [name].
          *
          * Unlike [name], this method doesn't throw if the JSON field has an unexpected type.
@@ -1204,6 +1252,15 @@ private constructor(
         @ExcludeMissing
         fun _pricingMode(): JsonField<PricingMode> = pricingMode
 
+        /**
+         * Returns the raw JSON value of [receiptNote].
+         *
+         * Unlike [receiptNote], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("receipt_note")
+        @ExcludeMissing
+        fun _receiptNote(): JsonField<String> = receiptNote
+
         @JsonAnySetter
         private fun putAdditionalProperty(key: String, value: JsonValue) {
             additionalProperties.put(key, value)
@@ -1249,6 +1306,7 @@ private constructor(
             private var licenseKeyEnabled: JsonField<Boolean> = JsonMissing.of()
             private var metadata: JsonField<Metadata> = JsonMissing.of()
             private var pricingMode: JsonField<PricingMode> = JsonMissing.of()
+            private var receiptNote: JsonField<String> = JsonMissing.of()
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
             @JvmSynthetic
@@ -1268,6 +1326,7 @@ private constructor(
                 licenseKeyEnabled = body.licenseKeyEnabled
                 metadata = body.metadata
                 pricingMode = body.pricingMode
+                receiptNote = body.receiptNote
                 additionalProperties = body.additionalProperties.toMutableMap()
             }
 
@@ -1645,6 +1704,26 @@ private constructor(
                 this.pricingMode = pricingMode
             }
 
+            /**
+             * The note that the receipt email and the receipt PDF of a purchase show for this
+             * product, 1 to 1000 characters, not only white space.
+             */
+            fun receiptNote(receiptNote: String?) = receiptNote(JsonField.ofNullable(receiptNote))
+
+            /** Alias for calling [Builder.receiptNote] with `receiptNote.orElse(null)`. */
+            fun receiptNote(receiptNote: Optional<String>) = receiptNote(receiptNote.getOrNull())
+
+            /**
+             * Sets [Builder.receiptNote] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.receiptNote] with a well-typed [String] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun receiptNote(receiptNote: JsonField<String>) = apply {
+                this.receiptNote = receiptNote
+            }
+
             fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
                 this.additionalProperties.clear()
                 putAllAdditionalProperties(additionalProperties)
@@ -1695,6 +1774,7 @@ private constructor(
                     licenseKeyEnabled,
                     metadata,
                     pricingMode,
+                    receiptNote,
                     additionalProperties.toMutableMap(),
                 )
         }
@@ -1730,6 +1810,7 @@ private constructor(
             licenseKeyEnabled()
             metadata().ifPresent { it.validate() }
             pricingMode().ifPresent { it.validate() }
+            receiptNote()
             validated = true
         }
 
@@ -1763,7 +1844,8 @@ private constructor(
                 (licenseKeyDuration.asKnown().getOrNull()?.validity() ?: 0) +
                 (if (licenseKeyEnabled.asKnown().isPresent) 1 else 0) +
                 (metadata.asKnown().getOrNull()?.validity() ?: 0) +
-                (pricingMode.asKnown().getOrNull()?.validity() ?: 0)
+                (pricingMode.asKnown().getOrNull()?.validity() ?: 0) +
+                (if (receiptNote.asKnown().isPresent) 1 else 0)
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -1786,6 +1868,7 @@ private constructor(
                 licenseKeyEnabled == other.licenseKeyEnabled &&
                 metadata == other.metadata &&
                 pricingMode == other.pricingMode &&
+                receiptNote == other.receiptNote &&
                 additionalProperties == other.additionalProperties
         }
 
@@ -1806,6 +1889,7 @@ private constructor(
                 licenseKeyEnabled,
                 metadata,
                 pricingMode,
+                receiptNote,
                 additionalProperties,
             )
         }
@@ -1813,7 +1897,7 @@ private constructor(
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Body{name=$name, price=$price, taxCategory=$taxCategory, addons=$addons, brandId=$brandId, creditEntitlements=$creditEntitlements, description=$description, digitalProductDelivery=$digitalProductDelivery, entitlements=$entitlements, licenseKeyActivationMessage=$licenseKeyActivationMessage, licenseKeyActivationsLimit=$licenseKeyActivationsLimit, licenseKeyDuration=$licenseKeyDuration, licenseKeyEnabled=$licenseKeyEnabled, metadata=$metadata, pricingMode=$pricingMode, additionalProperties=$additionalProperties}"
+            "Body{name=$name, price=$price, taxCategory=$taxCategory, addons=$addons, brandId=$brandId, creditEntitlements=$creditEntitlements, description=$description, digitalProductDelivery=$digitalProductDelivery, entitlements=$entitlements, licenseKeyActivationMessage=$licenseKeyActivationMessage, licenseKeyActivationsLimit=$licenseKeyActivationsLimit, licenseKeyDuration=$licenseKeyDuration, licenseKeyEnabled=$licenseKeyEnabled, metadata=$metadata, pricingMode=$pricingMode, receiptNote=$receiptNote, additionalProperties=$additionalProperties}"
     }
 
     /**

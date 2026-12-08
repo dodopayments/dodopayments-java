@@ -6,6 +6,7 @@ import com.dodopayments.api.core.JsonValue
 import com.dodopayments.api.models.misc.CountryCode
 import com.dodopayments.api.models.misc.Currency
 import com.dodopayments.api.models.misc.Metadata
+import com.dodopayments.api.models.subscriptions.AttachAddon
 import kotlin.jvm.optionals.getOrNull
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -29,6 +30,7 @@ internal class PaymentCreateParamsTest {
                 OneTimeProductCartItem.builder()
                     .productId("product_id")
                     .quantity(0)
+                    .addAddon(AttachAddon.builder().addonId("addon_id").quantity(0).build())
                     .amount(0)
                     .build()
             )
@@ -71,6 +73,7 @@ internal class PaymentCreateParamsTest {
                     OneTimeProductCartItem.builder()
                         .productId("product_id")
                         .quantity(0)
+                        .addAddon(AttachAddon.builder().addonId("addon_id").quantity(0).build())
                         .amount(0)
                         .build()
                 )
@@ -119,6 +122,7 @@ internal class PaymentCreateParamsTest {
                 OneTimeProductCartItem.builder()
                     .productId("product_id")
                     .quantity(0)
+                    .addAddon(AttachAddon.builder().addonId("addon_id").quantity(0).build())
                     .amount(0)
                     .build()
             )

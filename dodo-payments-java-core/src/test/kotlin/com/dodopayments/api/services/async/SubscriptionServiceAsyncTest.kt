@@ -20,6 +20,7 @@ import com.dodopayments.api.models.subscriptions.SubscriptionChangePlanParams
 import com.dodopayments.api.models.subscriptions.SubscriptionChargeParams
 import com.dodopayments.api.models.subscriptions.SubscriptionCreateParams
 import com.dodopayments.api.models.subscriptions.SubscriptionPreviewChangePlanParams
+import com.dodopayments.api.models.subscriptions.SubscriptionRetrieveParams
 import com.dodopayments.api.models.subscriptions.SubscriptionStartTrialParams
 import com.dodopayments.api.models.subscriptions.SubscriptionStatus
 import com.dodopayments.api.models.subscriptions.SubscriptionUpdateParams
@@ -83,6 +84,7 @@ internal class SubscriptionServiceAsyncTest {
                         OneTimeProductCartItem.builder()
                             .productId("product_id")
                             .quantity(0)
+                            .addAddon(AttachAddon.builder().addonId("addon_id").quantity(0).build())
                             .amount(0)
                             .build()
                     )
@@ -111,7 +113,13 @@ internal class SubscriptionServiceAsyncTest {
                 .build()
         val subscriptionServiceAsync = client.subscriptions()
 
-        val subscriptionFuture = subscriptionServiceAsync.retrieve("sub_Iuaq622bbmmfOGrVTqdXv")
+        val subscriptionFuture =
+            subscriptionServiceAsync.retrieve(
+                SubscriptionRetrieveParams.builder()
+                    .subscriptionId("sub_Iuaq622bbmmfOGrVTqdXv")
+                    .locale("locale")
+                    .build()
+            )
 
         val subscription = subscriptionFuture.get()
         subscription.validate()

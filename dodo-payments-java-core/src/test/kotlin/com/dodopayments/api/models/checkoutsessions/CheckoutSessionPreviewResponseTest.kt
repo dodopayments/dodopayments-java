@@ -3,6 +3,8 @@
 package com.dodopayments.api.models.checkoutsessions
 
 import com.dodopayments.api.core.jsonMapper
+import com.dodopayments.api.models.addons.AddonPricingModel
+import com.dodopayments.api.models.addons.PriceBreakdown
 import com.dodopayments.api.models.misc.CountryCode
 import com.dodopayments.api.models.misc.Currency
 import com.dodopayments.api.models.misc.TaxCategory
@@ -69,6 +71,7 @@ internal class CheckoutSessionPreviewResponseTest {
                                 .name("name")
                                 .ogCurrency(Currency.AED)
                                 .ogPrice(0)
+                                .pricingModel(AddonPricingModel.FLAT)
                                 .quantity(0)
                                 .singleQuantityPrice(0)
                                 .taxCategory(TaxCategory.DIGITAL_PRODUCTS)
@@ -76,6 +79,21 @@ internal class CheckoutSessionPreviewResponseTest {
                                 .taxRate(0)
                                 .description("description")
                                 .discountAmount(0)
+                                .priceBreakdown(
+                                    PriceBreakdown.builder()
+                                        .currency(Currency.AED)
+                                        .model(AddonPricingModel.FLAT)
+                                        .addTier(
+                                            PriceBreakdown.Tier.builder()
+                                                .amount(0L)
+                                                .min(0)
+                                                .quantity(0)
+                                                .unitPrice(0)
+                                                .max(0)
+                                                .build()
+                                        )
+                                        .build()
+                                )
                                 .tax(0)
                                 .build()
                         )
@@ -169,6 +187,7 @@ internal class CheckoutSessionPreviewResponseTest {
                             .name("name")
                             .ogCurrency(Currency.AED)
                             .ogPrice(0)
+                            .pricingModel(AddonPricingModel.FLAT)
                             .quantity(0)
                             .singleQuantityPrice(0)
                             .taxCategory(TaxCategory.DIGITAL_PRODUCTS)
@@ -176,6 +195,21 @@ internal class CheckoutSessionPreviewResponseTest {
                             .taxRate(0)
                             .description("description")
                             .discountAmount(0)
+                            .priceBreakdown(
+                                PriceBreakdown.builder()
+                                    .currency(Currency.AED)
+                                    .model(AddonPricingModel.FLAT)
+                                    .addTier(
+                                        PriceBreakdown.Tier.builder()
+                                            .amount(0L)
+                                            .min(0)
+                                            .quantity(0)
+                                            .unitPrice(0)
+                                            .max(0)
+                                            .build()
+                                    )
+                                    .build()
+                            )
                             .tax(0)
                             .build()
                     )
@@ -276,6 +310,7 @@ internal class CheckoutSessionPreviewResponseTest {
                                 .name("name")
                                 .ogCurrency(Currency.AED)
                                 .ogPrice(0)
+                                .pricingModel(AddonPricingModel.FLAT)
                                 .quantity(0)
                                 .singleQuantityPrice(0)
                                 .taxCategory(TaxCategory.DIGITAL_PRODUCTS)
@@ -283,6 +318,21 @@ internal class CheckoutSessionPreviewResponseTest {
                                 .taxRate(0)
                                 .description("description")
                                 .discountAmount(0)
+                                .priceBreakdown(
+                                    PriceBreakdown.builder()
+                                        .currency(Currency.AED)
+                                        .model(AddonPricingModel.FLAT)
+                                        .addTier(
+                                            PriceBreakdown.Tier.builder()
+                                                .amount(0L)
+                                                .min(0)
+                                                .quantity(0)
+                                                .unitPrice(0)
+                                                .max(0)
+                                                .build()
+                                        )
+                                        .build()
+                                )
                                 .tax(0)
                                 .build()
                         )

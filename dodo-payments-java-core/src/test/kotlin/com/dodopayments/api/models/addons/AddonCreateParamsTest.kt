@@ -4,6 +4,7 @@ package com.dodopayments.api.models.addons
 
 import com.dodopayments.api.models.misc.Currency
 import com.dodopayments.api.models.misc.TaxCategory
+import kotlin.jvm.optionals.getOrNull
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -14,9 +15,13 @@ internal class AddonCreateParamsTest {
         AddonCreateParams.builder()
             .currency(Currency.AED)
             .name("name")
-            .price(0)
             .taxCategory(TaxCategory.DIGITAL_PRODUCTS)
             .description("description")
+            .maxQuantity(0)
+            .minQuantity(0)
+            .price(0)
+            .addPriceTier(AddonPriceTier.builder().min(0).unitPrice(0).max(0).build())
+            .pricingModel(AddonPricingModel.FLAT)
             .build()
     }
 
@@ -26,18 +31,27 @@ internal class AddonCreateParamsTest {
             AddonCreateParams.builder()
                 .currency(Currency.AED)
                 .name("name")
-                .price(0)
                 .taxCategory(TaxCategory.DIGITAL_PRODUCTS)
                 .description("description")
+                .maxQuantity(0)
+                .minQuantity(0)
+                .price(0)
+                .addPriceTier(AddonPriceTier.builder().min(0).unitPrice(0).max(0).build())
+                .pricingModel(AddonPricingModel.FLAT)
                 .build()
 
         val body = params._body()
 
         assertThat(body.currency()).isEqualTo(Currency.AED)
         assertThat(body.name()).isEqualTo("name")
-        assertThat(body.price()).isEqualTo(0)
         assertThat(body.taxCategory()).isEqualTo(TaxCategory.DIGITAL_PRODUCTS)
         assertThat(body.description()).contains("description")
+        assertThat(body.maxQuantity()).contains(0)
+        assertThat(body.minQuantity()).contains(0)
+        assertThat(body.price()).contains(0)
+        assertThat(body.priceTiers().getOrNull())
+            .containsExactly(AddonPriceTier.builder().min(0).unitPrice(0).max(0).build())
+        assertThat(body.pricingModel()).contains(AddonPricingModel.FLAT)
     }
 
     @Test
@@ -46,7 +60,6 @@ internal class AddonCreateParamsTest {
             AddonCreateParams.builder()
                 .currency(Currency.AED)
                 .name("name")
-                .price(0)
                 .taxCategory(TaxCategory.DIGITAL_PRODUCTS)
                 .build()
 
@@ -54,7 +67,6 @@ internal class AddonCreateParamsTest {
 
         assertThat(body.currency()).isEqualTo(Currency.AED)
         assertThat(body.name()).isEqualTo("name")
-        assertThat(body.price()).isEqualTo(0)
         assertThat(body.taxCategory()).isEqualTo(TaxCategory.DIGITAL_PRODUCTS)
     }
 }

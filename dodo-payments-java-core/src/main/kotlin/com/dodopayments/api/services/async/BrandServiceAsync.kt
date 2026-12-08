@@ -15,6 +15,7 @@ import com.dodopayments.api.models.brands.BrandRetrieveParams
 import com.dodopayments.api.models.brands.BrandUpdateImagesParams
 import com.dodopayments.api.models.brands.BrandUpdateImagesResponse
 import com.dodopayments.api.models.brands.BrandUpdateParams
+import com.dodopayments.api.services.async.brands.PolicyServiceAsync
 import java.util.concurrent.CompletableFuture
 import java.util.function.Consumer
 
@@ -31,6 +32,8 @@ interface BrandServiceAsync {
      * The original service is not modified.
      */
     fun withOptions(modifier: Consumer<ClientOptions.Builder>): BrandServiceAsync
+
+    fun policies(): PolicyServiceAsync
 
     fun create(): CompletableFuture<Brand> = create(BrandCreateParams.none())
 
@@ -209,6 +212,8 @@ interface BrandServiceAsync {
         fun withOptions(
             modifier: Consumer<ClientOptions.Builder>
         ): BrandServiceAsync.WithRawResponse
+
+        fun policies(): PolicyServiceAsync.WithRawResponse
 
         /**
          * Returns a raw HTTP response for `post /brands`, but is otherwise the same as
