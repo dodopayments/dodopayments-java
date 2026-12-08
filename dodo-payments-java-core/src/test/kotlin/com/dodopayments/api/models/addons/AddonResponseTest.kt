@@ -7,6 +7,7 @@ import com.dodopayments.api.models.misc.Currency
 import com.dodopayments.api.models.misc.TaxCategory
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import java.time.OffsetDateTime
+import kotlin.jvm.optionals.getOrNull
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -20,12 +21,16 @@ internal class AddonResponseTest {
                 .businessId("business_id")
                 .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                 .currency(Currency.AED)
+                .minQuantity(0)
                 .name("name")
                 .price(0)
+                .pricingModel(AddonPricingModel.FLAT)
                 .taxCategory(TaxCategory.DIGITAL_PRODUCTS)
                 .updatedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                 .description("description")
                 .image("image")
+                .maxQuantity(0)
+                .addPriceTier(AddonPriceTier.builder().min(0).unitPrice(0).max(0).build())
                 .build()
 
         assertThat(addonResponse.id()).isEqualTo("id")
@@ -33,13 +38,18 @@ internal class AddonResponseTest {
         assertThat(addonResponse.createdAt())
             .isEqualTo(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
         assertThat(addonResponse.currency()).isEqualTo(Currency.AED)
+        assertThat(addonResponse.minQuantity()).isEqualTo(0)
         assertThat(addonResponse.name()).isEqualTo("name")
         assertThat(addonResponse.price()).isEqualTo(0)
+        assertThat(addonResponse.pricingModel()).isEqualTo(AddonPricingModel.FLAT)
         assertThat(addonResponse.taxCategory()).isEqualTo(TaxCategory.DIGITAL_PRODUCTS)
         assertThat(addonResponse.updatedAt())
             .isEqualTo(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
         assertThat(addonResponse.description()).contains("description")
         assertThat(addonResponse.image()).contains("image")
+        assertThat(addonResponse.maxQuantity()).contains(0)
+        assertThat(addonResponse.priceTiers().getOrNull())
+            .containsExactly(AddonPriceTier.builder().min(0).unitPrice(0).max(0).build())
     }
 
     @Test
@@ -51,12 +61,16 @@ internal class AddonResponseTest {
                 .businessId("business_id")
                 .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                 .currency(Currency.AED)
+                .minQuantity(0)
                 .name("name")
                 .price(0)
+                .pricingModel(AddonPricingModel.FLAT)
                 .taxCategory(TaxCategory.DIGITAL_PRODUCTS)
                 .updatedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                 .description("description")
                 .image("image")
+                .maxQuantity(0)
+                .addPriceTier(AddonPriceTier.builder().min(0).unitPrice(0).max(0).build())
                 .build()
 
         val roundtrippedAddonResponse =
