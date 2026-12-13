@@ -1,13 +1,5 @@
 # Changelog
 
-## [1.130.0](https://github.com/dodopayments/dodopayments-java/compare/v1.129.0...v1.130.0) (2026-12-13)
-
-
-### Features
-
-* expose GET /me as client.me.retrieve() ([3a41d40](https://github.com/dodopayments/dodopayments-java/commit/3a41d407c61e15aed6341323d9b67bc7061c9a88))
-* expose GET /me as client.me.retrieve() ([5541efb](https://github.com/dodopayments/dodopayments-java/commit/5541efbdf9a2ccb2cd77aa54a0a41a6446007f03))
-
 ## [1.129.0](https://github.com/dodopayments/dodopayments-java/compare/v1.128.0...v1.129.0) (2026-12-08)
 
 
