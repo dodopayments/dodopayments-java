@@ -36,6 +36,8 @@ import com.dodopayments.api.services.blocking.LicenseKeyService
 import com.dodopayments.api.services.blocking.LicenseKeyServiceImpl
 import com.dodopayments.api.services.blocking.LicenseService
 import com.dodopayments.api.services.blocking.LicenseServiceImpl
+import com.dodopayments.api.services.blocking.MeService
+import com.dodopayments.api.services.blocking.MeServiceImpl
 import com.dodopayments.api.services.blocking.MeterService
 import com.dodopayments.api.services.blocking.MeterServiceImpl
 import com.dodopayments.api.services.blocking.MiscService
@@ -173,6 +175,8 @@ class DodoPaymentsClientImpl(private val clientOptions: ClientOptions) : DodoPay
         SecurityHistoryServiceImpl(clientOptionsWithUserAgent)
     }
 
+    private val me: MeService by lazy { MeServiceImpl(clientOptionsWithUserAgent) }
+
     override fun async(): DodoPaymentsClientAsync = async
 
     private val workloadIdentity:
@@ -245,6 +249,8 @@ class DodoPaymentsClientImpl(private val clientOptions: ClientOptions) : DodoPay
     override fun auditLogs(): AuditLogService = auditLogs
 
     override fun securityHistory(): SecurityHistoryService = securityHistory
+
+    override fun me(): MeService = me
 
     override fun close() = clientOptions.close()
 
@@ -367,6 +373,10 @@ class DodoPaymentsClientImpl(private val clientOptions: ClientOptions) : DodoPay
             SecurityHistoryServiceImpl.WithRawResponseImpl(clientOptions)
         }
 
+        private val me: MeService.WithRawResponse by lazy {
+            MeServiceImpl.WithRawResponseImpl(clientOptions)
+        }
+
         override fun withOptions(
             modifier: Consumer<ClientOptions.Builder>
         ): DodoPaymentsClient.WithRawResponse =
@@ -434,5 +444,7 @@ class DodoPaymentsClientImpl(private val clientOptions: ClientOptions) : DodoPay
         override fun auditLogs(): AuditLogService.WithRawResponse = auditLogs
 
         override fun securityHistory(): SecurityHistoryService.WithRawResponse = securityHistory
+
+        override fun me(): MeService.WithRawResponse = me
     }
 }
