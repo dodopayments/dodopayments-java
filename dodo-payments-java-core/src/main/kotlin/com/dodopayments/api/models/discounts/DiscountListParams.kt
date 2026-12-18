@@ -41,7 +41,7 @@ private constructor(
     /** Page size (default = 10, max = 100). */
     fun pageSize(): Optional<Int> = Optional.ofNullable(pageSize)
 
-    /** Filter by product restriction (only discounts that apply to this product) */
+    /** Filter by restriction: only the discounts that list this product ID or add-on ID */
     fun productId(): Optional<String> = Optional.ofNullable(productId)
 
     /** Additional headers to send with the request. */
@@ -140,7 +140,7 @@ private constructor(
         /** Alias for calling [Builder.pageSize] with `pageSize.orElse(null)`. */
         fun pageSize(pageSize: Optional<Int>) = pageSize(pageSize.getOrNull())
 
-        /** Filter by product restriction (only discounts that apply to this product) */
+        /** Filter by restriction: only the discounts that list this product ID or add-on ID */
         fun productId(productId: String?) = apply { this.productId = productId }
 
         /** Alias for calling [Builder.productId] with `productId.orElse(null)`. */

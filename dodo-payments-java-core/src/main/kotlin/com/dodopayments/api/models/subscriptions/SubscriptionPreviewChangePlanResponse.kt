@@ -39,6 +39,7 @@ class SubscriptionPreviewChangePlanResponse
 private constructor(
     private val immediateCharge: JsonField<ImmediateCharge>,
     private val newPlan: JsonField<Subscription>,
+    private val futurePayments: JsonField<List<FuturePayment>>,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
 
@@ -50,7 +51,10 @@ private constructor(
         @JsonProperty("new_plan")
         @ExcludeMissing
         newPlan: JsonField<Subscription> = JsonMissing.of(),
-    ) : this(immediateCharge, newPlan, mutableMapOf())
+        @JsonProperty("future_payments")
+        @ExcludeMissing
+        futurePayments: JsonField<List<FuturePayment>> = JsonMissing.of(),
+    ) : this(immediateCharge, newPlan, futurePayments, mutableMapOf())
 
     /**
      * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or is
@@ -67,6 +71,16 @@ private constructor(
     fun newPlan(): Subscription = newPlan.getRequired("new_plan")
 
     /**
+     * The renewals of the new plan, one item each time a code ends. Absent when the add-on
+     * discounts are off.
+     *
+     * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g. if
+     *   the server responded with an unexpected value).
+     */
+    fun futurePayments(): Optional<List<FuturePayment>> =
+        futurePayments.getOptional("future_payments")
+
+    /**
      * Returns the raw JSON value of [immediateCharge].
      *
      * Unlike [immediateCharge], this method doesn't throw if the JSON field has an unexpected type.
@@ -81,6 +95,15 @@ private constructor(
      * Unlike [newPlan], this method doesn't throw if the JSON field has an unexpected type.
      */
     @JsonProperty("new_plan") @ExcludeMissing fun _newPlan(): JsonField<Subscription> = newPlan
+
+    /**
+     * Returns the raw JSON value of [futurePayments].
+     *
+     * Unlike [futurePayments], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("future_payments")
+    @ExcludeMissing
+    fun _futurePayments(): JsonField<List<FuturePayment>> = futurePayments
 
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
@@ -114,6 +137,7 @@ private constructor(
 
         private var immediateCharge: JsonField<ImmediateCharge>? = null
         private var newPlan: JsonField<Subscription>? = null
+        private var futurePayments: JsonField<MutableList<FuturePayment>>? = null
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
@@ -122,6 +146,8 @@ private constructor(
         ) = apply {
             immediateCharge = subscriptionPreviewChangePlanResponse.immediateCharge
             newPlan = subscriptionPreviewChangePlanResponse.newPlan
+            futurePayments =
+                subscriptionPreviewChangePlanResponse.futurePayments.map { it.toMutableList() }
             additionalProperties =
                 subscriptionPreviewChangePlanResponse.additionalProperties.toMutableMap()
         }
@@ -151,6 +177,40 @@ private constructor(
          * value.
          */
         fun newPlan(newPlan: JsonField<Subscription>) = apply { this.newPlan = newPlan }
+
+        /**
+         * The renewals of the new plan, one item each time a code ends. Absent when the add-on
+         * discounts are off.
+         */
+        fun futurePayments(futurePayments: List<FuturePayment>?) =
+            futurePayments(JsonField.ofNullable(futurePayments))
+
+        /** Alias for calling [Builder.futurePayments] with `futurePayments.orElse(null)`. */
+        fun futurePayments(futurePayments: Optional<List<FuturePayment>>) =
+            futurePayments(futurePayments.getOrNull())
+
+        /**
+         * Sets [Builder.futurePayments] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.futurePayments] with a well-typed `List<FuturePayment>`
+         * value instead. This method is primarily for setting the field to an undocumented or not
+         * yet supported value.
+         */
+        fun futurePayments(futurePayments: JsonField<List<FuturePayment>>) = apply {
+            this.futurePayments = futurePayments.map { it.toMutableList() }
+        }
+
+        /**
+         * Adds a single [FuturePayment] to [futurePayments].
+         *
+         * @throws IllegalStateException if the field was previously set to a non-list.
+         */
+        fun addFuturePayment(futurePayment: FuturePayment) = apply {
+            futurePayments =
+                (futurePayments ?: JsonField.of(mutableListOf())).also {
+                    checkKnown("futurePayments", it).add(futurePayment)
+                }
+        }
 
         fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
             this.additionalProperties.clear()
@@ -188,6 +248,7 @@ private constructor(
             SubscriptionPreviewChangePlanResponse(
                 checkRequired("immediateCharge", immediateCharge),
                 checkRequired("newPlan", newPlan),
+                (futurePayments ?: JsonMissing.of()).map { it.toImmutable() },
                 additionalProperties.toMutableMap(),
             )
     }
@@ -209,6 +270,7 @@ private constructor(
 
         immediateCharge().validate()
         newPlan().validate()
+        futurePayments().ifPresent { it.forEach { it.validate() } }
         validated = true
     }
 
@@ -228,7 +290,8 @@ private constructor(
     @JvmSynthetic
     internal fun validity(): Int =
         (immediateCharge.asKnown().getOrNull()?.validity() ?: 0) +
-            (newPlan.asKnown().getOrNull()?.validity() ?: 0)
+            (newPlan.asKnown().getOrNull()?.validity() ?: 0) +
+            (futurePayments.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0)
 
     class ImmediateCharge
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
@@ -1390,6 +1453,7 @@ private constructor(
                 private val type: JsonValue,
                 private val unitPrice: JsonField<Int>,
                 private val description: JsonField<String>,
+                private val lineTotal: JsonField<Int>,
                 private val priceBreakdown: JsonField<PriceBreakdown>,
                 private val tax: JsonField<Int>,
                 private val additionalProperties: MutableMap<String, JsonValue>,
@@ -1429,6 +1493,9 @@ private constructor(
                     @JsonProperty("description")
                     @ExcludeMissing
                     description: JsonField<String> = JsonMissing.of(),
+                    @JsonProperty("line_total")
+                    @ExcludeMissing
+                    lineTotal: JsonField<Int> = JsonMissing.of(),
                     @JsonProperty("price_breakdown")
                     @ExcludeMissing
                     priceBreakdown: JsonField<PriceBreakdown> = JsonMissing.of(),
@@ -1446,6 +1513,7 @@ private constructor(
                     type,
                     unitPrice,
                     description,
+                    lineTotal,
                     priceBreakdown,
                     tax,
                     mutableMapOf(),
@@ -1542,6 +1610,17 @@ private constructor(
                  *   (e.g. if the server responded with an unexpected value).
                  */
                 fun description(): Optional<String> = description.getOptional("description")
+
+                /**
+                 * The amount of the line in `currency` minor units, before `proration_factor`. Like
+                 * `unit_price`, it includes the tax when `tax_inclusive` is true. `tax` holds the
+                 * tax of the line. `unit_price` is rounded, so `unit_price` times `quantity` can
+                 * differ from this value.
+                 *
+                 * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type
+                 *   (e.g. if the server responded with an unexpected value).
+                 */
+                fun lineTotal(): Optional<Int> = lineTotal.getOptional("line_total")
 
                 /**
                  * The tiers that set the line price, in the addon currency. Absent for a flat
@@ -1661,6 +1740,16 @@ private constructor(
                 fun _description(): JsonField<String> = description
 
                 /**
+                 * Returns the raw JSON value of [lineTotal].
+                 *
+                 * Unlike [lineTotal], this method doesn't throw if the JSON field has an unexpected
+                 * type.
+                 */
+                @JsonProperty("line_total")
+                @ExcludeMissing
+                fun _lineTotal(): JsonField<Int> = lineTotal
+
+                /**
                  * Returns the raw JSON value of [priceBreakdown].
                  *
                  * Unlike [priceBreakdown], this method doesn't throw if the JSON field has an
@@ -1726,6 +1815,7 @@ private constructor(
                     private var type: JsonValue = JsonValue.from("addon")
                     private var unitPrice: JsonField<Int>? = null
                     private var description: JsonField<String> = JsonMissing.of()
+                    private var lineTotal: JsonField<Int> = JsonMissing.of()
                     private var priceBreakdown: JsonField<PriceBreakdown> = JsonMissing.of()
                     private var tax: JsonField<Int> = JsonMissing.of()
                     private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
@@ -1744,6 +1834,7 @@ private constructor(
                         type = addon.type
                         unitPrice = addon.unitPrice
                         description = addon.description
+                        lineTotal = addon.lineTotal
                         priceBreakdown = addon.priceBreakdown
                         tax = addon.tax
                         additionalProperties = addon.additionalProperties.toMutableMap()
@@ -1909,6 +2000,33 @@ private constructor(
                     }
 
                     /**
+                     * The amount of the line in `currency` minor units, before `proration_factor`.
+                     * Like `unit_price`, it includes the tax when `tax_inclusive` is true. `tax`
+                     * holds the tax of the line. `unit_price` is rounded, so `unit_price` times
+                     * `quantity` can differ from this value.
+                     */
+                    fun lineTotal(lineTotal: Int?) = lineTotal(JsonField.ofNullable(lineTotal))
+
+                    /**
+                     * Alias for [Builder.lineTotal].
+                     *
+                     * This unboxed primitive overload exists for backwards compatibility.
+                     */
+                    fun lineTotal(lineTotal: Int) = lineTotal(lineTotal as Int?)
+
+                    /** Alias for calling [Builder.lineTotal] with `lineTotal.orElse(null)`. */
+                    fun lineTotal(lineTotal: Optional<Int>) = lineTotal(lineTotal.getOrNull())
+
+                    /**
+                     * Sets [Builder.lineTotal] to an arbitrary JSON value.
+                     *
+                     * You should usually call [Builder.lineTotal] with a well-typed [Int] value
+                     * instead. This method is primarily for setting the field to an undocumented or
+                     * not yet supported value.
+                     */
+                    fun lineTotal(lineTotal: JsonField<Int>) = apply { this.lineTotal = lineTotal }
+
+                    /**
                      * The tiers that set the line price, in the addon currency. Absent for a flat
                      * addon. `unit_price` of a graduated addon is an average.
                      */
@@ -2011,6 +2129,7 @@ private constructor(
                             type,
                             checkRequired("unitPrice", unitPrice),
                             description,
+                            lineTotal,
                             priceBreakdown,
                             tax,
                             additionalProperties.toMutableMap(),
@@ -2052,6 +2171,7 @@ private constructor(
                     }
                     unitPrice()
                     description()
+                    lineTotal()
                     priceBreakdown().ifPresent { it.validate() }
                     tax()
                     validated = true
@@ -2085,6 +2205,7 @@ private constructor(
                         type.let { if (it == JsonValue.from("addon")) 1 else 0 } +
                         (if (unitPrice.asKnown().isPresent) 1 else 0) +
                         (if (description.asKnown().isPresent) 1 else 0) +
+                        (if (lineTotal.asKnown().isPresent) 1 else 0) +
                         (priceBreakdown.asKnown().getOrNull()?.validity() ?: 0) +
                         (if (tax.asKnown().isPresent) 1 else 0)
 
@@ -2106,6 +2227,7 @@ private constructor(
                         type == other.type &&
                         unitPrice == other.unitPrice &&
                         description == other.description &&
+                        lineTotal == other.lineTotal &&
                         priceBreakdown == other.priceBreakdown &&
                         tax == other.tax &&
                         additionalProperties == other.additionalProperties
@@ -2125,6 +2247,7 @@ private constructor(
                         type,
                         unitPrice,
                         description,
+                        lineTotal,
                         priceBreakdown,
                         tax,
                         additionalProperties,
@@ -2134,7 +2257,7 @@ private constructor(
                 override fun hashCode(): Int = hashCode
 
                 override fun toString() =
-                    "Addon{id=$id, currency=$currency, name=$name, pricingModel=$pricingModel, prorationFactor=$prorationFactor, quantity=$quantity, taxCategory=$taxCategory, taxInclusive=$taxInclusive, taxRate=$taxRate, type=$type, unitPrice=$unitPrice, description=$description, priceBreakdown=$priceBreakdown, tax=$tax, additionalProperties=$additionalProperties}"
+                    "Addon{id=$id, currency=$currency, name=$name, pricingModel=$pricingModel, prorationFactor=$prorationFactor, quantity=$quantity, taxCategory=$taxCategory, taxInclusive=$taxInclusive, taxRate=$taxRate, type=$type, unitPrice=$unitPrice, description=$description, lineTotal=$lineTotal, priceBreakdown=$priceBreakdown, tax=$tax, additionalProperties=$additionalProperties}"
             }
 
             class Meter
@@ -3397,15 +3520,16 @@ private constructor(
         return other is SubscriptionPreviewChangePlanResponse &&
             immediateCharge == other.immediateCharge &&
             newPlan == other.newPlan &&
+            futurePayments == other.futurePayments &&
             additionalProperties == other.additionalProperties
     }
 
     private val hashCode: Int by lazy {
-        Objects.hash(immediateCharge, newPlan, additionalProperties)
+        Objects.hash(immediateCharge, newPlan, futurePayments, additionalProperties)
     }
 
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "SubscriptionPreviewChangePlanResponse{immediateCharge=$immediateCharge, newPlan=$newPlan, additionalProperties=$additionalProperties}"
+        "SubscriptionPreviewChangePlanResponse{immediateCharge=$immediateCharge, newPlan=$newPlan, futurePayments=$futurePayments, additionalProperties=$additionalProperties}"
 }
