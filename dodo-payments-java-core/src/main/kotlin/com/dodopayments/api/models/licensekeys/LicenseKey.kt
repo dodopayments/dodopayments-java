@@ -34,6 +34,7 @@ private constructor(
     private val status: JsonField<LicenseKeyStatus>,
     private val activationsLimit: JsonField<Int>,
     private val expiresAt: JsonField<OffsetDateTime>,
+    private val externalLicenseId: JsonField<String>,
     private val paymentId: JsonField<String>,
     private val subscriptionId: JsonField<String>,
     private val additionalProperties: MutableMap<String, JsonValue>,
@@ -67,6 +68,9 @@ private constructor(
         @JsonProperty("expires_at")
         @ExcludeMissing
         expiresAt: JsonField<OffsetDateTime> = JsonMissing.of(),
+        @JsonProperty("external_license_id")
+        @ExcludeMissing
+        externalLicenseId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("payment_id") @ExcludeMissing paymentId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("subscription_id")
         @ExcludeMissing
@@ -84,6 +88,7 @@ private constructor(
         status,
         activationsLimit,
         expiresAt,
+        externalLicenseId,
         paymentId,
         subscriptionId,
         mutableMapOf(),
@@ -185,6 +190,14 @@ private constructor(
      *   the server responded with an unexpected value).
      */
     fun expiresAt(): Optional<OffsetDateTime> = expiresAt.getOptional("expires_at")
+
+    /**
+     * The ID of the license key on the platform that you used before Dodo, if you gave one.
+     *
+     * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g. if
+     *   the server responded with an unexpected value).
+     */
+    fun externalLicenseId(): Optional<String> = externalLicenseId.getOptional("external_license_id")
 
     /**
      * The unique identifier of the payment associated with the license key, if any.
@@ -296,6 +309,16 @@ private constructor(
     fun _expiresAt(): JsonField<OffsetDateTime> = expiresAt
 
     /**
+     * Returns the raw JSON value of [externalLicenseId].
+     *
+     * Unlike [externalLicenseId], this method doesn't throw if the JSON field has an unexpected
+     * type.
+     */
+    @JsonProperty("external_license_id")
+    @ExcludeMissing
+    fun _externalLicenseId(): JsonField<String> = externalLicenseId
+
+    /**
      * Returns the raw JSON value of [paymentId].
      *
      * Unlike [paymentId], this method doesn't throw if the JSON field has an unexpected type.
@@ -360,6 +383,7 @@ private constructor(
         private var status: JsonField<LicenseKeyStatus>? = null
         private var activationsLimit: JsonField<Int> = JsonMissing.of()
         private var expiresAt: JsonField<OffsetDateTime> = JsonMissing.of()
+        private var externalLicenseId: JsonField<String> = JsonMissing.of()
         private var paymentId: JsonField<String> = JsonMissing.of()
         private var subscriptionId: JsonField<String> = JsonMissing.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
@@ -378,6 +402,7 @@ private constructor(
             status = licenseKey.status
             activationsLimit = licenseKey.activationsLimit
             expiresAt = licenseKey.expiresAt
+            externalLicenseId = licenseKey.externalLicenseId
             paymentId = licenseKey.paymentId
             subscriptionId = licenseKey.subscriptionId
             additionalProperties = licenseKey.additionalProperties.toMutableMap()
@@ -545,6 +570,25 @@ private constructor(
          */
         fun expiresAt(expiresAt: JsonField<OffsetDateTime>) = apply { this.expiresAt = expiresAt }
 
+        /** The ID of the license key on the platform that you used before Dodo, if you gave one. */
+        fun externalLicenseId(externalLicenseId: String?) =
+            externalLicenseId(JsonField.ofNullable(externalLicenseId))
+
+        /** Alias for calling [Builder.externalLicenseId] with `externalLicenseId.orElse(null)`. */
+        fun externalLicenseId(externalLicenseId: Optional<String>) =
+            externalLicenseId(externalLicenseId.getOrNull())
+
+        /**
+         * Sets [Builder.externalLicenseId] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.externalLicenseId] with a well-typed [String] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun externalLicenseId(externalLicenseId: JsonField<String>) = apply {
+            this.externalLicenseId = externalLicenseId
+        }
+
         /** The unique identifier of the payment associated with the license key, if any. */
         fun paymentId(paymentId: String?) = paymentId(JsonField.ofNullable(paymentId))
 
@@ -633,6 +677,7 @@ private constructor(
                 checkRequired("status", status),
                 activationsLimit,
                 expiresAt,
+                externalLicenseId,
                 paymentId,
                 subscriptionId,
                 additionalProperties.toMutableMap(),
@@ -666,6 +711,7 @@ private constructor(
         status().validate()
         activationsLimit()
         expiresAt()
+        externalLicenseId()
         paymentId()
         subscriptionId()
         validated = true
@@ -698,6 +744,7 @@ private constructor(
             (status.asKnown().getOrNull()?.validity() ?: 0) +
             (if (activationsLimit.asKnown().isPresent) 1 else 0) +
             (if (expiresAt.asKnown().isPresent) 1 else 0) +
+            (if (externalLicenseId.asKnown().isPresent) 1 else 0) +
             (if (paymentId.asKnown().isPresent) 1 else 0) +
             (if (subscriptionId.asKnown().isPresent) 1 else 0)
 
@@ -865,6 +912,7 @@ private constructor(
             status == other.status &&
             activationsLimit == other.activationsLimit &&
             expiresAt == other.expiresAt &&
+            externalLicenseId == other.externalLicenseId &&
             paymentId == other.paymentId &&
             subscriptionId == other.subscriptionId &&
             additionalProperties == other.additionalProperties
@@ -884,6 +932,7 @@ private constructor(
             status,
             activationsLimit,
             expiresAt,
+            externalLicenseId,
             paymentId,
             subscriptionId,
             additionalProperties,
@@ -893,5 +942,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "LicenseKey{id=$id, brandId=$brandId, businessId=$businessId, createdAt=$createdAt, customerId=$customerId, instancesCount=$instancesCount, key=$key, productId=$productId, source=$source, status=$status, activationsLimit=$activationsLimit, expiresAt=$expiresAt, paymentId=$paymentId, subscriptionId=$subscriptionId, additionalProperties=$additionalProperties}"
+        "LicenseKey{id=$id, brandId=$brandId, businessId=$businessId, createdAt=$createdAt, customerId=$customerId, instancesCount=$instancesCount, key=$key, productId=$productId, source=$source, status=$status, activationsLimit=$activationsLimit, expiresAt=$expiresAt, externalLicenseId=$externalLicenseId, paymentId=$paymentId, subscriptionId=$subscriptionId, additionalProperties=$additionalProperties}"
 }
