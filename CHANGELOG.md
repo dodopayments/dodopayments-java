@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.131.0](https://github.com/dodopayments/dodopayments-java/compare/v1.130.0...v1.131.0) (2026-12-18)
+
+
+### Features
+
+* **api:** credit auto top-up, manual entitlement grants and usage thresholds; sync spec to prod 1.128.8 ([a2824b9](https://github.com/dodopayments/dodopayments-java/commit/a2824b9d6185a7f77344e656e0dcf0a6a6cf676c))
+
 ## [1.130.0](https://github.com/dodopayments/dodopayments-java/compare/v1.129.0...v1.130.0) (2026-12-13)
 
 
