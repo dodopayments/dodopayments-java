@@ -24,7 +24,10 @@ class UnsafeUnwrapWebhookEvent
 private constructor(
     private val abandonedCheckoutDetected: AbandonedCheckoutDetectedWebhookEvent? = null,
     private val abandonedCheckoutRecovered: AbandonedCheckoutRecoveredWebhookEvent? = null,
+    private val checkoutSessionBlocked: CheckoutSessionBlockedWebhookEvent? = null,
     private val creditAdded: CreditAddedWebhookEvent? = null,
+    private val creditAutoTopUpFailed: CreditAutoTopUpFailedWebhookEvent? = null,
+    private val creditAutoTopUpSucceeded: CreditAutoTopUpSucceededWebhookEvent? = null,
     private val creditBalanceLow: CreditBalanceLowWebhookEvent? = null,
     private val creditDeducted: CreditDeductedWebhookEvent? = null,
     private val creditExpired: CreditExpiredWebhookEvent? = null,
@@ -90,7 +93,16 @@ private constructor(
     fun abandonedCheckoutRecovered(): Optional<AbandonedCheckoutRecoveredWebhookEvent> =
         Optional.ofNullable(abandonedCheckoutRecovered)
 
+    fun checkoutSessionBlocked(): Optional<CheckoutSessionBlockedWebhookEvent> =
+        Optional.ofNullable(checkoutSessionBlocked)
+
     fun creditAdded(): Optional<CreditAddedWebhookEvent> = Optional.ofNullable(creditAdded)
+
+    fun creditAutoTopUpFailed(): Optional<CreditAutoTopUpFailedWebhookEvent> =
+        Optional.ofNullable(creditAutoTopUpFailed)
+
+    fun creditAutoTopUpSucceeded(): Optional<CreditAutoTopUpSucceededWebhookEvent> =
+        Optional.ofNullable(creditAutoTopUpSucceeded)
 
     fun creditBalanceLow(): Optional<CreditBalanceLowWebhookEvent> =
         Optional.ofNullable(creditBalanceLow)
@@ -242,7 +254,13 @@ private constructor(
 
     fun isAbandonedCheckoutRecovered(): Boolean = abandonedCheckoutRecovered != null
 
+    fun isCheckoutSessionBlocked(): Boolean = checkoutSessionBlocked != null
+
     fun isCreditAdded(): Boolean = creditAdded != null
+
+    fun isCreditAutoTopUpFailed(): Boolean = creditAutoTopUpFailed != null
+
+    fun isCreditAutoTopUpSucceeded(): Boolean = creditAutoTopUpSucceeded != null
 
     fun isCreditBalanceLow(): Boolean = creditBalanceLow != null
 
@@ -358,7 +376,16 @@ private constructor(
     fun asAbandonedCheckoutRecovered(): AbandonedCheckoutRecoveredWebhookEvent =
         abandonedCheckoutRecovered.getOrThrow("abandonedCheckoutRecovered")
 
+    fun asCheckoutSessionBlocked(): CheckoutSessionBlockedWebhookEvent =
+        checkoutSessionBlocked.getOrThrow("checkoutSessionBlocked")
+
     fun asCreditAdded(): CreditAddedWebhookEvent = creditAdded.getOrThrow("creditAdded")
+
+    fun asCreditAutoTopUpFailed(): CreditAutoTopUpFailedWebhookEvent =
+        creditAutoTopUpFailed.getOrThrow("creditAutoTopUpFailed")
+
+    fun asCreditAutoTopUpSucceeded(): CreditAutoTopUpSucceededWebhookEvent =
+        creditAutoTopUpSucceeded.getOrThrow("creditAutoTopUpSucceeded")
 
     fun asCreditBalanceLow(): CreditBalanceLowWebhookEvent =
         creditBalanceLow.getOrThrow("creditBalanceLow")
@@ -542,7 +569,13 @@ private constructor(
                 visitor.visitAbandonedCheckoutDetected(abandonedCheckoutDetected)
             abandonedCheckoutRecovered != null ->
                 visitor.visitAbandonedCheckoutRecovered(abandonedCheckoutRecovered)
+            checkoutSessionBlocked != null ->
+                visitor.visitCheckoutSessionBlocked(checkoutSessionBlocked)
             creditAdded != null -> visitor.visitCreditAdded(creditAdded)
+            creditAutoTopUpFailed != null ->
+                visitor.visitCreditAutoTopUpFailed(creditAutoTopUpFailed)
+            creditAutoTopUpSucceeded != null ->
+                visitor.visitCreditAutoTopUpSucceeded(creditAutoTopUpSucceeded)
             creditBalanceLow != null -> visitor.visitCreditBalanceLow(creditBalanceLow)
             creditDeducted != null -> visitor.visitCreditDeducted(creditDeducted)
             creditExpired != null -> visitor.visitCreditExpired(creditExpired)
@@ -640,8 +673,26 @@ private constructor(
                     abandonedCheckoutRecovered.validate()
                 }
 
+                override fun visitCheckoutSessionBlocked(
+                    checkoutSessionBlocked: CheckoutSessionBlockedWebhookEvent
+                ) {
+                    checkoutSessionBlocked.validate()
+                }
+
                 override fun visitCreditAdded(creditAdded: CreditAddedWebhookEvent) {
                     creditAdded.validate()
+                }
+
+                override fun visitCreditAutoTopUpFailed(
+                    creditAutoTopUpFailed: CreditAutoTopUpFailedWebhookEvent
+                ) {
+                    creditAutoTopUpFailed.validate()
+                }
+
+                override fun visitCreditAutoTopUpSucceeded(
+                    creditAutoTopUpSucceeded: CreditAutoTopUpSucceededWebhookEvent
+                ) {
+                    creditAutoTopUpSucceeded.validate()
                 }
 
                 override fun visitCreditBalanceLow(creditBalanceLow: CreditBalanceLowWebhookEvent) {
@@ -941,8 +992,20 @@ private constructor(
                     abandonedCheckoutRecovered: AbandonedCheckoutRecoveredWebhookEvent
                 ) = abandonedCheckoutRecovered.validity()
 
+                override fun visitCheckoutSessionBlocked(
+                    checkoutSessionBlocked: CheckoutSessionBlockedWebhookEvent
+                ) = checkoutSessionBlocked.validity()
+
                 override fun visitCreditAdded(creditAdded: CreditAddedWebhookEvent) =
                     creditAdded.validity()
+
+                override fun visitCreditAutoTopUpFailed(
+                    creditAutoTopUpFailed: CreditAutoTopUpFailedWebhookEvent
+                ) = creditAutoTopUpFailed.validity()
+
+                override fun visitCreditAutoTopUpSucceeded(
+                    creditAutoTopUpSucceeded: CreditAutoTopUpSucceededWebhookEvent
+                ) = creditAutoTopUpSucceeded.validity()
 
                 override fun visitCreditBalanceLow(creditBalanceLow: CreditBalanceLowWebhookEvent) =
                     creditBalanceLow.validity()
@@ -1144,7 +1207,10 @@ private constructor(
         return other is UnsafeUnwrapWebhookEvent &&
             abandonedCheckoutDetected == other.abandonedCheckoutDetected &&
             abandonedCheckoutRecovered == other.abandonedCheckoutRecovered &&
+            checkoutSessionBlocked == other.checkoutSessionBlocked &&
             creditAdded == other.creditAdded &&
+            creditAutoTopUpFailed == other.creditAutoTopUpFailed &&
+            creditAutoTopUpSucceeded == other.creditAutoTopUpSucceeded &&
             creditBalanceLow == other.creditBalanceLow &&
             creditDeducted == other.creditDeducted &&
             creditExpired == other.creditExpired &&
@@ -1205,7 +1271,10 @@ private constructor(
         Objects.hash(
             abandonedCheckoutDetected,
             abandonedCheckoutRecovered,
+            checkoutSessionBlocked,
             creditAdded,
+            creditAutoTopUpFailed,
+            creditAutoTopUpSucceeded,
             creditBalanceLow,
             creditDeducted,
             creditExpired,
@@ -1268,7 +1337,13 @@ private constructor(
                 "UnsafeUnwrapWebhookEvent{abandonedCheckoutDetected=$abandonedCheckoutDetected}"
             abandonedCheckoutRecovered != null ->
                 "UnsafeUnwrapWebhookEvent{abandonedCheckoutRecovered=$abandonedCheckoutRecovered}"
+            checkoutSessionBlocked != null ->
+                "UnsafeUnwrapWebhookEvent{checkoutSessionBlocked=$checkoutSessionBlocked}"
             creditAdded != null -> "UnsafeUnwrapWebhookEvent{creditAdded=$creditAdded}"
+            creditAutoTopUpFailed != null ->
+                "UnsafeUnwrapWebhookEvent{creditAutoTopUpFailed=$creditAutoTopUpFailed}"
+            creditAutoTopUpSucceeded != null ->
+                "UnsafeUnwrapWebhookEvent{creditAutoTopUpSucceeded=$creditAutoTopUpSucceeded}"
             creditBalanceLow != null ->
                 "UnsafeUnwrapWebhookEvent{creditBalanceLow=$creditBalanceLow}"
             creditDeducted != null -> "UnsafeUnwrapWebhookEvent{creditDeducted=$creditDeducted}"
@@ -1374,8 +1449,21 @@ private constructor(
         ) = UnsafeUnwrapWebhookEvent(abandonedCheckoutRecovered = abandonedCheckoutRecovered)
 
         @JvmStatic
+        fun ofCheckoutSessionBlocked(checkoutSessionBlocked: CheckoutSessionBlockedWebhookEvent) =
+            UnsafeUnwrapWebhookEvent(checkoutSessionBlocked = checkoutSessionBlocked)
+
+        @JvmStatic
         fun ofCreditAdded(creditAdded: CreditAddedWebhookEvent) =
             UnsafeUnwrapWebhookEvent(creditAdded = creditAdded)
+
+        @JvmStatic
+        fun ofCreditAutoTopUpFailed(creditAutoTopUpFailed: CreditAutoTopUpFailedWebhookEvent) =
+            UnsafeUnwrapWebhookEvent(creditAutoTopUpFailed = creditAutoTopUpFailed)
+
+        @JvmStatic
+        fun ofCreditAutoTopUpSucceeded(
+            creditAutoTopUpSucceeded: CreditAutoTopUpSucceededWebhookEvent
+        ) = UnsafeUnwrapWebhookEvent(creditAutoTopUpSucceeded = creditAutoTopUpSucceeded)
 
         @JvmStatic
         fun ofCreditBalanceLow(creditBalanceLow: CreditBalanceLowWebhookEvent) =
@@ -1622,7 +1710,17 @@ private constructor(
             abandonedCheckoutRecovered: AbandonedCheckoutRecoveredWebhookEvent
         ): T
 
+        fun visitCheckoutSessionBlocked(
+            checkoutSessionBlocked: CheckoutSessionBlockedWebhookEvent
+        ): T
+
         fun visitCreditAdded(creditAdded: CreditAddedWebhookEvent): T
+
+        fun visitCreditAutoTopUpFailed(creditAutoTopUpFailed: CreditAutoTopUpFailedWebhookEvent): T
+
+        fun visitCreditAutoTopUpSucceeded(
+            creditAutoTopUpSucceeded: CreditAutoTopUpSucceededWebhookEvent
+        ): T
 
         fun visitCreditBalanceLow(creditBalanceLow: CreditBalanceLowWebhookEvent): T
 
@@ -1793,10 +1891,33 @@ private constructor(
                             UnsafeUnwrapWebhookEvent(abandonedCheckoutRecovered = it, _json = json)
                         } ?: UnsafeUnwrapWebhookEvent(_json = json)
                 }
+                "checkout_session.blocked" -> {
+                    return tryDeserialize(
+                            node,
+                            jacksonTypeRef<CheckoutSessionBlockedWebhookEvent>(),
+                        )
+                        ?.let {
+                            UnsafeUnwrapWebhookEvent(checkoutSessionBlocked = it, _json = json)
+                        } ?: UnsafeUnwrapWebhookEvent(_json = json)
+                }
                 "credit.added" -> {
                     return tryDeserialize(node, jacksonTypeRef<CreditAddedWebhookEvent>())?.let {
                         UnsafeUnwrapWebhookEvent(creditAdded = it, _json = json)
                     } ?: UnsafeUnwrapWebhookEvent(_json = json)
+                }
+                "credit.auto_top_up.failed" -> {
+                    return tryDeserialize(node, jacksonTypeRef<CreditAutoTopUpFailedWebhookEvent>())
+                        ?.let { UnsafeUnwrapWebhookEvent(creditAutoTopUpFailed = it, _json = json) }
+                        ?: UnsafeUnwrapWebhookEvent(_json = json)
+                }
+                "credit.auto_top_up.succeeded" -> {
+                    return tryDeserialize(
+                            node,
+                            jacksonTypeRef<CreditAutoTopUpSucceededWebhookEvent>(),
+                        )
+                        ?.let {
+                            UnsafeUnwrapWebhookEvent(creditAutoTopUpSucceeded = it, _json = json)
+                        } ?: UnsafeUnwrapWebhookEvent(_json = json)
                 }
                 "credit.balance_low" -> {
                     return tryDeserialize(node, jacksonTypeRef<CreditBalanceLowWebhookEvent>())
@@ -2133,7 +2254,13 @@ private constructor(
                     generator.writeObject(value.abandonedCheckoutDetected)
                 value.abandonedCheckoutRecovered != null ->
                     generator.writeObject(value.abandonedCheckoutRecovered)
+                value.checkoutSessionBlocked != null ->
+                    generator.writeObject(value.checkoutSessionBlocked)
                 value.creditAdded != null -> generator.writeObject(value.creditAdded)
+                value.creditAutoTopUpFailed != null ->
+                    generator.writeObject(value.creditAutoTopUpFailed)
+                value.creditAutoTopUpSucceeded != null ->
+                    generator.writeObject(value.creditAutoTopUpSucceeded)
                 value.creditBalanceLow != null -> generator.writeObject(value.creditBalanceLow)
                 value.creditDeducted != null -> generator.writeObject(value.creditDeducted)
                 value.creditExpired != null -> generator.writeObject(value.creditExpired)

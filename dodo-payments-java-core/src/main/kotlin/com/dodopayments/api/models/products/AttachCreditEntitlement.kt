@@ -8,6 +8,7 @@ import com.dodopayments.api.core.JsonMissing
 import com.dodopayments.api.core.JsonValue
 import com.dodopayments.api.core.checkRequired
 import com.dodopayments.api.errors.DodoPaymentsInvalidDataException
+import com.dodopayments.api.models.creditentitlements.AutoTopUpRequest
 import com.dodopayments.api.models.creditentitlements.CbbOverageBehavior
 import com.dodopayments.api.models.misc.Currency
 import com.dodopayments.api.models.subscriptions.TimeInterval
@@ -26,6 +27,7 @@ class AttachCreditEntitlement
 private constructor(
     private val creditEntitlementId: JsonField<String>,
     private val creditsAmount: JsonField<String>,
+    private val autoTopUp: JsonField<AutoTopUpRequest>,
     private val currency: JsonField<Currency>,
     private val expiresAfterDays: JsonField<Int>,
     private val lowBalanceThresholdPercent: JsonField<Int>,
@@ -52,6 +54,9 @@ private constructor(
         @JsonProperty("credits_amount")
         @ExcludeMissing
         creditsAmount: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("auto_top_up")
+        @ExcludeMissing
+        autoTopUp: JsonField<AutoTopUpRequest> = JsonMissing.of(),
         @JsonProperty("currency") @ExcludeMissing currency: JsonField<Currency> = JsonMissing.of(),
         @JsonProperty("expires_after_days")
         @ExcludeMissing
@@ -98,6 +103,7 @@ private constructor(
     ) : this(
         creditEntitlementId,
         creditsAmount,
+        autoTopUp,
         currency,
         expiresAfterDays,
         lowBalanceThresholdPercent,
@@ -131,6 +137,14 @@ private constructor(
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
      */
     fun creditsAmount(): String = creditsAmount.getRequired("credits_amount")
+
+    /**
+     * Auto top-up defaults. A new subscription copies them. Null turns auto top-up off.
+     *
+     * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g. if
+     *   the server responded with an unexpected value).
+     */
+    fun autoTopUp(): Optional<AutoTopUpRequest> = autoTopUp.getOptional("auto_top_up")
 
     /**
      * Currency for credit-related pricing
@@ -276,6 +290,15 @@ private constructor(
     @JsonProperty("credits_amount")
     @ExcludeMissing
     fun _creditsAmount(): JsonField<String> = creditsAmount
+
+    /**
+     * Returns the raw JSON value of [autoTopUp].
+     *
+     * Unlike [autoTopUp], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("auto_top_up")
+    @ExcludeMissing
+    fun _autoTopUp(): JsonField<AutoTopUpRequest> = autoTopUp
 
     /**
      * Returns the raw JSON value of [currency].
@@ -449,6 +472,7 @@ private constructor(
 
         private var creditEntitlementId: JsonField<String>? = null
         private var creditsAmount: JsonField<String>? = null
+        private var autoTopUp: JsonField<AutoTopUpRequest> = JsonMissing.of()
         private var currency: JsonField<Currency> = JsonMissing.of()
         private var expiresAfterDays: JsonField<Int> = JsonMissing.of()
         private var lowBalanceThresholdPercent: JsonField<Int> = JsonMissing.of()
@@ -470,6 +494,7 @@ private constructor(
         internal fun from(attachCreditEntitlement: AttachCreditEntitlement) = apply {
             creditEntitlementId = attachCreditEntitlement.creditEntitlementId
             creditsAmount = attachCreditEntitlement.creditsAmount
+            autoTopUp = attachCreditEntitlement.autoTopUp
             currency = attachCreditEntitlement.currency
             expiresAfterDays = attachCreditEntitlement.expiresAfterDays
             lowBalanceThresholdPercent = attachCreditEntitlement.lowBalanceThresholdPercent
@@ -516,6 +541,21 @@ private constructor(
         fun creditsAmount(creditsAmount: JsonField<String>) = apply {
             this.creditsAmount = creditsAmount
         }
+
+        /** Auto top-up defaults. A new subscription copies them. Null turns auto top-up off. */
+        fun autoTopUp(autoTopUp: AutoTopUpRequest?) = autoTopUp(JsonField.ofNullable(autoTopUp))
+
+        /** Alias for calling [Builder.autoTopUp] with `autoTopUp.orElse(null)`. */
+        fun autoTopUp(autoTopUp: Optional<AutoTopUpRequest>) = autoTopUp(autoTopUp.getOrNull())
+
+        /**
+         * Sets [Builder.autoTopUp] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.autoTopUp] with a well-typed [AutoTopUpRequest] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun autoTopUp(autoTopUp: JsonField<AutoTopUpRequest>) = apply { this.autoTopUp = autoTopUp }
 
         /** Currency for credit-related pricing */
         fun currency(currency: Currency?) = currency(JsonField.ofNullable(currency))
@@ -902,6 +942,7 @@ private constructor(
             AttachCreditEntitlement(
                 checkRequired("creditEntitlementId", creditEntitlementId),
                 checkRequired("creditsAmount", creditsAmount),
+                autoTopUp,
                 currency,
                 expiresAfterDays,
                 lowBalanceThresholdPercent,
@@ -938,6 +979,7 @@ private constructor(
 
         creditEntitlementId()
         creditsAmount()
+        autoTopUp().ifPresent { it.validate() }
         currency().ifPresent { it.validate() }
         expiresAfterDays()
         lowBalanceThresholdPercent()
@@ -973,6 +1015,7 @@ private constructor(
     internal fun validity(): Int =
         (if (creditEntitlementId.asKnown().isPresent) 1 else 0) +
             (if (creditsAmount.asKnown().isPresent) 1 else 0) +
+            (autoTopUp.asKnown().getOrNull()?.validity() ?: 0) +
             (currency.asKnown().getOrNull()?.validity() ?: 0) +
             (if (expiresAfterDays.asKnown().isPresent) 1 else 0) +
             (if (lowBalanceThresholdPercent.asKnown().isPresent) 1 else 0) +
@@ -997,6 +1040,7 @@ private constructor(
         return other is AttachCreditEntitlement &&
             creditEntitlementId == other.creditEntitlementId &&
             creditsAmount == other.creditsAmount &&
+            autoTopUp == other.autoTopUp &&
             currency == other.currency &&
             expiresAfterDays == other.expiresAfterDays &&
             lowBalanceThresholdPercent == other.lowBalanceThresholdPercent &&
@@ -1019,6 +1063,7 @@ private constructor(
         Objects.hash(
             creditEntitlementId,
             creditsAmount,
+            autoTopUp,
             currency,
             expiresAfterDays,
             lowBalanceThresholdPercent,
@@ -1041,5 +1086,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "AttachCreditEntitlement{creditEntitlementId=$creditEntitlementId, creditsAmount=$creditsAmount, currency=$currency, expiresAfterDays=$expiresAfterDays, lowBalanceThresholdPercent=$lowBalanceThresholdPercent, maxRolloverCount=$maxRolloverCount, overageBehavior=$overageBehavior, overageEnabled=$overageEnabled, overageLimit=$overageLimit, pricePerUnit=$pricePerUnit, prorationBehavior=$prorationBehavior, rolloverEnabled=$rolloverEnabled, rolloverPercentage=$rolloverPercentage, rolloverTimeframeCount=$rolloverTimeframeCount, rolloverTimeframeInterval=$rolloverTimeframeInterval, trialCredits=$trialCredits, trialCreditsExpireAfterTrial=$trialCreditsExpireAfterTrial, additionalProperties=$additionalProperties}"
+        "AttachCreditEntitlement{creditEntitlementId=$creditEntitlementId, creditsAmount=$creditsAmount, autoTopUp=$autoTopUp, currency=$currency, expiresAfterDays=$expiresAfterDays, lowBalanceThresholdPercent=$lowBalanceThresholdPercent, maxRolloverCount=$maxRolloverCount, overageBehavior=$overageBehavior, overageEnabled=$overageEnabled, overageLimit=$overageLimit, pricePerUnit=$pricePerUnit, prorationBehavior=$prorationBehavior, rolloverEnabled=$rolloverEnabled, rolloverPercentage=$rolloverPercentage, rolloverTimeframeCount=$rolloverTimeframeCount, rolloverTimeframeInterval=$rolloverTimeframeInterval, trialCredits=$trialCredits, trialCreditsExpireAfterTrial=$trialCreditsExpireAfterTrial, additionalProperties=$additionalProperties}"
 }

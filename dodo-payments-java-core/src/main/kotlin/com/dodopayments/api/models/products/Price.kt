@@ -15,6 +15,7 @@ import com.dodopayments.api.core.toImmutable
 import com.dodopayments.api.errors.DodoPaymentsInvalidDataException
 import com.dodopayments.api.models.misc.Currency
 import com.dodopayments.api.models.subscriptions.TimeInterval
+import com.dodopayments.api.models.subscriptions.UsageThresholdFailureAction
 import com.fasterxml.jackson.annotation.JsonAnyGetter
 import com.fasterxml.jackson.annotation.JsonAnySetter
 import com.fasterxml.jackson.annotation.JsonCreator
@@ -1867,6 +1868,8 @@ private constructor(
         private val meters: JsonField<List<AddMeterToPrice>>,
         private val purchasingPowerParity: JsonField<Boolean>,
         private val taxInclusive: JsonField<Boolean>,
+        private val usageThresholdAmount: JsonField<Long>,
+        private val usageThresholdFailureAction: JsonField<UsageThresholdFailureAction>,
         private val additionalProperties: MutableMap<String, JsonValue>,
     ) {
 
@@ -1904,6 +1907,12 @@ private constructor(
             @JsonProperty("tax_inclusive")
             @ExcludeMissing
             taxInclusive: JsonField<Boolean> = JsonMissing.of(),
+            @JsonProperty("usage_threshold_amount")
+            @ExcludeMissing
+            usageThresholdAmount: JsonField<Long> = JsonMissing.of(),
+            @JsonProperty("usage_threshold_failure_action")
+            @ExcludeMissing
+            usageThresholdFailureAction: JsonField<UsageThresholdFailureAction> = JsonMissing.of(),
         ) : this(
             currency,
             fixedPrice,
@@ -1917,6 +1926,8 @@ private constructor(
             meters,
             purchasingPowerParity,
             taxInclusive,
+            usageThresholdAmount,
+            usageThresholdFailureAction,
             mutableMapOf(),
         )
 
@@ -2052,6 +2063,28 @@ private constructor(
         fun taxInclusive(): Optional<Boolean> = taxInclusive.getOptional("tax_inclusive")
 
         /**
+         * When the unbilled usage of a subscription reaches this amount, Dodo Payments charges the
+         * unbilled usage at once. Represented in the lowest denomination of the currency. A new
+         * subscription copies this value. Null turns it off. In a `PATCH`, no field keeps the
+         * current value.
+         *
+         * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g.
+         *   if the server responded with an unexpected value).
+         */
+        fun usageThresholdAmount(): Optional<Long> =
+            usageThresholdAmount.getOptional("usage_threshold_amount")
+
+        /**
+         * The subscription status after a failed threshold payment. A new subscription copies this
+         * value. Defaults to `continue`. In a `PATCH`, no field keeps the current value.
+         *
+         * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g.
+         *   if the server responded with an unexpected value).
+         */
+        fun usageThresholdFailureAction(): Optional<UsageThresholdFailureAction> =
+            usageThresholdFailureAction.getOptional("usage_threshold_failure_action")
+
+        /**
          * Returns the raw JSON value of [currency].
          *
          * Unlike [currency], this method doesn't throw if the JSON field has an unexpected type.
@@ -2153,6 +2186,27 @@ private constructor(
         @ExcludeMissing
         fun _taxInclusive(): JsonField<Boolean> = taxInclusive
 
+        /**
+         * Returns the raw JSON value of [usageThresholdAmount].
+         *
+         * Unlike [usageThresholdAmount], this method doesn't throw if the JSON field has an
+         * unexpected type.
+         */
+        @JsonProperty("usage_threshold_amount")
+        @ExcludeMissing
+        fun _usageThresholdAmount(): JsonField<Long> = usageThresholdAmount
+
+        /**
+         * Returns the raw JSON value of [usageThresholdFailureAction].
+         *
+         * Unlike [usageThresholdFailureAction], this method doesn't throw if the JSON field has an
+         * unexpected type.
+         */
+        @JsonProperty("usage_threshold_failure_action")
+        @ExcludeMissing
+        fun _usageThresholdFailureAction(): JsonField<UsageThresholdFailureAction> =
+            usageThresholdFailureAction
+
         @JsonAnySetter
         private fun putAdditionalProperty(key: String, value: JsonValue) {
             additionalProperties.put(key, value)
@@ -2198,6 +2252,9 @@ private constructor(
             private var meters: JsonField<MutableList<AddMeterToPrice>>? = null
             private var purchasingPowerParity: JsonField<Boolean> = JsonMissing.of()
             private var taxInclusive: JsonField<Boolean> = JsonMissing.of()
+            private var usageThresholdAmount: JsonField<Long> = JsonMissing.of()
+            private var usageThresholdFailureAction: JsonField<UsageThresholdFailureAction> =
+                JsonMissing.of()
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
             @JvmSynthetic
@@ -2214,6 +2271,8 @@ private constructor(
                 meters = usageBasedPrice.meters.map { it.toMutableList() }
                 purchasingPowerParity = usageBasedPrice.purchasingPowerParity
                 taxInclusive = usageBasedPrice.taxInclusive
+                usageThresholdAmount = usageBasedPrice.usageThresholdAmount
+                usageThresholdFailureAction = usageBasedPrice.usageThresholdFailureAction
                 additionalProperties = usageBasedPrice.additionalProperties.toMutableMap()
             }
 
@@ -2468,6 +2527,68 @@ private constructor(
                 this.taxInclusive = taxInclusive
             }
 
+            /**
+             * When the unbilled usage of a subscription reaches this amount, Dodo Payments charges
+             * the unbilled usage at once. Represented in the lowest denomination of the currency. A
+             * new subscription copies this value. Null turns it off. In a `PATCH`, no field keeps
+             * the current value.
+             */
+            fun usageThresholdAmount(usageThresholdAmount: Long?) =
+                usageThresholdAmount(JsonField.ofNullable(usageThresholdAmount))
+
+            /**
+             * Alias for [Builder.usageThresholdAmount].
+             *
+             * This unboxed primitive overload exists for backwards compatibility.
+             */
+            fun usageThresholdAmount(usageThresholdAmount: Long) =
+                usageThresholdAmount(usageThresholdAmount as Long?)
+
+            /**
+             * Alias for calling [Builder.usageThresholdAmount] with
+             * `usageThresholdAmount.orElse(null)`.
+             */
+            fun usageThresholdAmount(usageThresholdAmount: Optional<Long>) =
+                usageThresholdAmount(usageThresholdAmount.getOrNull())
+
+            /**
+             * Sets [Builder.usageThresholdAmount] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.usageThresholdAmount] with a well-typed [Long] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun usageThresholdAmount(usageThresholdAmount: JsonField<Long>) = apply {
+                this.usageThresholdAmount = usageThresholdAmount
+            }
+
+            /**
+             * The subscription status after a failed threshold payment. A new subscription copies
+             * this value. Defaults to `continue`. In a `PATCH`, no field keeps the current value.
+             */
+            fun usageThresholdFailureAction(
+                usageThresholdFailureAction: UsageThresholdFailureAction?
+            ) = usageThresholdFailureAction(JsonField.ofNullable(usageThresholdFailureAction))
+
+            /**
+             * Alias for calling [Builder.usageThresholdFailureAction] with
+             * `usageThresholdFailureAction.orElse(null)`.
+             */
+            fun usageThresholdFailureAction(
+                usageThresholdFailureAction: Optional<UsageThresholdFailureAction>
+            ) = usageThresholdFailureAction(usageThresholdFailureAction.getOrNull())
+
+            /**
+             * Sets [Builder.usageThresholdFailureAction] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.usageThresholdFailureAction] with a well-typed
+             * [UsageThresholdFailureAction] value instead. This method is primarily for setting the
+             * field to an undocumented or not yet supported value.
+             */
+            fun usageThresholdFailureAction(
+                usageThresholdFailureAction: JsonField<UsageThresholdFailureAction>
+            ) = apply { this.usageThresholdFailureAction = usageThresholdFailureAction }
+
             fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
                 this.additionalProperties.clear()
                 putAllAdditionalProperties(additionalProperties)
@@ -2518,6 +2639,8 @@ private constructor(
                     (meters ?: JsonMissing.of()).map { it.toImmutable() },
                     purchasingPowerParity,
                     taxInclusive,
+                    usageThresholdAmount,
+                    usageThresholdFailureAction,
                     additionalProperties.toMutableMap(),
                 )
         }
@@ -2554,6 +2677,8 @@ private constructor(
             meters().ifPresent { it.forEach { it.validate() } }
             purchasingPowerParity()
             taxInclusive()
+            usageThresholdAmount()
+            usageThresholdFailureAction().ifPresent { it.validate() }
             validated = true
         }
 
@@ -2584,7 +2709,9 @@ private constructor(
                 (if (discountBps.asKnown().isPresent) 1 else 0) +
                 (meters.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) +
                 (if (purchasingPowerParity.asKnown().isPresent) 1 else 0) +
-                (if (taxInclusive.asKnown().isPresent) 1 else 0)
+                (if (taxInclusive.asKnown().isPresent) 1 else 0) +
+                (if (usageThresholdAmount.asKnown().isPresent) 1 else 0) +
+                (usageThresholdFailureAction.asKnown().getOrNull()?.validity() ?: 0)
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -2604,6 +2731,8 @@ private constructor(
                 meters == other.meters &&
                 purchasingPowerParity == other.purchasingPowerParity &&
                 taxInclusive == other.taxInclusive &&
+                usageThresholdAmount == other.usageThresholdAmount &&
+                usageThresholdFailureAction == other.usageThresholdFailureAction &&
                 additionalProperties == other.additionalProperties
         }
 
@@ -2621,6 +2750,8 @@ private constructor(
                 meters,
                 purchasingPowerParity,
                 taxInclusive,
+                usageThresholdAmount,
+                usageThresholdFailureAction,
                 additionalProperties,
             )
         }
@@ -2628,6 +2759,6 @@ private constructor(
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "UsageBasedPrice{currency=$currency, fixedPrice=$fixedPrice, paymentFrequencyCount=$paymentFrequencyCount, paymentFrequencyInterval=$paymentFrequencyInterval, subscriptionPeriodCount=$subscriptionPeriodCount, subscriptionPeriodInterval=$subscriptionPeriodInterval, type=$type, discount=$discount, discountBps=$discountBps, meters=$meters, purchasingPowerParity=$purchasingPowerParity, taxInclusive=$taxInclusive, additionalProperties=$additionalProperties}"
+            "UsageBasedPrice{currency=$currency, fixedPrice=$fixedPrice, paymentFrequencyCount=$paymentFrequencyCount, paymentFrequencyInterval=$paymentFrequencyInterval, subscriptionPeriodCount=$subscriptionPeriodCount, subscriptionPeriodInterval=$subscriptionPeriodInterval, type=$type, discount=$discount, discountBps=$discountBps, meters=$meters, purchasingPowerParity=$purchasingPowerParity, taxInclusive=$taxInclusive, usageThresholdAmount=$usageThresholdAmount, usageThresholdFailureAction=$usageThresholdFailureAction, additionalProperties=$additionalProperties}"
     }
 }

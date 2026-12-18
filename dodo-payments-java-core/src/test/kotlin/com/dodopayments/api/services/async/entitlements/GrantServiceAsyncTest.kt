@@ -4,14 +4,65 @@ package com.dodopayments.api.services.async.entitlements
 
 import com.dodopayments.api.TestServerExtension
 import com.dodopayments.api.client.okhttp.DodoPaymentsOkHttpClientAsync
+import com.dodopayments.api.models.entitlements.grants.GrantCreateParams
 import com.dodopayments.api.models.entitlements.grants.GrantFulfillLicenseKeyParams
 import com.dodopayments.api.models.entitlements.grants.GrantRevokeParams
+import com.dodopayments.api.models.entitlements.grants.GrantUpdateParams
 import java.time.OffsetDateTime
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
 
 @ExtendWith(TestServerExtension::class)
 internal class GrantServiceAsyncTest {
+
+    @Test
+    fun create() {
+        val client =
+            DodoPaymentsOkHttpClientAsync.builder()
+                .baseUrl(TestServerExtension.BASE_URL)
+                .bearerToken("My Bearer Token")
+                .build()
+        val grantServiceAsync = client.entitlements().grants()
+
+        val entitlementGrantFuture =
+            grantServiceAsync.create(
+                GrantCreateParams.builder()
+                    .id("ent_jt7jcvI79Xh8eehqgWdcm")
+                    .customerId("customer_id")
+                    .subscriptionId("subscription_id")
+                    .build()
+            )
+
+        val entitlementGrant = entitlementGrantFuture.get()
+        entitlementGrant.validate()
+    }
+
+    @Test
+    fun update() {
+        val client =
+            DodoPaymentsOkHttpClientAsync.builder()
+                .baseUrl(TestServerExtension.BASE_URL)
+                .bearerToken("My Bearer Token")
+                .build()
+        val grantServiceAsync = client.entitlements().grants()
+
+        val entitlementGrantFuture =
+            grantServiceAsync.update(
+                GrantUpdateParams.builder()
+                    .id("ent_jt7jcvI79Xh8eehqgWdcm")
+                    .grantId("entg_w0ZCJZgNXuNDdMVzvja6p")
+                    .licenseKey(
+                        GrantUpdateParams.LicenseKey.builder()
+                            .externalLicenseId("external_license_id")
+                            .build()
+                    )
+                    .subscriptionId("subscription_id")
+                    .build()
+            )
+
+        val entitlementGrant = entitlementGrantFuture.get()
+        entitlementGrant.validate()
+    }
 
     @Test
     fun list() {
@@ -49,6 +100,21 @@ internal class GrantServiceAsyncTest {
 
         val entitlementGrant = entitlementGrantFuture.get()
         entitlementGrant.validate()
+    }
+
+    @Test
+    fun listAll() {
+        val client =
+            DodoPaymentsOkHttpClientAsync.builder()
+                .baseUrl(TestServerExtension.BASE_URL)
+                .bearerToken("My Bearer Token")
+                .build()
+        val grantServiceAsync = client.entitlements().grants()
+
+        val pageFuture = grantServiceAsync.listAll()
+
+        val page = pageFuture.get()
+        page.response().validate()
     }
 
     @Test
