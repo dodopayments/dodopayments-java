@@ -26,6 +26,7 @@ private constructor(
     private val collectionsMoved: JsonField<Long>,
     private val productsMoved: JsonField<Long>,
     private val subscriptionsMoved: JsonField<Long>,
+    private val websiteDomainsMoved: JsonField<Long>,
     private val movedToBrandId: JsonField<String>,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
@@ -45,6 +46,9 @@ private constructor(
         @JsonProperty("subscriptions_moved")
         @ExcludeMissing
         subscriptionsMoved: JsonField<Long> = JsonMissing.of(),
+        @JsonProperty("website_domains_moved")
+        @ExcludeMissing
+        websiteDomainsMoved: JsonField<Long> = JsonMissing.of(),
         @JsonProperty("moved_to_brand_id")
         @ExcludeMissing
         movedToBrandId: JsonField<String> = JsonMissing.of(),
@@ -54,6 +58,7 @@ private constructor(
         collectionsMoved,
         productsMoved,
         subscriptionsMoved,
+        websiteDomainsMoved,
         movedToBrandId,
         mutableMapOf(),
     )
@@ -97,6 +102,14 @@ private constructor(
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
      */
     fun subscriptionsMoved(): Long = subscriptionsMoved.getRequired("subscriptions_moved")
+
+    /**
+     * The number of active website domains that moved to the target brand.
+     *
+     * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or is
+     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     */
+    fun websiteDomainsMoved(): Long = websiteDomainsMoved.getRequired("website_domains_moved")
 
     /**
      * Brand that received the moved records. Null when no target was given.
@@ -152,6 +165,16 @@ private constructor(
     fun _subscriptionsMoved(): JsonField<Long> = subscriptionsMoved
 
     /**
+     * Returns the raw JSON value of [websiteDomainsMoved].
+     *
+     * Unlike [websiteDomainsMoved], this method doesn't throw if the JSON field has an unexpected
+     * type.
+     */
+    @JsonProperty("website_domains_moved")
+    @ExcludeMissing
+    fun _websiteDomainsMoved(): JsonField<Long> = websiteDomainsMoved
+
+    /**
      * Returns the raw JSON value of [movedToBrandId].
      *
      * Unlike [movedToBrandId], this method doesn't throw if the JSON field has an unexpected type.
@@ -184,6 +207,7 @@ private constructor(
          * .collectionsMoved()
          * .productsMoved()
          * .subscriptionsMoved()
+         * .websiteDomainsMoved()
          * ```
          */
         @JvmStatic fun builder() = Builder()
@@ -197,6 +221,7 @@ private constructor(
         private var collectionsMoved: JsonField<Long>? = null
         private var productsMoved: JsonField<Long>? = null
         private var subscriptionsMoved: JsonField<Long>? = null
+        private var websiteDomainsMoved: JsonField<Long>? = null
         private var movedToBrandId: JsonField<String> = JsonMissing.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
@@ -207,6 +232,7 @@ private constructor(
             collectionsMoved = brandArchiveResponse.collectionsMoved
             productsMoved = brandArchiveResponse.productsMoved
             subscriptionsMoved = brandArchiveResponse.subscriptionsMoved
+            websiteDomainsMoved = brandArchiveResponse.websiteDomainsMoved
             movedToBrandId = brandArchiveResponse.movedToBrandId
             additionalProperties = brandArchiveResponse.additionalProperties.toMutableMap()
         }
@@ -280,6 +306,21 @@ private constructor(
             this.subscriptionsMoved = subscriptionsMoved
         }
 
+        /** The number of active website domains that moved to the target brand. */
+        fun websiteDomainsMoved(websiteDomainsMoved: Long) =
+            websiteDomainsMoved(JsonField.of(websiteDomainsMoved))
+
+        /**
+         * Sets [Builder.websiteDomainsMoved] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.websiteDomainsMoved] with a well-typed [Long] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun websiteDomainsMoved(websiteDomainsMoved: JsonField<Long>) = apply {
+            this.websiteDomainsMoved = websiteDomainsMoved
+        }
+
         /** Brand that received the moved records. Null when no target was given. */
         fun movedToBrandId(movedToBrandId: String?) =
             movedToBrandId(JsonField.ofNullable(movedToBrandId))
@@ -330,6 +371,7 @@ private constructor(
          * .collectionsMoved()
          * .productsMoved()
          * .subscriptionsMoved()
+         * .websiteDomainsMoved()
          * ```
          *
          * @throws IllegalStateException if any required field is unset.
@@ -341,6 +383,7 @@ private constructor(
                 checkRequired("collectionsMoved", collectionsMoved),
                 checkRequired("productsMoved", productsMoved),
                 checkRequired("subscriptionsMoved", subscriptionsMoved),
+                checkRequired("websiteDomainsMoved", websiteDomainsMoved),
                 movedToBrandId,
                 additionalProperties.toMutableMap(),
             )
@@ -366,6 +409,7 @@ private constructor(
         collectionsMoved()
         productsMoved()
         subscriptionsMoved()
+        websiteDomainsMoved()
         movedToBrandId()
         validated = true
     }
@@ -390,6 +434,7 @@ private constructor(
             (if (collectionsMoved.asKnown().isPresent) 1 else 0) +
             (if (productsMoved.asKnown().isPresent) 1 else 0) +
             (if (subscriptionsMoved.asKnown().isPresent) 1 else 0) +
+            (if (websiteDomainsMoved.asKnown().isPresent) 1 else 0) +
             (if (movedToBrandId.asKnown().isPresent) 1 else 0)
 
     override fun equals(other: Any?): Boolean {
@@ -403,6 +448,7 @@ private constructor(
             collectionsMoved == other.collectionsMoved &&
             productsMoved == other.productsMoved &&
             subscriptionsMoved == other.subscriptionsMoved &&
+            websiteDomainsMoved == other.websiteDomainsMoved &&
             movedToBrandId == other.movedToBrandId &&
             additionalProperties == other.additionalProperties
     }
@@ -414,6 +460,7 @@ private constructor(
             collectionsMoved,
             productsMoved,
             subscriptionsMoved,
+            websiteDomainsMoved,
             movedToBrandId,
             additionalProperties,
         )
@@ -422,5 +469,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "BrandArchiveResponse{archivedAt=$archivedAt, brandId=$brandId, collectionsMoved=$collectionsMoved, productsMoved=$productsMoved, subscriptionsMoved=$subscriptionsMoved, movedToBrandId=$movedToBrandId, additionalProperties=$additionalProperties}"
+        "BrandArchiveResponse{archivedAt=$archivedAt, brandId=$brandId, collectionsMoved=$collectionsMoved, productsMoved=$productsMoved, subscriptionsMoved=$subscriptionsMoved, websiteDomainsMoved=$websiteDomainsMoved, movedToBrandId=$movedToBrandId, additionalProperties=$additionalProperties}"
 }
