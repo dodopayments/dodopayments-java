@@ -121,9 +121,15 @@ class WebhookEventType @JsonCreator private constructor(private val value: JsonF
 
         @JvmField val CREDIT_BALANCE_LOW = of("credit.balance_low")
 
+        @JvmField val CREDIT_AUTO_TOP_UP_SUCCEEDED = of("credit.auto_top_up.succeeded")
+
+        @JvmField val CREDIT_AUTO_TOP_UP_FAILED = of("credit.auto_top_up.failed")
+
         @JvmField val ABANDONED_CHECKOUT_DETECTED = of("abandoned_checkout.detected")
 
         @JvmField val ABANDONED_CHECKOUT_RECOVERED = of("abandoned_checkout.recovered")
+
+        @JvmField val CHECKOUT_SESSION_BLOCKED = of("checkout_session.blocked")
 
         @JvmField val DUNNING_STARTED = of("dunning.started")
 
@@ -191,8 +197,11 @@ class WebhookEventType @JsonCreator private constructor(private val value: JsonF
         CREDIT_OVERAGE_RESET,
         CREDIT_MANUAL_ADJUSTMENT,
         CREDIT_BALANCE_LOW,
+        CREDIT_AUTO_TOP_UP_SUCCEEDED,
+        CREDIT_AUTO_TOP_UP_FAILED,
         ABANDONED_CHECKOUT_DETECTED,
         ABANDONED_CHECKOUT_RECOVERED,
+        CHECKOUT_SESSION_BLOCKED,
         DUNNING_STARTED,
         DUNNING_RECOVERED,
         ENTITLEMENT_GRANT_CREATED,
@@ -260,8 +269,11 @@ class WebhookEventType @JsonCreator private constructor(private val value: JsonF
         CREDIT_OVERAGE_RESET,
         CREDIT_MANUAL_ADJUSTMENT,
         CREDIT_BALANCE_LOW,
+        CREDIT_AUTO_TOP_UP_SUCCEEDED,
+        CREDIT_AUTO_TOP_UP_FAILED,
         ABANDONED_CHECKOUT_DETECTED,
         ABANDONED_CHECKOUT_RECOVERED,
+        CHECKOUT_SESSION_BLOCKED,
         DUNNING_STARTED,
         DUNNING_RECOVERED,
         ENTITLEMENT_GRANT_CREATED,
@@ -332,8 +344,11 @@ class WebhookEventType @JsonCreator private constructor(private val value: JsonF
             CREDIT_OVERAGE_RESET -> Value.CREDIT_OVERAGE_RESET
             CREDIT_MANUAL_ADJUSTMENT -> Value.CREDIT_MANUAL_ADJUSTMENT
             CREDIT_BALANCE_LOW -> Value.CREDIT_BALANCE_LOW
+            CREDIT_AUTO_TOP_UP_SUCCEEDED -> Value.CREDIT_AUTO_TOP_UP_SUCCEEDED
+            CREDIT_AUTO_TOP_UP_FAILED -> Value.CREDIT_AUTO_TOP_UP_FAILED
             ABANDONED_CHECKOUT_DETECTED -> Value.ABANDONED_CHECKOUT_DETECTED
             ABANDONED_CHECKOUT_RECOVERED -> Value.ABANDONED_CHECKOUT_RECOVERED
+            CHECKOUT_SESSION_BLOCKED -> Value.CHECKOUT_SESSION_BLOCKED
             DUNNING_STARTED -> Value.DUNNING_STARTED
             DUNNING_RECOVERED -> Value.DUNNING_RECOVERED
             ENTITLEMENT_GRANT_CREATED -> Value.ENTITLEMENT_GRANT_CREATED
@@ -403,8 +418,11 @@ class WebhookEventType @JsonCreator private constructor(private val value: JsonF
             CREDIT_OVERAGE_RESET -> Known.CREDIT_OVERAGE_RESET
             CREDIT_MANUAL_ADJUSTMENT -> Known.CREDIT_MANUAL_ADJUSTMENT
             CREDIT_BALANCE_LOW -> Known.CREDIT_BALANCE_LOW
+            CREDIT_AUTO_TOP_UP_SUCCEEDED -> Known.CREDIT_AUTO_TOP_UP_SUCCEEDED
+            CREDIT_AUTO_TOP_UP_FAILED -> Known.CREDIT_AUTO_TOP_UP_FAILED
             ABANDONED_CHECKOUT_DETECTED -> Known.ABANDONED_CHECKOUT_DETECTED
             ABANDONED_CHECKOUT_RECOVERED -> Known.ABANDONED_CHECKOUT_RECOVERED
+            CHECKOUT_SESSION_BLOCKED -> Known.CHECKOUT_SESSION_BLOCKED
             DUNNING_STARTED -> Known.DUNNING_STARTED
             DUNNING_RECOVERED -> Known.DUNNING_RECOVERED
             ENTITLEMENT_GRANT_CREATED -> Known.ENTITLEMENT_GRANT_CREATED
