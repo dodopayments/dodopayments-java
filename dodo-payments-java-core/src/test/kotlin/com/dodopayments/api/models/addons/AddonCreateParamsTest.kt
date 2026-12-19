@@ -22,6 +22,7 @@ internal class AddonCreateParamsTest {
             .price(0)
             .addPriceTier(AddonPriceTier.builder().min(0).unitPrice(0).max(0).build())
             .pricingModel(AddonPricingModel.FLAT)
+            .trialBilling(AddonTrialBilling.AT_TRIAL_END)
             .build()
     }
 
@@ -38,6 +39,7 @@ internal class AddonCreateParamsTest {
                 .price(0)
                 .addPriceTier(AddonPriceTier.builder().min(0).unitPrice(0).max(0).build())
                 .pricingModel(AddonPricingModel.FLAT)
+                .trialBilling(AddonTrialBilling.AT_TRIAL_END)
                 .build()
 
         val body = params._body()
@@ -52,6 +54,7 @@ internal class AddonCreateParamsTest {
         assertThat(body.priceTiers().getOrNull())
             .containsExactly(AddonPriceTier.builder().min(0).unitPrice(0).max(0).build())
         assertThat(body.pricingModel()).contains(AddonPricingModel.FLAT)
+        assertThat(body.trialBilling()).contains(AddonTrialBilling.AT_TRIAL_END)
     }
 
     @Test

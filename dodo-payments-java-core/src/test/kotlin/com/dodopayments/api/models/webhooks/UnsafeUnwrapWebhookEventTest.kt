@@ -6,6 +6,7 @@ import com.dodopayments.api.core.JsonValue
 import com.dodopayments.api.core.jsonMapper
 import com.dodopayments.api.errors.DodoPaymentsInvalidDataException
 import com.dodopayments.api.models.addons.AddonPricingModel
+import com.dodopayments.api.models.creditentitlements.AutoTopUpResponse
 import com.dodopayments.api.models.creditentitlements.CbbOverageBehavior
 import com.dodopayments.api.models.creditentitlements.balances.CreditLedgerEntry
 import com.dodopayments.api.models.discounts.DiscountDetail
@@ -55,6 +56,7 @@ import com.dodopayments.api.models.subscriptions.Subscription
 import com.dodopayments.api.models.subscriptions.SubscriptionCancelledBy
 import com.dodopayments.api.models.subscriptions.SubscriptionStatus
 import com.dodopayments.api.models.subscriptions.TimeInterval
+import com.dodopayments.api.models.subscriptions.UsageThresholdFailureAction
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import java.time.OffsetDateTime
 import org.assertj.core.api.Assertions.assertThat
@@ -93,7 +95,10 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutDetected())
             .contains(abandonedCheckoutDetected)
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditAdded()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditBalanceLow()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditDeducted()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditExpired()).isEmpty
@@ -212,7 +217,10 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutRecovered())
             .contains(abandonedCheckoutRecovered)
+        assertThat(unsafeUnwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditAdded()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditBalanceLow()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditDeducted()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditExpired()).isEmpty
@@ -304,6 +312,114 @@ internal class UnsafeUnwrapWebhookEventTest {
     }
 
     @Test
+    fun ofCheckoutSessionBlocked() {
+        val checkoutSessionBlocked =
+            CheckoutSessionBlockedWebhookEvent.builder()
+                .businessId("business_id")
+                .data(
+                    CheckoutSessionBlockedWebhookEvent.Data.builder()
+                        .checkoutSessionId("checkout_session_id")
+                        .message("message")
+                        .domain("domain")
+                        .build()
+                )
+                .timestamp(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                .build()
+
+        val unsafeUnwrapWebhookEvent =
+            UnsafeUnwrapWebhookEvent.ofCheckoutSessionBlocked(checkoutSessionBlocked)
+
+        assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.checkoutSessionBlocked())
+            .contains(checkoutSessionBlocked)
+        assertThat(unsafeUnwrapWebhookEvent.creditAdded()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditBalanceLow()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditDeducted()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditExpired()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditManualAdjustment()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditOverageCharged()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditOverageReset()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditRolledOver()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditRolloverForfeited()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.disputeAccepted()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.disputeCancelled()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.disputeChallenged()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.disputeExpired()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.disputeLost()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.disputeOpened()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.disputeWon()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.dunningRecovered()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.dunningStarted()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.entitlementGrantCreated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.entitlementGrantDelivered()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.entitlementGrantFailed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.entitlementGrantRevoked()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.invoiceFinalized()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.invoiceMarkedUncollectable()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.invoicePaid()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.invoicePastDue()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.invoicePaymentFailed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.invoiceReopened()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.invoiceSent()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.invoiceVoided()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.licenseKeyCreated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.paymentCancelled()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.paymentFailed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.paymentProcessing()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.paymentSucceeded()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.payoutCreated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.payoutFailed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.payoutInProgress()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.payoutOnHold()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.payoutSuccess()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.refundFailed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.refundSucceeded()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.subscriptionActive()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.subscriptionCancelled()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.subscriptionExpired()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.subscriptionFailed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.subscriptionOnHold()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.subscriptionPastDue()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.subscriptionPaused()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.subscriptionPaymentMethodInactive()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.subscriptionPlanChanged()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.subscriptionRenewed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.subscriptionUnpaused()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.subscriptionUpdatePaymentMethod()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.subscriptionUpdated()).isEmpty
+    }
+
+    @Test
+    fun ofCheckoutSessionBlockedRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val unsafeUnwrapWebhookEvent =
+            UnsafeUnwrapWebhookEvent.ofCheckoutSessionBlocked(
+                CheckoutSessionBlockedWebhookEvent.builder()
+                    .businessId("business_id")
+                    .data(
+                        CheckoutSessionBlockedWebhookEvent.Data.builder()
+                            .checkoutSessionId("checkout_session_id")
+                            .message("message")
+                            .domain("domain")
+                            .build()
+                    )
+                    .timestamp(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                    .build()
+            )
+
+        val roundtrippedUnsafeUnwrapWebhookEvent =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(unsafeUnwrapWebhookEvent),
+                jacksonTypeRef<UnsafeUnwrapWebhookEvent>(),
+            )
+
+        assertThat(roundtrippedUnsafeUnwrapWebhookEvent).isEqualTo(unsafeUnwrapWebhookEvent)
+    }
+
+    @Test
     fun ofCreditAdded() {
         val creditAdded =
             CreditAddedWebhookEvent.builder()
@@ -341,7 +457,10 @@ internal class UnsafeUnwrapWebhookEventTest {
 
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditAdded()).contains(creditAdded)
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditBalanceLow()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditDeducted()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditExpired()).isEmpty
@@ -445,6 +564,253 @@ internal class UnsafeUnwrapWebhookEventTest {
     }
 
     @Test
+    fun ofCreditAutoTopUpFailed() {
+        val creditAutoTopUpFailed =
+            CreditAutoTopUpFailedWebhookEvent.builder()
+                .businessId("business_id")
+                .data(
+                    CreditAutoTopUpFailedWebhookEvent.Data.builder()
+                        .brandId("brand_id")
+                        .creditEntitlementId("credit_entitlement_id")
+                        .creditEntitlementName("credit_entitlement_name")
+                        .customerId("customer_id")
+                        .subscriptionId("subscription_id")
+                        .amount(0)
+                        .credits("credits")
+                        .currency(Currency.AED)
+                        .failureReason("failure_reason")
+                        .invoiceId("invoice_id")
+                        .paymentId("payment_id")
+                        .build()
+                )
+                .timestamp(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                .build()
+
+        val unsafeUnwrapWebhookEvent =
+            UnsafeUnwrapWebhookEvent.ofCreditAutoTopUpFailed(creditAutoTopUpFailed)
+
+        assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAdded()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpFailed()).contains(creditAutoTopUpFailed)
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditBalanceLow()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditDeducted()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditExpired()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditManualAdjustment()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditOverageCharged()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditOverageReset()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditRolledOver()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditRolloverForfeited()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.disputeAccepted()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.disputeCancelled()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.disputeChallenged()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.disputeExpired()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.disputeLost()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.disputeOpened()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.disputeWon()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.dunningRecovered()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.dunningStarted()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.entitlementGrantCreated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.entitlementGrantDelivered()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.entitlementGrantFailed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.entitlementGrantRevoked()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.invoiceFinalized()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.invoiceMarkedUncollectable()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.invoicePaid()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.invoicePastDue()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.invoicePaymentFailed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.invoiceReopened()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.invoiceSent()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.invoiceVoided()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.licenseKeyCreated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.paymentCancelled()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.paymentFailed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.paymentProcessing()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.paymentSucceeded()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.payoutCreated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.payoutFailed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.payoutInProgress()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.payoutOnHold()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.payoutSuccess()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.refundFailed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.refundSucceeded()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.subscriptionActive()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.subscriptionCancelled()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.subscriptionExpired()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.subscriptionFailed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.subscriptionOnHold()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.subscriptionPastDue()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.subscriptionPaused()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.subscriptionPaymentMethodInactive()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.subscriptionPlanChanged()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.subscriptionRenewed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.subscriptionUnpaused()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.subscriptionUpdatePaymentMethod()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.subscriptionUpdated()).isEmpty
+    }
+
+    @Test
+    fun ofCreditAutoTopUpFailedRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val unsafeUnwrapWebhookEvent =
+            UnsafeUnwrapWebhookEvent.ofCreditAutoTopUpFailed(
+                CreditAutoTopUpFailedWebhookEvent.builder()
+                    .businessId("business_id")
+                    .data(
+                        CreditAutoTopUpFailedWebhookEvent.Data.builder()
+                            .brandId("brand_id")
+                            .creditEntitlementId("credit_entitlement_id")
+                            .creditEntitlementName("credit_entitlement_name")
+                            .customerId("customer_id")
+                            .subscriptionId("subscription_id")
+                            .amount(0)
+                            .credits("credits")
+                            .currency(Currency.AED)
+                            .failureReason("failure_reason")
+                            .invoiceId("invoice_id")
+                            .paymentId("payment_id")
+                            .build()
+                    )
+                    .timestamp(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                    .build()
+            )
+
+        val roundtrippedUnsafeUnwrapWebhookEvent =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(unsafeUnwrapWebhookEvent),
+                jacksonTypeRef<UnsafeUnwrapWebhookEvent>(),
+            )
+
+        assertThat(roundtrippedUnsafeUnwrapWebhookEvent).isEqualTo(unsafeUnwrapWebhookEvent)
+    }
+
+    @Test
+    fun ofCreditAutoTopUpSucceeded() {
+        val creditAutoTopUpSucceeded =
+            CreditAutoTopUpSucceededWebhookEvent.builder()
+                .businessId("business_id")
+                .data(
+                    CreditAutoTopUpSucceededWebhookEvent.Data.builder()
+                        .brandId("brand_id")
+                        .creditEntitlementId("credit_entitlement_id")
+                        .creditEntitlementName("credit_entitlement_name")
+                        .customerId("customer_id")
+                        .subscriptionId("subscription_id")
+                        .amount(0)
+                        .credits("credits")
+                        .currency(Currency.AED)
+                        .failureReason("failure_reason")
+                        .invoiceId("invoice_id")
+                        .paymentId("payment_id")
+                        .build()
+                )
+                .timestamp(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                .build()
+
+        val unsafeUnwrapWebhookEvent =
+            UnsafeUnwrapWebhookEvent.ofCreditAutoTopUpSucceeded(creditAutoTopUpSucceeded)
+
+        assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAdded()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpSucceeded())
+            .contains(creditAutoTopUpSucceeded)
+        assertThat(unsafeUnwrapWebhookEvent.creditBalanceLow()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditDeducted()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditExpired()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditManualAdjustment()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditOverageCharged()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditOverageReset()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditRolledOver()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditRolloverForfeited()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.disputeAccepted()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.disputeCancelled()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.disputeChallenged()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.disputeExpired()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.disputeLost()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.disputeOpened()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.disputeWon()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.dunningRecovered()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.dunningStarted()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.entitlementGrantCreated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.entitlementGrantDelivered()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.entitlementGrantFailed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.entitlementGrantRevoked()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.invoiceFinalized()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.invoiceMarkedUncollectable()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.invoicePaid()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.invoicePastDue()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.invoicePaymentFailed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.invoiceReopened()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.invoiceSent()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.invoiceVoided()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.licenseKeyCreated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.paymentCancelled()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.paymentFailed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.paymentProcessing()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.paymentSucceeded()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.payoutCreated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.payoutFailed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.payoutInProgress()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.payoutOnHold()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.payoutSuccess()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.refundFailed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.refundSucceeded()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.subscriptionActive()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.subscriptionCancelled()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.subscriptionExpired()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.subscriptionFailed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.subscriptionOnHold()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.subscriptionPastDue()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.subscriptionPaused()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.subscriptionPaymentMethodInactive()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.subscriptionPlanChanged()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.subscriptionRenewed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.subscriptionUnpaused()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.subscriptionUpdatePaymentMethod()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.subscriptionUpdated()).isEmpty
+    }
+
+    @Test
+    fun ofCreditAutoTopUpSucceededRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val unsafeUnwrapWebhookEvent =
+            UnsafeUnwrapWebhookEvent.ofCreditAutoTopUpSucceeded(
+                CreditAutoTopUpSucceededWebhookEvent.builder()
+                    .businessId("business_id")
+                    .data(
+                        CreditAutoTopUpSucceededWebhookEvent.Data.builder()
+                            .brandId("brand_id")
+                            .creditEntitlementId("credit_entitlement_id")
+                            .creditEntitlementName("credit_entitlement_name")
+                            .customerId("customer_id")
+                            .subscriptionId("subscription_id")
+                            .amount(0)
+                            .credits("credits")
+                            .currency(Currency.AED)
+                            .failureReason("failure_reason")
+                            .invoiceId("invoice_id")
+                            .paymentId("payment_id")
+                            .build()
+                    )
+                    .timestamp(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                    .build()
+            )
+
+        val roundtrippedUnsafeUnwrapWebhookEvent =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(unsafeUnwrapWebhookEvent),
+                jacksonTypeRef<UnsafeUnwrapWebhookEvent>(),
+            )
+
+        assertThat(roundtrippedUnsafeUnwrapWebhookEvent).isEqualTo(unsafeUnwrapWebhookEvent)
+    }
+
+    @Test
     fun ofCreditBalanceLow() {
         val creditBalanceLow =
             CreditBalanceLowWebhookEvent.builder()
@@ -469,7 +835,10 @@ internal class UnsafeUnwrapWebhookEventTest {
 
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditAdded()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditBalanceLow()).contains(creditBalanceLow)
         assertThat(unsafeUnwrapWebhookEvent.creditDeducted()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditExpired()).isEmpty
@@ -597,7 +966,10 @@ internal class UnsafeUnwrapWebhookEventTest {
 
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditAdded()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditBalanceLow()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditDeducted()).contains(creditDeducted)
         assertThat(unsafeUnwrapWebhookEvent.creditExpired()).isEmpty
@@ -738,7 +1110,10 @@ internal class UnsafeUnwrapWebhookEventTest {
 
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditAdded()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditBalanceLow()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditDeducted()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditExpired()).contains(creditExpired)
@@ -880,7 +1255,10 @@ internal class UnsafeUnwrapWebhookEventTest {
 
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditAdded()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditBalanceLow()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditDeducted()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditExpired()).isEmpty
@@ -1023,7 +1401,10 @@ internal class UnsafeUnwrapWebhookEventTest {
 
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditAdded()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditBalanceLow()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditDeducted()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditExpired()).isEmpty
@@ -1165,7 +1546,10 @@ internal class UnsafeUnwrapWebhookEventTest {
 
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditAdded()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditBalanceLow()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditDeducted()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditExpired()).isEmpty
@@ -1306,7 +1690,10 @@ internal class UnsafeUnwrapWebhookEventTest {
 
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditAdded()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditBalanceLow()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditDeducted()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditExpired()).isEmpty
@@ -1448,7 +1835,10 @@ internal class UnsafeUnwrapWebhookEventTest {
 
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditAdded()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditBalanceLow()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditDeducted()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditExpired()).isEmpty
@@ -1579,7 +1969,10 @@ internal class UnsafeUnwrapWebhookEventTest {
 
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditAdded()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditBalanceLow()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditDeducted()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditExpired()).isEmpty
@@ -1698,7 +2091,10 @@ internal class UnsafeUnwrapWebhookEventTest {
 
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditAdded()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditBalanceLow()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditDeducted()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditExpired()).isEmpty
@@ -1818,7 +2214,10 @@ internal class UnsafeUnwrapWebhookEventTest {
 
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditAdded()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditBalanceLow()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditDeducted()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditExpired()).isEmpty
@@ -1937,7 +2336,10 @@ internal class UnsafeUnwrapWebhookEventTest {
 
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditAdded()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditBalanceLow()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditDeducted()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditExpired()).isEmpty
@@ -2056,7 +2458,10 @@ internal class UnsafeUnwrapWebhookEventTest {
 
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditAdded()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditBalanceLow()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditDeducted()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditExpired()).isEmpty
@@ -2175,7 +2580,10 @@ internal class UnsafeUnwrapWebhookEventTest {
 
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditAdded()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditBalanceLow()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditDeducted()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditExpired()).isEmpty
@@ -2294,7 +2702,10 @@ internal class UnsafeUnwrapWebhookEventTest {
 
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditAdded()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditBalanceLow()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditDeducted()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditExpired()).isEmpty
@@ -2409,7 +2820,10 @@ internal class UnsafeUnwrapWebhookEventTest {
 
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditAdded()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditBalanceLow()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditDeducted()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditExpired()).isEmpty
@@ -2520,7 +2934,10 @@ internal class UnsafeUnwrapWebhookEventTest {
 
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditAdded()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditBalanceLow()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditDeducted()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditExpired()).isEmpty
@@ -2662,6 +3079,7 @@ internal class UnsafeUnwrapWebhookEventTest {
                                 .status(LicenseKeyStatus.ACTIVE)
                                 .activationsLimit(0)
                                 .expiresAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                                .externalLicenseId("external_license_id")
                                 .build()
                         )
                         .oauthExpiresAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
@@ -2680,7 +3098,10 @@ internal class UnsafeUnwrapWebhookEventTest {
 
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditAdded()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditBalanceLow()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditDeducted()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditExpired()).isEmpty
@@ -2794,6 +3215,7 @@ internal class UnsafeUnwrapWebhookEventTest {
                                     .status(LicenseKeyStatus.ACTIVE)
                                     .activationsLimit(0)
                                     .expiresAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                                    .externalLicenseId("external_license_id")
                                     .build()
                             )
                             .oauthExpiresAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
@@ -2871,6 +3293,7 @@ internal class UnsafeUnwrapWebhookEventTest {
                                 .status(LicenseKeyStatus.ACTIVE)
                                 .activationsLimit(0)
                                 .expiresAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                                .externalLicenseId("external_license_id")
                                 .build()
                         )
                         .oauthExpiresAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
@@ -2889,7 +3312,10 @@ internal class UnsafeUnwrapWebhookEventTest {
 
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditAdded()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditBalanceLow()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditDeducted()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditExpired()).isEmpty
@@ -3003,6 +3429,7 @@ internal class UnsafeUnwrapWebhookEventTest {
                                     .status(LicenseKeyStatus.ACTIVE)
                                     .activationsLimit(0)
                                     .expiresAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                                    .externalLicenseId("external_license_id")
                                     .build()
                             )
                             .oauthExpiresAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
@@ -3080,6 +3507,7 @@ internal class UnsafeUnwrapWebhookEventTest {
                                 .status(LicenseKeyStatus.ACTIVE)
                                 .activationsLimit(0)
                                 .expiresAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                                .externalLicenseId("external_license_id")
                                 .build()
                         )
                         .oauthExpiresAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
@@ -3098,7 +3526,10 @@ internal class UnsafeUnwrapWebhookEventTest {
 
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditAdded()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditBalanceLow()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditDeducted()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditExpired()).isEmpty
@@ -3212,6 +3643,7 @@ internal class UnsafeUnwrapWebhookEventTest {
                                     .status(LicenseKeyStatus.ACTIVE)
                                     .activationsLimit(0)
                                     .expiresAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                                    .externalLicenseId("external_license_id")
                                     .build()
                             )
                             .oauthExpiresAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
@@ -3289,6 +3721,7 @@ internal class UnsafeUnwrapWebhookEventTest {
                                 .status(LicenseKeyStatus.ACTIVE)
                                 .activationsLimit(0)
                                 .expiresAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                                .externalLicenseId("external_license_id")
                                 .build()
                         )
                         .oauthExpiresAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
@@ -3307,7 +3740,10 @@ internal class UnsafeUnwrapWebhookEventTest {
 
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditAdded()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditBalanceLow()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditDeducted()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditExpired()).isEmpty
@@ -3421,6 +3857,7 @@ internal class UnsafeUnwrapWebhookEventTest {
                                     .status(LicenseKeyStatus.ACTIVE)
                                     .activationsLimit(0)
                                     .expiresAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                                    .externalLicenseId("external_license_id")
                                     .build()
                             )
                             .oauthExpiresAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
@@ -3549,7 +3986,10 @@ internal class UnsafeUnwrapWebhookEventTest {
 
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditAdded()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditBalanceLow()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditDeducted()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditExpired()).isEmpty
@@ -3825,7 +4265,10 @@ internal class UnsafeUnwrapWebhookEventTest {
 
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditAdded()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditBalanceLow()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditDeducted()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditExpired()).isEmpty
@@ -4101,7 +4544,10 @@ internal class UnsafeUnwrapWebhookEventTest {
 
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditAdded()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditBalanceLow()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditDeducted()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditExpired()).isEmpty
@@ -4376,7 +4822,10 @@ internal class UnsafeUnwrapWebhookEventTest {
 
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditAdded()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditBalanceLow()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditDeducted()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditExpired()).isEmpty
@@ -4652,7 +5101,10 @@ internal class UnsafeUnwrapWebhookEventTest {
 
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditAdded()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditBalanceLow()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditDeducted()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditExpired()).isEmpty
@@ -4927,7 +5379,10 @@ internal class UnsafeUnwrapWebhookEventTest {
 
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditAdded()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditBalanceLow()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditDeducted()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditExpired()).isEmpty
@@ -5202,7 +5657,10 @@ internal class UnsafeUnwrapWebhookEventTest {
 
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditAdded()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditBalanceLow()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditDeducted()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditExpired()).isEmpty
@@ -5477,7 +5935,10 @@ internal class UnsafeUnwrapWebhookEventTest {
 
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditAdded()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditBalanceLow()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditDeducted()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditExpired()).isEmpty
@@ -5666,6 +6127,7 @@ internal class UnsafeUnwrapWebhookEventTest {
                         .status(LicenseKeyStatus.ACTIVE)
                         .activationsLimit(5)
                         .expiresAt(OffsetDateTime.parse("2024-12-31T23:59:59Z"))
+                        .externalLicenseId("external_license_id")
                         .paymentId("payment_id")
                         .subscriptionId("subscription_id")
                         .build()
@@ -5678,7 +6140,10 @@ internal class UnsafeUnwrapWebhookEventTest {
 
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditAdded()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditBalanceLow()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditDeducted()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditExpired()).isEmpty
@@ -5756,6 +6221,7 @@ internal class UnsafeUnwrapWebhookEventTest {
                             .status(LicenseKeyStatus.ACTIVE)
                             .activationsLimit(5)
                             .expiresAt(OffsetDateTime.parse("2024-12-31T23:59:59Z"))
+                            .externalLicenseId("external_license_id")
                             .paymentId("payment_id")
                             .subscriptionId("subscription_id")
                             .build()
@@ -5951,7 +6417,10 @@ internal class UnsafeUnwrapWebhookEventTest {
 
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditAdded()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditBalanceLow()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditDeducted()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditExpired()).isEmpty
@@ -6372,7 +6841,10 @@ internal class UnsafeUnwrapWebhookEventTest {
 
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditAdded()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditBalanceLow()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditDeducted()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditExpired()).isEmpty
@@ -6794,7 +7266,10 @@ internal class UnsafeUnwrapWebhookEventTest {
 
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditAdded()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditBalanceLow()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditDeducted()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditExpired()).isEmpty
@@ -7215,7 +7690,10 @@ internal class UnsafeUnwrapWebhookEventTest {
 
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditAdded()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditBalanceLow()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditDeducted()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditExpired()).isEmpty
@@ -7489,7 +7967,10 @@ internal class UnsafeUnwrapWebhookEventTest {
 
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditAdded()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditBalanceLow()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditDeducted()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditExpired()).isEmpty
@@ -7616,7 +8097,10 @@ internal class UnsafeUnwrapWebhookEventTest {
 
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditAdded()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditBalanceLow()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditDeducted()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditExpired()).isEmpty
@@ -7743,7 +8227,10 @@ internal class UnsafeUnwrapWebhookEventTest {
 
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditAdded()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditBalanceLow()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditDeducted()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditExpired()).isEmpty
@@ -7870,7 +8357,10 @@ internal class UnsafeUnwrapWebhookEventTest {
 
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditAdded()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditBalanceLow()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditDeducted()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditExpired()).isEmpty
@@ -7997,7 +8487,10 @@ internal class UnsafeUnwrapWebhookEventTest {
 
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditAdded()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditBalanceLow()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditDeducted()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditExpired()).isEmpty
@@ -8141,7 +8634,10 @@ internal class UnsafeUnwrapWebhookEventTest {
 
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditAdded()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditBalanceLow()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditDeducted()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditExpired()).isEmpty
@@ -8306,7 +8802,10 @@ internal class UnsafeUnwrapWebhookEventTest {
 
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditAdded()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditBalanceLow()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditDeducted()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditExpired()).isEmpty
@@ -8448,6 +8947,14 @@ internal class UnsafeUnwrapWebhookEventTest {
                         .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .addCreditEntitlementCart(
                             CreditEntitlementCartResponse.builder()
+                                .autoTopUp(
+                                    AutoTopUpResponse.builder()
+                                        .enabled(true)
+                                        .credits("credits")
+                                        .maxRefillsPerPeriod(0)
+                                        .threshold("threshold")
+                                        .build()
+                                )
                                 .creditEntitlementId("credit_entitlement_id")
                                 .creditEntitlementName("credit_entitlement_name")
                                 .creditsAmount("credits_amount")
@@ -8458,6 +8965,8 @@ internal class UnsafeUnwrapWebhookEventTest {
                                 .remainingBalance("remaining_balance")
                                 .rolloverEnabled(true)
                                 .unit("unit")
+                                .autoTopUpPaused(true)
+                                .autoTopUpRefillsThisPeriod(0L)
                                 .expiresAfterDays(0)
                                 .lowBalanceThresholdPercent(0)
                                 .maxRolloverCount(0)
@@ -8578,14 +9087,20 @@ internal class UnsafeUnwrapWebhookEventTest {
                                 )
                                 .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                                 .effectiveAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                                .paymentFrequencyCount(1)
+                                .paymentFrequencyInterval(TimeInterval.DAY)
                                 .productId("product_id")
                                 .quantity(0)
+                                .recurringPreTaxAmount(70797)
+                                .taxInclusive(false)
                                 .productDescription("product_description")
                                 .productName("product_name")
                                 .build()
                         )
                         .taxId("tax_id")
                         .trialAmount(0)
+                        .usageThresholdAmount(0L)
+                        .usageThresholdFailureAction(UsageThresholdFailureAction.HOLD)
                         .pastDueEndsAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .paymentId("payment_id")
                         .build()
@@ -8598,7 +9113,10 @@ internal class UnsafeUnwrapWebhookEventTest {
 
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditAdded()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditBalanceLow()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditDeducted()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditExpired()).isEmpty
@@ -8685,6 +9203,14 @@ internal class UnsafeUnwrapWebhookEventTest {
                             .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                             .addCreditEntitlementCart(
                                 CreditEntitlementCartResponse.builder()
+                                    .autoTopUp(
+                                        AutoTopUpResponse.builder()
+                                            .enabled(true)
+                                            .credits("credits")
+                                            .maxRefillsPerPeriod(0)
+                                            .threshold("threshold")
+                                            .build()
+                                    )
                                     .creditEntitlementId("credit_entitlement_id")
                                     .creditEntitlementName("credit_entitlement_name")
                                     .creditsAmount("credits_amount")
@@ -8695,6 +9221,8 @@ internal class UnsafeUnwrapWebhookEventTest {
                                     .remainingBalance("remaining_balance")
                                     .rolloverEnabled(true)
                                     .unit("unit")
+                                    .autoTopUpPaused(true)
+                                    .autoTopUpRefillsThisPeriod(0L)
                                     .expiresAfterDays(0)
                                     .lowBalanceThresholdPercent(0)
                                     .maxRolloverCount(0)
@@ -8815,14 +9343,20 @@ internal class UnsafeUnwrapWebhookEventTest {
                                     )
                                     .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                                     .effectiveAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                                    .paymentFrequencyCount(1)
+                                    .paymentFrequencyInterval(TimeInterval.DAY)
                                     .productId("product_id")
                                     .quantity(0)
+                                    .recurringPreTaxAmount(70797)
+                                    .taxInclusive(false)
                                     .productDescription("product_description")
                                     .productName("product_name")
                                     .build()
                             )
                             .taxId("tax_id")
                             .trialAmount(0)
+                            .usageThresholdAmount(0L)
+                            .usageThresholdFailureAction(UsageThresholdFailureAction.HOLD)
                             .pastDueEndsAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                             .paymentId("payment_id")
                             .build()
@@ -8865,6 +9399,14 @@ internal class UnsafeUnwrapWebhookEventTest {
                         .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .addCreditEntitlementCart(
                             CreditEntitlementCartResponse.builder()
+                                .autoTopUp(
+                                    AutoTopUpResponse.builder()
+                                        .enabled(true)
+                                        .credits("credits")
+                                        .maxRefillsPerPeriod(0)
+                                        .threshold("threshold")
+                                        .build()
+                                )
                                 .creditEntitlementId("credit_entitlement_id")
                                 .creditEntitlementName("credit_entitlement_name")
                                 .creditsAmount("credits_amount")
@@ -8875,6 +9417,8 @@ internal class UnsafeUnwrapWebhookEventTest {
                                 .remainingBalance("remaining_balance")
                                 .rolloverEnabled(true)
                                 .unit("unit")
+                                .autoTopUpPaused(true)
+                                .autoTopUpRefillsThisPeriod(0L)
                                 .expiresAfterDays(0)
                                 .lowBalanceThresholdPercent(0)
                                 .maxRolloverCount(0)
@@ -8995,14 +9539,20 @@ internal class UnsafeUnwrapWebhookEventTest {
                                 )
                                 .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                                 .effectiveAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                                .paymentFrequencyCount(1)
+                                .paymentFrequencyInterval(TimeInterval.DAY)
                                 .productId("product_id")
                                 .quantity(0)
+                                .recurringPreTaxAmount(70797)
+                                .taxInclusive(false)
                                 .productDescription("product_description")
                                 .productName("product_name")
                                 .build()
                         )
                         .taxId("tax_id")
                         .trialAmount(0)
+                        .usageThresholdAmount(0L)
+                        .usageThresholdFailureAction(UsageThresholdFailureAction.HOLD)
                         .pastDueEndsAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .paymentId("payment_id")
                         .build()
@@ -9015,7 +9565,10 @@ internal class UnsafeUnwrapWebhookEventTest {
 
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditAdded()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditBalanceLow()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditDeducted()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditExpired()).isEmpty
@@ -9102,6 +9655,14 @@ internal class UnsafeUnwrapWebhookEventTest {
                             .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                             .addCreditEntitlementCart(
                                 CreditEntitlementCartResponse.builder()
+                                    .autoTopUp(
+                                        AutoTopUpResponse.builder()
+                                            .enabled(true)
+                                            .credits("credits")
+                                            .maxRefillsPerPeriod(0)
+                                            .threshold("threshold")
+                                            .build()
+                                    )
                                     .creditEntitlementId("credit_entitlement_id")
                                     .creditEntitlementName("credit_entitlement_name")
                                     .creditsAmount("credits_amount")
@@ -9112,6 +9673,8 @@ internal class UnsafeUnwrapWebhookEventTest {
                                     .remainingBalance("remaining_balance")
                                     .rolloverEnabled(true)
                                     .unit("unit")
+                                    .autoTopUpPaused(true)
+                                    .autoTopUpRefillsThisPeriod(0L)
                                     .expiresAfterDays(0)
                                     .lowBalanceThresholdPercent(0)
                                     .maxRolloverCount(0)
@@ -9232,14 +9795,20 @@ internal class UnsafeUnwrapWebhookEventTest {
                                     )
                                     .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                                     .effectiveAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                                    .paymentFrequencyCount(1)
+                                    .paymentFrequencyInterval(TimeInterval.DAY)
                                     .productId("product_id")
                                     .quantity(0)
+                                    .recurringPreTaxAmount(70797)
+                                    .taxInclusive(false)
                                     .productDescription("product_description")
                                     .productName("product_name")
                                     .build()
                             )
                             .taxId("tax_id")
                             .trialAmount(0)
+                            .usageThresholdAmount(0L)
+                            .usageThresholdFailureAction(UsageThresholdFailureAction.HOLD)
                             .pastDueEndsAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                             .paymentId("payment_id")
                             .build()
@@ -9282,6 +9851,14 @@ internal class UnsafeUnwrapWebhookEventTest {
                         .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .addCreditEntitlementCart(
                             CreditEntitlementCartResponse.builder()
+                                .autoTopUp(
+                                    AutoTopUpResponse.builder()
+                                        .enabled(true)
+                                        .credits("credits")
+                                        .maxRefillsPerPeriod(0)
+                                        .threshold("threshold")
+                                        .build()
+                                )
                                 .creditEntitlementId("credit_entitlement_id")
                                 .creditEntitlementName("credit_entitlement_name")
                                 .creditsAmount("credits_amount")
@@ -9292,6 +9869,8 @@ internal class UnsafeUnwrapWebhookEventTest {
                                 .remainingBalance("remaining_balance")
                                 .rolloverEnabled(true)
                                 .unit("unit")
+                                .autoTopUpPaused(true)
+                                .autoTopUpRefillsThisPeriod(0L)
                                 .expiresAfterDays(0)
                                 .lowBalanceThresholdPercent(0)
                                 .maxRolloverCount(0)
@@ -9412,14 +9991,20 @@ internal class UnsafeUnwrapWebhookEventTest {
                                 )
                                 .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                                 .effectiveAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                                .paymentFrequencyCount(1)
+                                .paymentFrequencyInterval(TimeInterval.DAY)
                                 .productId("product_id")
                                 .quantity(0)
+                                .recurringPreTaxAmount(70797)
+                                .taxInclusive(false)
                                 .productDescription("product_description")
                                 .productName("product_name")
                                 .build()
                         )
                         .taxId("tax_id")
                         .trialAmount(0)
+                        .usageThresholdAmount(0L)
+                        .usageThresholdFailureAction(UsageThresholdFailureAction.HOLD)
                         .pastDueEndsAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .paymentId("payment_id")
                         .build()
@@ -9432,7 +10017,10 @@ internal class UnsafeUnwrapWebhookEventTest {
 
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditAdded()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditBalanceLow()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditDeducted()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditExpired()).isEmpty
@@ -9519,6 +10107,14 @@ internal class UnsafeUnwrapWebhookEventTest {
                             .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                             .addCreditEntitlementCart(
                                 CreditEntitlementCartResponse.builder()
+                                    .autoTopUp(
+                                        AutoTopUpResponse.builder()
+                                            .enabled(true)
+                                            .credits("credits")
+                                            .maxRefillsPerPeriod(0)
+                                            .threshold("threshold")
+                                            .build()
+                                    )
                                     .creditEntitlementId("credit_entitlement_id")
                                     .creditEntitlementName("credit_entitlement_name")
                                     .creditsAmount("credits_amount")
@@ -9529,6 +10125,8 @@ internal class UnsafeUnwrapWebhookEventTest {
                                     .remainingBalance("remaining_balance")
                                     .rolloverEnabled(true)
                                     .unit("unit")
+                                    .autoTopUpPaused(true)
+                                    .autoTopUpRefillsThisPeriod(0L)
                                     .expiresAfterDays(0)
                                     .lowBalanceThresholdPercent(0)
                                     .maxRolloverCount(0)
@@ -9649,14 +10247,20 @@ internal class UnsafeUnwrapWebhookEventTest {
                                     )
                                     .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                                     .effectiveAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                                    .paymentFrequencyCount(1)
+                                    .paymentFrequencyInterval(TimeInterval.DAY)
                                     .productId("product_id")
                                     .quantity(0)
+                                    .recurringPreTaxAmount(70797)
+                                    .taxInclusive(false)
                                     .productDescription("product_description")
                                     .productName("product_name")
                                     .build()
                             )
                             .taxId("tax_id")
                             .trialAmount(0)
+                            .usageThresholdAmount(0L)
+                            .usageThresholdFailureAction(UsageThresholdFailureAction.HOLD)
                             .pastDueEndsAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                             .paymentId("payment_id")
                             .build()
@@ -9699,6 +10303,14 @@ internal class UnsafeUnwrapWebhookEventTest {
                         .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .addCreditEntitlementCart(
                             CreditEntitlementCartResponse.builder()
+                                .autoTopUp(
+                                    AutoTopUpResponse.builder()
+                                        .enabled(true)
+                                        .credits("credits")
+                                        .maxRefillsPerPeriod(0)
+                                        .threshold("threshold")
+                                        .build()
+                                )
                                 .creditEntitlementId("credit_entitlement_id")
                                 .creditEntitlementName("credit_entitlement_name")
                                 .creditsAmount("credits_amount")
@@ -9709,6 +10321,8 @@ internal class UnsafeUnwrapWebhookEventTest {
                                 .remainingBalance("remaining_balance")
                                 .rolloverEnabled(true)
                                 .unit("unit")
+                                .autoTopUpPaused(true)
+                                .autoTopUpRefillsThisPeriod(0L)
                                 .expiresAfterDays(0)
                                 .lowBalanceThresholdPercent(0)
                                 .maxRolloverCount(0)
@@ -9829,14 +10443,20 @@ internal class UnsafeUnwrapWebhookEventTest {
                                 )
                                 .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                                 .effectiveAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                                .paymentFrequencyCount(1)
+                                .paymentFrequencyInterval(TimeInterval.DAY)
                                 .productId("product_id")
                                 .quantity(0)
+                                .recurringPreTaxAmount(70797)
+                                .taxInclusive(false)
                                 .productDescription("product_description")
                                 .productName("product_name")
                                 .build()
                         )
                         .taxId("tax_id")
                         .trialAmount(0)
+                        .usageThresholdAmount(0L)
+                        .usageThresholdFailureAction(UsageThresholdFailureAction.HOLD)
                         .pastDueEndsAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .paymentId("payment_id")
                         .build()
@@ -9849,7 +10469,10 @@ internal class UnsafeUnwrapWebhookEventTest {
 
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditAdded()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditBalanceLow()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditDeducted()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditExpired()).isEmpty
@@ -9936,6 +10559,14 @@ internal class UnsafeUnwrapWebhookEventTest {
                             .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                             .addCreditEntitlementCart(
                                 CreditEntitlementCartResponse.builder()
+                                    .autoTopUp(
+                                        AutoTopUpResponse.builder()
+                                            .enabled(true)
+                                            .credits("credits")
+                                            .maxRefillsPerPeriod(0)
+                                            .threshold("threshold")
+                                            .build()
+                                    )
                                     .creditEntitlementId("credit_entitlement_id")
                                     .creditEntitlementName("credit_entitlement_name")
                                     .creditsAmount("credits_amount")
@@ -9946,6 +10577,8 @@ internal class UnsafeUnwrapWebhookEventTest {
                                     .remainingBalance("remaining_balance")
                                     .rolloverEnabled(true)
                                     .unit("unit")
+                                    .autoTopUpPaused(true)
+                                    .autoTopUpRefillsThisPeriod(0L)
                                     .expiresAfterDays(0)
                                     .lowBalanceThresholdPercent(0)
                                     .maxRolloverCount(0)
@@ -10066,14 +10699,20 @@ internal class UnsafeUnwrapWebhookEventTest {
                                     )
                                     .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                                     .effectiveAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                                    .paymentFrequencyCount(1)
+                                    .paymentFrequencyInterval(TimeInterval.DAY)
                                     .productId("product_id")
                                     .quantity(0)
+                                    .recurringPreTaxAmount(70797)
+                                    .taxInclusive(false)
                                     .productDescription("product_description")
                                     .productName("product_name")
                                     .build()
                             )
                             .taxId("tax_id")
                             .trialAmount(0)
+                            .usageThresholdAmount(0L)
+                            .usageThresholdFailureAction(UsageThresholdFailureAction.HOLD)
                             .pastDueEndsAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                             .paymentId("payment_id")
                             .build()
@@ -10116,6 +10755,14 @@ internal class UnsafeUnwrapWebhookEventTest {
                         .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .addCreditEntitlementCart(
                             CreditEntitlementCartResponse.builder()
+                                .autoTopUp(
+                                    AutoTopUpResponse.builder()
+                                        .enabled(true)
+                                        .credits("credits")
+                                        .maxRefillsPerPeriod(0)
+                                        .threshold("threshold")
+                                        .build()
+                                )
                                 .creditEntitlementId("credit_entitlement_id")
                                 .creditEntitlementName("credit_entitlement_name")
                                 .creditsAmount("credits_amount")
@@ -10126,6 +10773,8 @@ internal class UnsafeUnwrapWebhookEventTest {
                                 .remainingBalance("remaining_balance")
                                 .rolloverEnabled(true)
                                 .unit("unit")
+                                .autoTopUpPaused(true)
+                                .autoTopUpRefillsThisPeriod(0L)
                                 .expiresAfterDays(0)
                                 .lowBalanceThresholdPercent(0)
                                 .maxRolloverCount(0)
@@ -10246,14 +10895,20 @@ internal class UnsafeUnwrapWebhookEventTest {
                                 )
                                 .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                                 .effectiveAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                                .paymentFrequencyCount(1)
+                                .paymentFrequencyInterval(TimeInterval.DAY)
                                 .productId("product_id")
                                 .quantity(0)
+                                .recurringPreTaxAmount(70797)
+                                .taxInclusive(false)
                                 .productDescription("product_description")
                                 .productName("product_name")
                                 .build()
                         )
                         .taxId("tax_id")
                         .trialAmount(0)
+                        .usageThresholdAmount(0L)
+                        .usageThresholdFailureAction(UsageThresholdFailureAction.HOLD)
                         .pastDueEndsAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .paymentId("payment_id")
                         .build()
@@ -10266,7 +10921,10 @@ internal class UnsafeUnwrapWebhookEventTest {
 
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditAdded()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditBalanceLow()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditDeducted()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditExpired()).isEmpty
@@ -10353,6 +11011,14 @@ internal class UnsafeUnwrapWebhookEventTest {
                             .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                             .addCreditEntitlementCart(
                                 CreditEntitlementCartResponse.builder()
+                                    .autoTopUp(
+                                        AutoTopUpResponse.builder()
+                                            .enabled(true)
+                                            .credits("credits")
+                                            .maxRefillsPerPeriod(0)
+                                            .threshold("threshold")
+                                            .build()
+                                    )
                                     .creditEntitlementId("credit_entitlement_id")
                                     .creditEntitlementName("credit_entitlement_name")
                                     .creditsAmount("credits_amount")
@@ -10363,6 +11029,8 @@ internal class UnsafeUnwrapWebhookEventTest {
                                     .remainingBalance("remaining_balance")
                                     .rolloverEnabled(true)
                                     .unit("unit")
+                                    .autoTopUpPaused(true)
+                                    .autoTopUpRefillsThisPeriod(0L)
                                     .expiresAfterDays(0)
                                     .lowBalanceThresholdPercent(0)
                                     .maxRolloverCount(0)
@@ -10483,14 +11151,20 @@ internal class UnsafeUnwrapWebhookEventTest {
                                     )
                                     .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                                     .effectiveAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                                    .paymentFrequencyCount(1)
+                                    .paymentFrequencyInterval(TimeInterval.DAY)
                                     .productId("product_id")
                                     .quantity(0)
+                                    .recurringPreTaxAmount(70797)
+                                    .taxInclusive(false)
                                     .productDescription("product_description")
                                     .productName("product_name")
                                     .build()
                             )
                             .taxId("tax_id")
                             .trialAmount(0)
+                            .usageThresholdAmount(0L)
+                            .usageThresholdFailureAction(UsageThresholdFailureAction.HOLD)
                             .pastDueEndsAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                             .paymentId("payment_id")
                             .build()
@@ -10533,6 +11207,14 @@ internal class UnsafeUnwrapWebhookEventTest {
                         .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .addCreditEntitlementCart(
                             CreditEntitlementCartResponse.builder()
+                                .autoTopUp(
+                                    AutoTopUpResponse.builder()
+                                        .enabled(true)
+                                        .credits("credits")
+                                        .maxRefillsPerPeriod(0)
+                                        .threshold("threshold")
+                                        .build()
+                                )
                                 .creditEntitlementId("credit_entitlement_id")
                                 .creditEntitlementName("credit_entitlement_name")
                                 .creditsAmount("credits_amount")
@@ -10543,6 +11225,8 @@ internal class UnsafeUnwrapWebhookEventTest {
                                 .remainingBalance("remaining_balance")
                                 .rolloverEnabled(true)
                                 .unit("unit")
+                                .autoTopUpPaused(true)
+                                .autoTopUpRefillsThisPeriod(0L)
                                 .expiresAfterDays(0)
                                 .lowBalanceThresholdPercent(0)
                                 .maxRolloverCount(0)
@@ -10663,14 +11347,20 @@ internal class UnsafeUnwrapWebhookEventTest {
                                 )
                                 .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                                 .effectiveAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                                .paymentFrequencyCount(1)
+                                .paymentFrequencyInterval(TimeInterval.DAY)
                                 .productId("product_id")
                                 .quantity(0)
+                                .recurringPreTaxAmount(70797)
+                                .taxInclusive(false)
                                 .productDescription("product_description")
                                 .productName("product_name")
                                 .build()
                         )
                         .taxId("tax_id")
                         .trialAmount(0)
+                        .usageThresholdAmount(0L)
+                        .usageThresholdFailureAction(UsageThresholdFailureAction.HOLD)
                         .pastDueEndsAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .paymentId("payment_id")
                         .build()
@@ -10683,7 +11373,10 @@ internal class UnsafeUnwrapWebhookEventTest {
 
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditAdded()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditBalanceLow()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditDeducted()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditExpired()).isEmpty
@@ -10770,6 +11463,14 @@ internal class UnsafeUnwrapWebhookEventTest {
                             .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                             .addCreditEntitlementCart(
                                 CreditEntitlementCartResponse.builder()
+                                    .autoTopUp(
+                                        AutoTopUpResponse.builder()
+                                            .enabled(true)
+                                            .credits("credits")
+                                            .maxRefillsPerPeriod(0)
+                                            .threshold("threshold")
+                                            .build()
+                                    )
                                     .creditEntitlementId("credit_entitlement_id")
                                     .creditEntitlementName("credit_entitlement_name")
                                     .creditsAmount("credits_amount")
@@ -10780,6 +11481,8 @@ internal class UnsafeUnwrapWebhookEventTest {
                                     .remainingBalance("remaining_balance")
                                     .rolloverEnabled(true)
                                     .unit("unit")
+                                    .autoTopUpPaused(true)
+                                    .autoTopUpRefillsThisPeriod(0L)
                                     .expiresAfterDays(0)
                                     .lowBalanceThresholdPercent(0)
                                     .maxRolloverCount(0)
@@ -10900,14 +11603,20 @@ internal class UnsafeUnwrapWebhookEventTest {
                                     )
                                     .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                                     .effectiveAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                                    .paymentFrequencyCount(1)
+                                    .paymentFrequencyInterval(TimeInterval.DAY)
                                     .productId("product_id")
                                     .quantity(0)
+                                    .recurringPreTaxAmount(70797)
+                                    .taxInclusive(false)
                                     .productDescription("product_description")
                                     .productName("product_name")
                                     .build()
                             )
                             .taxId("tax_id")
                             .trialAmount(0)
+                            .usageThresholdAmount(0L)
+                            .usageThresholdFailureAction(UsageThresholdFailureAction.HOLD)
                             .pastDueEndsAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                             .paymentId("payment_id")
                             .build()
@@ -10950,6 +11659,14 @@ internal class UnsafeUnwrapWebhookEventTest {
                         .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .addCreditEntitlementCart(
                             CreditEntitlementCartResponse.builder()
+                                .autoTopUp(
+                                    AutoTopUpResponse.builder()
+                                        .enabled(true)
+                                        .credits("credits")
+                                        .maxRefillsPerPeriod(0)
+                                        .threshold("threshold")
+                                        .build()
+                                )
                                 .creditEntitlementId("credit_entitlement_id")
                                 .creditEntitlementName("credit_entitlement_name")
                                 .creditsAmount("credits_amount")
@@ -10960,6 +11677,8 @@ internal class UnsafeUnwrapWebhookEventTest {
                                 .remainingBalance("remaining_balance")
                                 .rolloverEnabled(true)
                                 .unit("unit")
+                                .autoTopUpPaused(true)
+                                .autoTopUpRefillsThisPeriod(0L)
                                 .expiresAfterDays(0)
                                 .lowBalanceThresholdPercent(0)
                                 .maxRolloverCount(0)
@@ -11080,14 +11799,20 @@ internal class UnsafeUnwrapWebhookEventTest {
                                 )
                                 .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                                 .effectiveAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                                .paymentFrequencyCount(1)
+                                .paymentFrequencyInterval(TimeInterval.DAY)
                                 .productId("product_id")
                                 .quantity(0)
+                                .recurringPreTaxAmount(70797)
+                                .taxInclusive(false)
                                 .productDescription("product_description")
                                 .productName("product_name")
                                 .build()
                         )
                         .taxId("tax_id")
                         .trialAmount(0)
+                        .usageThresholdAmount(0L)
+                        .usageThresholdFailureAction(UsageThresholdFailureAction.HOLD)
                         .pastDueEndsAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .paymentId("payment_id")
                         .build()
@@ -11100,7 +11825,10 @@ internal class UnsafeUnwrapWebhookEventTest {
 
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditAdded()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditBalanceLow()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditDeducted()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditExpired()).isEmpty
@@ -11187,6 +11915,14 @@ internal class UnsafeUnwrapWebhookEventTest {
                             .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                             .addCreditEntitlementCart(
                                 CreditEntitlementCartResponse.builder()
+                                    .autoTopUp(
+                                        AutoTopUpResponse.builder()
+                                            .enabled(true)
+                                            .credits("credits")
+                                            .maxRefillsPerPeriod(0)
+                                            .threshold("threshold")
+                                            .build()
+                                    )
                                     .creditEntitlementId("credit_entitlement_id")
                                     .creditEntitlementName("credit_entitlement_name")
                                     .creditsAmount("credits_amount")
@@ -11197,6 +11933,8 @@ internal class UnsafeUnwrapWebhookEventTest {
                                     .remainingBalance("remaining_balance")
                                     .rolloverEnabled(true)
                                     .unit("unit")
+                                    .autoTopUpPaused(true)
+                                    .autoTopUpRefillsThisPeriod(0L)
                                     .expiresAfterDays(0)
                                     .lowBalanceThresholdPercent(0)
                                     .maxRolloverCount(0)
@@ -11317,14 +12055,20 @@ internal class UnsafeUnwrapWebhookEventTest {
                                     )
                                     .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                                     .effectiveAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                                    .paymentFrequencyCount(1)
+                                    .paymentFrequencyInterval(TimeInterval.DAY)
                                     .productId("product_id")
                                     .quantity(0)
+                                    .recurringPreTaxAmount(70797)
+                                    .taxInclusive(false)
                                     .productDescription("product_description")
                                     .productName("product_name")
                                     .build()
                             )
                             .taxId("tax_id")
                             .trialAmount(0)
+                            .usageThresholdAmount(0L)
+                            .usageThresholdFailureAction(UsageThresholdFailureAction.HOLD)
                             .pastDueEndsAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                             .paymentId("payment_id")
                             .build()
@@ -11367,6 +12111,14 @@ internal class UnsafeUnwrapWebhookEventTest {
                         .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .addCreditEntitlementCart(
                             CreditEntitlementCartResponse.builder()
+                                .autoTopUp(
+                                    AutoTopUpResponse.builder()
+                                        .enabled(true)
+                                        .credits("credits")
+                                        .maxRefillsPerPeriod(0)
+                                        .threshold("threshold")
+                                        .build()
+                                )
                                 .creditEntitlementId("credit_entitlement_id")
                                 .creditEntitlementName("credit_entitlement_name")
                                 .creditsAmount("credits_amount")
@@ -11377,6 +12129,8 @@ internal class UnsafeUnwrapWebhookEventTest {
                                 .remainingBalance("remaining_balance")
                                 .rolloverEnabled(true)
                                 .unit("unit")
+                                .autoTopUpPaused(true)
+                                .autoTopUpRefillsThisPeriod(0L)
                                 .expiresAfterDays(0)
                                 .lowBalanceThresholdPercent(0)
                                 .maxRolloverCount(0)
@@ -11497,14 +12251,20 @@ internal class UnsafeUnwrapWebhookEventTest {
                                 )
                                 .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                                 .effectiveAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                                .paymentFrequencyCount(1)
+                                .paymentFrequencyInterval(TimeInterval.DAY)
                                 .productId("product_id")
                                 .quantity(0)
+                                .recurringPreTaxAmount(70797)
+                                .taxInclusive(false)
                                 .productDescription("product_description")
                                 .productName("product_name")
                                 .build()
                         )
                         .taxId("tax_id")
                         .trialAmount(0)
+                        .usageThresholdAmount(0L)
+                        .usageThresholdFailureAction(UsageThresholdFailureAction.HOLD)
                         .pastDueEndsAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .paymentId("payment_id")
                         .build()
@@ -11519,7 +12279,10 @@ internal class UnsafeUnwrapWebhookEventTest {
 
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditAdded()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditBalanceLow()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditDeducted()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditExpired()).isEmpty
@@ -11607,6 +12370,14 @@ internal class UnsafeUnwrapWebhookEventTest {
                             .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                             .addCreditEntitlementCart(
                                 CreditEntitlementCartResponse.builder()
+                                    .autoTopUp(
+                                        AutoTopUpResponse.builder()
+                                            .enabled(true)
+                                            .credits("credits")
+                                            .maxRefillsPerPeriod(0)
+                                            .threshold("threshold")
+                                            .build()
+                                    )
                                     .creditEntitlementId("credit_entitlement_id")
                                     .creditEntitlementName("credit_entitlement_name")
                                     .creditsAmount("credits_amount")
@@ -11617,6 +12388,8 @@ internal class UnsafeUnwrapWebhookEventTest {
                                     .remainingBalance("remaining_balance")
                                     .rolloverEnabled(true)
                                     .unit("unit")
+                                    .autoTopUpPaused(true)
+                                    .autoTopUpRefillsThisPeriod(0L)
                                     .expiresAfterDays(0)
                                     .lowBalanceThresholdPercent(0)
                                     .maxRolloverCount(0)
@@ -11737,14 +12510,20 @@ internal class UnsafeUnwrapWebhookEventTest {
                                     )
                                     .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                                     .effectiveAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                                    .paymentFrequencyCount(1)
+                                    .paymentFrequencyInterval(TimeInterval.DAY)
                                     .productId("product_id")
                                     .quantity(0)
+                                    .recurringPreTaxAmount(70797)
+                                    .taxInclusive(false)
                                     .productDescription("product_description")
                                     .productName("product_name")
                                     .build()
                             )
                             .taxId("tax_id")
                             .trialAmount(0)
+                            .usageThresholdAmount(0L)
+                            .usageThresholdFailureAction(UsageThresholdFailureAction.HOLD)
                             .pastDueEndsAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                             .paymentId("payment_id")
                             .build()
@@ -11787,6 +12566,14 @@ internal class UnsafeUnwrapWebhookEventTest {
                         .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .addCreditEntitlementCart(
                             CreditEntitlementCartResponse.builder()
+                                .autoTopUp(
+                                    AutoTopUpResponse.builder()
+                                        .enabled(true)
+                                        .credits("credits")
+                                        .maxRefillsPerPeriod(0)
+                                        .threshold("threshold")
+                                        .build()
+                                )
                                 .creditEntitlementId("credit_entitlement_id")
                                 .creditEntitlementName("credit_entitlement_name")
                                 .creditsAmount("credits_amount")
@@ -11797,6 +12584,8 @@ internal class UnsafeUnwrapWebhookEventTest {
                                 .remainingBalance("remaining_balance")
                                 .rolloverEnabled(true)
                                 .unit("unit")
+                                .autoTopUpPaused(true)
+                                .autoTopUpRefillsThisPeriod(0L)
                                 .expiresAfterDays(0)
                                 .lowBalanceThresholdPercent(0)
                                 .maxRolloverCount(0)
@@ -11917,14 +12706,20 @@ internal class UnsafeUnwrapWebhookEventTest {
                                 )
                                 .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                                 .effectiveAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                                .paymentFrequencyCount(1)
+                                .paymentFrequencyInterval(TimeInterval.DAY)
                                 .productId("product_id")
                                 .quantity(0)
+                                .recurringPreTaxAmount(70797)
+                                .taxInclusive(false)
                                 .productDescription("product_description")
                                 .productName("product_name")
                                 .build()
                         )
                         .taxId("tax_id")
                         .trialAmount(0)
+                        .usageThresholdAmount(0L)
+                        .usageThresholdFailureAction(UsageThresholdFailureAction.HOLD)
                         .pastDueEndsAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .paymentId("payment_id")
                         .build()
@@ -11937,7 +12732,10 @@ internal class UnsafeUnwrapWebhookEventTest {
 
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditAdded()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditBalanceLow()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditDeducted()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditExpired()).isEmpty
@@ -12025,6 +12823,14 @@ internal class UnsafeUnwrapWebhookEventTest {
                             .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                             .addCreditEntitlementCart(
                                 CreditEntitlementCartResponse.builder()
+                                    .autoTopUp(
+                                        AutoTopUpResponse.builder()
+                                            .enabled(true)
+                                            .credits("credits")
+                                            .maxRefillsPerPeriod(0)
+                                            .threshold("threshold")
+                                            .build()
+                                    )
                                     .creditEntitlementId("credit_entitlement_id")
                                     .creditEntitlementName("credit_entitlement_name")
                                     .creditsAmount("credits_amount")
@@ -12035,6 +12841,8 @@ internal class UnsafeUnwrapWebhookEventTest {
                                     .remainingBalance("remaining_balance")
                                     .rolloverEnabled(true)
                                     .unit("unit")
+                                    .autoTopUpPaused(true)
+                                    .autoTopUpRefillsThisPeriod(0L)
                                     .expiresAfterDays(0)
                                     .lowBalanceThresholdPercent(0)
                                     .maxRolloverCount(0)
@@ -12155,14 +12963,20 @@ internal class UnsafeUnwrapWebhookEventTest {
                                     )
                                     .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                                     .effectiveAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                                    .paymentFrequencyCount(1)
+                                    .paymentFrequencyInterval(TimeInterval.DAY)
                                     .productId("product_id")
                                     .quantity(0)
+                                    .recurringPreTaxAmount(70797)
+                                    .taxInclusive(false)
                                     .productDescription("product_description")
                                     .productName("product_name")
                                     .build()
                             )
                             .taxId("tax_id")
                             .trialAmount(0)
+                            .usageThresholdAmount(0L)
+                            .usageThresholdFailureAction(UsageThresholdFailureAction.HOLD)
                             .pastDueEndsAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                             .paymentId("payment_id")
                             .build()
@@ -12205,6 +13019,14 @@ internal class UnsafeUnwrapWebhookEventTest {
                         .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .addCreditEntitlementCart(
                             CreditEntitlementCartResponse.builder()
+                                .autoTopUp(
+                                    AutoTopUpResponse.builder()
+                                        .enabled(true)
+                                        .credits("credits")
+                                        .maxRefillsPerPeriod(0)
+                                        .threshold("threshold")
+                                        .build()
+                                )
                                 .creditEntitlementId("credit_entitlement_id")
                                 .creditEntitlementName("credit_entitlement_name")
                                 .creditsAmount("credits_amount")
@@ -12215,6 +13037,8 @@ internal class UnsafeUnwrapWebhookEventTest {
                                 .remainingBalance("remaining_balance")
                                 .rolloverEnabled(true)
                                 .unit("unit")
+                                .autoTopUpPaused(true)
+                                .autoTopUpRefillsThisPeriod(0L)
                                 .expiresAfterDays(0)
                                 .lowBalanceThresholdPercent(0)
                                 .maxRolloverCount(0)
@@ -12335,14 +13159,20 @@ internal class UnsafeUnwrapWebhookEventTest {
                                 )
                                 .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                                 .effectiveAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                                .paymentFrequencyCount(1)
+                                .paymentFrequencyInterval(TimeInterval.DAY)
                                 .productId("product_id")
                                 .quantity(0)
+                                .recurringPreTaxAmount(70797)
+                                .taxInclusive(false)
                                 .productDescription("product_description")
                                 .productName("product_name")
                                 .build()
                         )
                         .taxId("tax_id")
                         .trialAmount(0)
+                        .usageThresholdAmount(0L)
+                        .usageThresholdFailureAction(UsageThresholdFailureAction.HOLD)
                         .pastDueEndsAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .paymentId("payment_id")
                         .build()
@@ -12355,7 +13185,10 @@ internal class UnsafeUnwrapWebhookEventTest {
 
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditAdded()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditBalanceLow()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditDeducted()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditExpired()).isEmpty
@@ -12442,6 +13275,14 @@ internal class UnsafeUnwrapWebhookEventTest {
                             .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                             .addCreditEntitlementCart(
                                 CreditEntitlementCartResponse.builder()
+                                    .autoTopUp(
+                                        AutoTopUpResponse.builder()
+                                            .enabled(true)
+                                            .credits("credits")
+                                            .maxRefillsPerPeriod(0)
+                                            .threshold("threshold")
+                                            .build()
+                                    )
                                     .creditEntitlementId("credit_entitlement_id")
                                     .creditEntitlementName("credit_entitlement_name")
                                     .creditsAmount("credits_amount")
@@ -12452,6 +13293,8 @@ internal class UnsafeUnwrapWebhookEventTest {
                                     .remainingBalance("remaining_balance")
                                     .rolloverEnabled(true)
                                     .unit("unit")
+                                    .autoTopUpPaused(true)
+                                    .autoTopUpRefillsThisPeriod(0L)
                                     .expiresAfterDays(0)
                                     .lowBalanceThresholdPercent(0)
                                     .maxRolloverCount(0)
@@ -12572,14 +13415,20 @@ internal class UnsafeUnwrapWebhookEventTest {
                                     )
                                     .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                                     .effectiveAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                                    .paymentFrequencyCount(1)
+                                    .paymentFrequencyInterval(TimeInterval.DAY)
                                     .productId("product_id")
                                     .quantity(0)
+                                    .recurringPreTaxAmount(70797)
+                                    .taxInclusive(false)
                                     .productDescription("product_description")
                                     .productName("product_name")
                                     .build()
                             )
                             .taxId("tax_id")
                             .trialAmount(0)
+                            .usageThresholdAmount(0L)
+                            .usageThresholdFailureAction(UsageThresholdFailureAction.HOLD)
                             .pastDueEndsAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                             .paymentId("payment_id")
                             .build()
@@ -12622,6 +13471,14 @@ internal class UnsafeUnwrapWebhookEventTest {
                         .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .addCreditEntitlementCart(
                             CreditEntitlementCartResponse.builder()
+                                .autoTopUp(
+                                    AutoTopUpResponse.builder()
+                                        .enabled(true)
+                                        .credits("credits")
+                                        .maxRefillsPerPeriod(0)
+                                        .threshold("threshold")
+                                        .build()
+                                )
                                 .creditEntitlementId("credit_entitlement_id")
                                 .creditEntitlementName("credit_entitlement_name")
                                 .creditsAmount("credits_amount")
@@ -12632,6 +13489,8 @@ internal class UnsafeUnwrapWebhookEventTest {
                                 .remainingBalance("remaining_balance")
                                 .rolloverEnabled(true)
                                 .unit("unit")
+                                .autoTopUpPaused(true)
+                                .autoTopUpRefillsThisPeriod(0L)
                                 .expiresAfterDays(0)
                                 .lowBalanceThresholdPercent(0)
                                 .maxRolloverCount(0)
@@ -12752,14 +13611,20 @@ internal class UnsafeUnwrapWebhookEventTest {
                                 )
                                 .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                                 .effectiveAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                                .paymentFrequencyCount(1)
+                                .paymentFrequencyInterval(TimeInterval.DAY)
                                 .productId("product_id")
                                 .quantity(0)
+                                .recurringPreTaxAmount(70797)
+                                .taxInclusive(false)
                                 .productDescription("product_description")
                                 .productName("product_name")
                                 .build()
                         )
                         .taxId("tax_id")
                         .trialAmount(0)
+                        .usageThresholdAmount(0L)
+                        .usageThresholdFailureAction(UsageThresholdFailureAction.HOLD)
                         .pastDueEndsAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .paymentId("payment_id")
                         .build()
@@ -12772,7 +13637,10 @@ internal class UnsafeUnwrapWebhookEventTest {
 
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditAdded()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditBalanceLow()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditDeducted()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditExpired()).isEmpty
@@ -12859,6 +13727,14 @@ internal class UnsafeUnwrapWebhookEventTest {
                             .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                             .addCreditEntitlementCart(
                                 CreditEntitlementCartResponse.builder()
+                                    .autoTopUp(
+                                        AutoTopUpResponse.builder()
+                                            .enabled(true)
+                                            .credits("credits")
+                                            .maxRefillsPerPeriod(0)
+                                            .threshold("threshold")
+                                            .build()
+                                    )
                                     .creditEntitlementId("credit_entitlement_id")
                                     .creditEntitlementName("credit_entitlement_name")
                                     .creditsAmount("credits_amount")
@@ -12869,6 +13745,8 @@ internal class UnsafeUnwrapWebhookEventTest {
                                     .remainingBalance("remaining_balance")
                                     .rolloverEnabled(true)
                                     .unit("unit")
+                                    .autoTopUpPaused(true)
+                                    .autoTopUpRefillsThisPeriod(0L)
                                     .expiresAfterDays(0)
                                     .lowBalanceThresholdPercent(0)
                                     .maxRolloverCount(0)
@@ -12989,14 +13867,20 @@ internal class UnsafeUnwrapWebhookEventTest {
                                     )
                                     .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                                     .effectiveAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                                    .paymentFrequencyCount(1)
+                                    .paymentFrequencyInterval(TimeInterval.DAY)
                                     .productId("product_id")
                                     .quantity(0)
+                                    .recurringPreTaxAmount(70797)
+                                    .taxInclusive(false)
                                     .productDescription("product_description")
                                     .productName("product_name")
                                     .build()
                             )
                             .taxId("tax_id")
                             .trialAmount(0)
+                            .usageThresholdAmount(0L)
+                            .usageThresholdFailureAction(UsageThresholdFailureAction.HOLD)
                             .pastDueEndsAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                             .paymentId("payment_id")
                             .build()
@@ -13039,6 +13923,14 @@ internal class UnsafeUnwrapWebhookEventTest {
                         .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .addCreditEntitlementCart(
                             CreditEntitlementCartResponse.builder()
+                                .autoTopUp(
+                                    AutoTopUpResponse.builder()
+                                        .enabled(true)
+                                        .credits("credits")
+                                        .maxRefillsPerPeriod(0)
+                                        .threshold("threshold")
+                                        .build()
+                                )
                                 .creditEntitlementId("credit_entitlement_id")
                                 .creditEntitlementName("credit_entitlement_name")
                                 .creditsAmount("credits_amount")
@@ -13049,6 +13941,8 @@ internal class UnsafeUnwrapWebhookEventTest {
                                 .remainingBalance("remaining_balance")
                                 .rolloverEnabled(true)
                                 .unit("unit")
+                                .autoTopUpPaused(true)
+                                .autoTopUpRefillsThisPeriod(0L)
                                 .expiresAfterDays(0)
                                 .lowBalanceThresholdPercent(0)
                                 .maxRolloverCount(0)
@@ -13169,14 +14063,20 @@ internal class UnsafeUnwrapWebhookEventTest {
                                 )
                                 .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                                 .effectiveAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                                .paymentFrequencyCount(1)
+                                .paymentFrequencyInterval(TimeInterval.DAY)
                                 .productId("product_id")
                                 .quantity(0)
+                                .recurringPreTaxAmount(70797)
+                                .taxInclusive(false)
                                 .productDescription("product_description")
                                 .productName("product_name")
                                 .build()
                         )
                         .taxId("tax_id")
                         .trialAmount(0)
+                        .usageThresholdAmount(0L)
+                        .usageThresholdFailureAction(UsageThresholdFailureAction.HOLD)
                         .pastDueEndsAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .paymentId("payment_id")
                         .build()
@@ -13191,7 +14091,10 @@ internal class UnsafeUnwrapWebhookEventTest {
 
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditAdded()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditBalanceLow()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditDeducted()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditExpired()).isEmpty
@@ -13279,6 +14182,14 @@ internal class UnsafeUnwrapWebhookEventTest {
                             .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                             .addCreditEntitlementCart(
                                 CreditEntitlementCartResponse.builder()
+                                    .autoTopUp(
+                                        AutoTopUpResponse.builder()
+                                            .enabled(true)
+                                            .credits("credits")
+                                            .maxRefillsPerPeriod(0)
+                                            .threshold("threshold")
+                                            .build()
+                                    )
                                     .creditEntitlementId("credit_entitlement_id")
                                     .creditEntitlementName("credit_entitlement_name")
                                     .creditsAmount("credits_amount")
@@ -13289,6 +14200,8 @@ internal class UnsafeUnwrapWebhookEventTest {
                                     .remainingBalance("remaining_balance")
                                     .rolloverEnabled(true)
                                     .unit("unit")
+                                    .autoTopUpPaused(true)
+                                    .autoTopUpRefillsThisPeriod(0L)
                                     .expiresAfterDays(0)
                                     .lowBalanceThresholdPercent(0)
                                     .maxRolloverCount(0)
@@ -13409,14 +14322,20 @@ internal class UnsafeUnwrapWebhookEventTest {
                                     )
                                     .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                                     .effectiveAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                                    .paymentFrequencyCount(1)
+                                    .paymentFrequencyInterval(TimeInterval.DAY)
                                     .productId("product_id")
                                     .quantity(0)
+                                    .recurringPreTaxAmount(70797)
+                                    .taxInclusive(false)
                                     .productDescription("product_description")
                                     .productName("product_name")
                                     .build()
                             )
                             .taxId("tax_id")
                             .trialAmount(0)
+                            .usageThresholdAmount(0L)
+                            .usageThresholdFailureAction(UsageThresholdFailureAction.HOLD)
                             .pastDueEndsAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                             .paymentId("payment_id")
                             .build()
@@ -13459,6 +14378,14 @@ internal class UnsafeUnwrapWebhookEventTest {
                         .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .addCreditEntitlementCart(
                             CreditEntitlementCartResponse.builder()
+                                .autoTopUp(
+                                    AutoTopUpResponse.builder()
+                                        .enabled(true)
+                                        .credits("credits")
+                                        .maxRefillsPerPeriod(0)
+                                        .threshold("threshold")
+                                        .build()
+                                )
                                 .creditEntitlementId("credit_entitlement_id")
                                 .creditEntitlementName("credit_entitlement_name")
                                 .creditsAmount("credits_amount")
@@ -13469,6 +14396,8 @@ internal class UnsafeUnwrapWebhookEventTest {
                                 .remainingBalance("remaining_balance")
                                 .rolloverEnabled(true)
                                 .unit("unit")
+                                .autoTopUpPaused(true)
+                                .autoTopUpRefillsThisPeriod(0L)
                                 .expiresAfterDays(0)
                                 .lowBalanceThresholdPercent(0)
                                 .maxRolloverCount(0)
@@ -13589,14 +14518,20 @@ internal class UnsafeUnwrapWebhookEventTest {
                                 )
                                 .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                                 .effectiveAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                                .paymentFrequencyCount(1)
+                                .paymentFrequencyInterval(TimeInterval.DAY)
                                 .productId("product_id")
                                 .quantity(0)
+                                .recurringPreTaxAmount(70797)
+                                .taxInclusive(false)
                                 .productDescription("product_description")
                                 .productName("product_name")
                                 .build()
                         )
                         .taxId("tax_id")
                         .trialAmount(0)
+                        .usageThresholdAmount(0L)
+                        .usageThresholdFailureAction(UsageThresholdFailureAction.HOLD)
                         .pastDueEndsAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .paymentId("payment_id")
                         .build()
@@ -13609,7 +14544,10 @@ internal class UnsafeUnwrapWebhookEventTest {
 
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditAdded()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditBalanceLow()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditDeducted()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.creditExpired()).isEmpty
@@ -13696,6 +14634,14 @@ internal class UnsafeUnwrapWebhookEventTest {
                             .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                             .addCreditEntitlementCart(
                                 CreditEntitlementCartResponse.builder()
+                                    .autoTopUp(
+                                        AutoTopUpResponse.builder()
+                                            .enabled(true)
+                                            .credits("credits")
+                                            .maxRefillsPerPeriod(0)
+                                            .threshold("threshold")
+                                            .build()
+                                    )
                                     .creditEntitlementId("credit_entitlement_id")
                                     .creditEntitlementName("credit_entitlement_name")
                                     .creditsAmount("credits_amount")
@@ -13706,6 +14652,8 @@ internal class UnsafeUnwrapWebhookEventTest {
                                     .remainingBalance("remaining_balance")
                                     .rolloverEnabled(true)
                                     .unit("unit")
+                                    .autoTopUpPaused(true)
+                                    .autoTopUpRefillsThisPeriod(0L)
                                     .expiresAfterDays(0)
                                     .lowBalanceThresholdPercent(0)
                                     .maxRolloverCount(0)
@@ -13826,14 +14774,20 @@ internal class UnsafeUnwrapWebhookEventTest {
                                     )
                                     .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                                     .effectiveAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                                    .paymentFrequencyCount(1)
+                                    .paymentFrequencyInterval(TimeInterval.DAY)
                                     .productId("product_id")
                                     .quantity(0)
+                                    .recurringPreTaxAmount(70797)
+                                    .taxInclusive(false)
                                     .productDescription("product_description")
                                     .productName("product_name")
                                     .build()
                             )
                             .taxId("tax_id")
                             .trialAmount(0)
+                            .usageThresholdAmount(0L)
+                            .usageThresholdFailureAction(UsageThresholdFailureAction.HOLD)
                             .pastDueEndsAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                             .paymentId("payment_id")
                             .build()
