@@ -30,6 +30,7 @@ private constructor(
     private val autoTopUp: JsonField<AutoTopUpRequest>,
     private val currency: JsonField<Currency>,
     private val expiresAfterDays: JsonField<Int>,
+    private val expiresAtRenewal: JsonField<Boolean>,
     private val lowBalanceThresholdPercent: JsonField<Int>,
     private val maxRolloverCount: JsonField<Int>,
     private val overageBehavior: JsonField<CbbOverageBehavior>,
@@ -61,6 +62,9 @@ private constructor(
         @JsonProperty("expires_after_days")
         @ExcludeMissing
         expiresAfterDays: JsonField<Int> = JsonMissing.of(),
+        @JsonProperty("expires_at_renewal")
+        @ExcludeMissing
+        expiresAtRenewal: JsonField<Boolean> = JsonMissing.of(),
         @JsonProperty("low_balance_threshold_percent")
         @ExcludeMissing
         lowBalanceThresholdPercent: JsonField<Int> = JsonMissing.of(),
@@ -106,6 +110,7 @@ private constructor(
         autoTopUp,
         currency,
         expiresAfterDays,
+        expiresAtRenewal,
         lowBalanceThresholdPercent,
         maxRolloverCount,
         overageBehavior,
@@ -161,6 +166,18 @@ private constructor(
      *   the server responded with an unexpected value).
      */
     fun expiresAfterDays(): Optional<Int> = expiresAfterDays.getOptional("expires_after_days")
+
+    /**
+     * When true, the unused subscription credits expire at the next renewal or plan change, in the
+     * same step that grants the new credits. Do not set it with `expires_after_days`. Only for a
+     * subscription product. With `trial_credits`, `trial_credits_expire_after_trial` must be true.
+     * A subscription copies this value when it starts. When the subscription ends, the unused
+     * credits of its last allocation stay.
+     *
+     * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g. if
+     *   the server responded with an unexpected value).
+     */
+    fun expiresAtRenewal(): Optional<Boolean> = expiresAtRenewal.getOptional("expires_at_renewal")
 
     /**
      * Balance threshold percentage for low balance notifications (0-100)
@@ -316,6 +333,16 @@ private constructor(
     @JsonProperty("expires_after_days")
     @ExcludeMissing
     fun _expiresAfterDays(): JsonField<Int> = expiresAfterDays
+
+    /**
+     * Returns the raw JSON value of [expiresAtRenewal].
+     *
+     * Unlike [expiresAtRenewal], this method doesn't throw if the JSON field has an unexpected
+     * type.
+     */
+    @JsonProperty("expires_at_renewal")
+    @ExcludeMissing
+    fun _expiresAtRenewal(): JsonField<Boolean> = expiresAtRenewal
 
     /**
      * Returns the raw JSON value of [lowBalanceThresholdPercent].
@@ -475,6 +502,7 @@ private constructor(
         private var autoTopUp: JsonField<AutoTopUpRequest> = JsonMissing.of()
         private var currency: JsonField<Currency> = JsonMissing.of()
         private var expiresAfterDays: JsonField<Int> = JsonMissing.of()
+        private var expiresAtRenewal: JsonField<Boolean> = JsonMissing.of()
         private var lowBalanceThresholdPercent: JsonField<Int> = JsonMissing.of()
         private var maxRolloverCount: JsonField<Int> = JsonMissing.of()
         private var overageBehavior: JsonField<CbbOverageBehavior> = JsonMissing.of()
@@ -497,6 +525,7 @@ private constructor(
             autoTopUp = attachCreditEntitlement.autoTopUp
             currency = attachCreditEntitlement.currency
             expiresAfterDays = attachCreditEntitlement.expiresAfterDays
+            expiresAtRenewal = attachCreditEntitlement.expiresAtRenewal
             lowBalanceThresholdPercent = attachCreditEntitlement.lowBalanceThresholdPercent
             maxRolloverCount = attachCreditEntitlement.maxRolloverCount
             overageBehavior = attachCreditEntitlement.overageBehavior
@@ -596,6 +625,39 @@ private constructor(
          */
         fun expiresAfterDays(expiresAfterDays: JsonField<Int>) = apply {
             this.expiresAfterDays = expiresAfterDays
+        }
+
+        /**
+         * When true, the unused subscription credits expire at the next renewal or plan change, in
+         * the same step that grants the new credits. Do not set it with `expires_after_days`. Only
+         * for a subscription product. With `trial_credits`, `trial_credits_expire_after_trial` must
+         * be true. A subscription copies this value when it starts. When the subscription ends, the
+         * unused credits of its last allocation stay.
+         */
+        fun expiresAtRenewal(expiresAtRenewal: Boolean?) =
+            expiresAtRenewal(JsonField.ofNullable(expiresAtRenewal))
+
+        /**
+         * Alias for [Builder.expiresAtRenewal].
+         *
+         * This unboxed primitive overload exists for backwards compatibility.
+         */
+        fun expiresAtRenewal(expiresAtRenewal: Boolean) =
+            expiresAtRenewal(expiresAtRenewal as Boolean?)
+
+        /** Alias for calling [Builder.expiresAtRenewal] with `expiresAtRenewal.orElse(null)`. */
+        fun expiresAtRenewal(expiresAtRenewal: Optional<Boolean>) =
+            expiresAtRenewal(expiresAtRenewal.getOrNull())
+
+        /**
+         * Sets [Builder.expiresAtRenewal] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.expiresAtRenewal] with a well-typed [Boolean] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun expiresAtRenewal(expiresAtRenewal: JsonField<Boolean>) = apply {
+            this.expiresAtRenewal = expiresAtRenewal
         }
 
         /** Balance threshold percentage for low balance notifications (0-100) */
@@ -945,6 +1007,7 @@ private constructor(
                 autoTopUp,
                 currency,
                 expiresAfterDays,
+                expiresAtRenewal,
                 lowBalanceThresholdPercent,
                 maxRolloverCount,
                 overageBehavior,
@@ -982,6 +1045,7 @@ private constructor(
         autoTopUp().ifPresent { it.validate() }
         currency().ifPresent { it.validate() }
         expiresAfterDays()
+        expiresAtRenewal()
         lowBalanceThresholdPercent()
         maxRolloverCount()
         overageBehavior().ifPresent { it.validate() }
@@ -1018,6 +1082,7 @@ private constructor(
             (autoTopUp.asKnown().getOrNull()?.validity() ?: 0) +
             (currency.asKnown().getOrNull()?.validity() ?: 0) +
             (if (expiresAfterDays.asKnown().isPresent) 1 else 0) +
+            (if (expiresAtRenewal.asKnown().isPresent) 1 else 0) +
             (if (lowBalanceThresholdPercent.asKnown().isPresent) 1 else 0) +
             (if (maxRolloverCount.asKnown().isPresent) 1 else 0) +
             (overageBehavior.asKnown().getOrNull()?.validity() ?: 0) +
@@ -1043,6 +1108,7 @@ private constructor(
             autoTopUp == other.autoTopUp &&
             currency == other.currency &&
             expiresAfterDays == other.expiresAfterDays &&
+            expiresAtRenewal == other.expiresAtRenewal &&
             lowBalanceThresholdPercent == other.lowBalanceThresholdPercent &&
             maxRolloverCount == other.maxRolloverCount &&
             overageBehavior == other.overageBehavior &&
@@ -1066,6 +1132,7 @@ private constructor(
             autoTopUp,
             currency,
             expiresAfterDays,
+            expiresAtRenewal,
             lowBalanceThresholdPercent,
             maxRolloverCount,
             overageBehavior,
@@ -1086,5 +1153,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "AttachCreditEntitlement{creditEntitlementId=$creditEntitlementId, creditsAmount=$creditsAmount, autoTopUp=$autoTopUp, currency=$currency, expiresAfterDays=$expiresAfterDays, lowBalanceThresholdPercent=$lowBalanceThresholdPercent, maxRolloverCount=$maxRolloverCount, overageBehavior=$overageBehavior, overageEnabled=$overageEnabled, overageLimit=$overageLimit, pricePerUnit=$pricePerUnit, prorationBehavior=$prorationBehavior, rolloverEnabled=$rolloverEnabled, rolloverPercentage=$rolloverPercentage, rolloverTimeframeCount=$rolloverTimeframeCount, rolloverTimeframeInterval=$rolloverTimeframeInterval, trialCredits=$trialCredits, trialCreditsExpireAfterTrial=$trialCreditsExpireAfterTrial, additionalProperties=$additionalProperties}"
+        "AttachCreditEntitlement{creditEntitlementId=$creditEntitlementId, creditsAmount=$creditsAmount, autoTopUp=$autoTopUp, currency=$currency, expiresAfterDays=$expiresAfterDays, expiresAtRenewal=$expiresAtRenewal, lowBalanceThresholdPercent=$lowBalanceThresholdPercent, maxRolloverCount=$maxRolloverCount, overageBehavior=$overageBehavior, overageEnabled=$overageEnabled, overageLimit=$overageLimit, pricePerUnit=$pricePerUnit, prorationBehavior=$prorationBehavior, rolloverEnabled=$rolloverEnabled, rolloverPercentage=$rolloverPercentage, rolloverTimeframeCount=$rolloverTimeframeCount, rolloverTimeframeInterval=$rolloverTimeframeInterval, trialCredits=$trialCredits, trialCreditsExpireAfterTrial=$trialCreditsExpireAfterTrial, additionalProperties=$additionalProperties}"
 }
