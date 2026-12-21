@@ -33,6 +33,7 @@ import com.dodopayments.api.models.licensekeys.LicenseKey as GlobalLicenseKey
 import com.dodopayments.api.models.licensekeys.LicenseKeyStatus
 import com.dodopayments.api.models.misc.CountryCode
 import com.dodopayments.api.models.misc.Currency
+import com.dodopayments.api.models.misc.FeeAmount
 import com.dodopayments.api.models.misc.Metadata
 import com.dodopayments.api.models.payments.AcceptedPolicy
 import com.dodopayments.api.models.payments.BillingAddress
@@ -1040,6 +1041,7 @@ private constructor(
             private val paymentMethodType: JsonField<String>,
             private val productCart: JsonField<List<GlobalPayment.ProductCart>>,
             private val refundStatus: JsonField<PaymentRefundStatus>,
+            private val settlementFee: JsonField<Long>,
             private val settlementTax: JsonField<Int>,
             private val status: JsonField<IntentStatus>,
             private val subscriptionId: JsonField<String>,
@@ -1190,6 +1192,9 @@ private constructor(
                 @JsonProperty("refund_status")
                 @ExcludeMissing
                 refundStatus: JsonField<PaymentRefundStatus> = JsonMissing.of(),
+                @JsonProperty("settlement_fee")
+                @ExcludeMissing
+                settlementFee: JsonField<Long> = JsonMissing.of(),
                 @JsonProperty("settlement_tax")
                 @ExcludeMissing
                 settlementTax: JsonField<Int> = JsonMissing.of(),
@@ -1264,6 +1269,7 @@ private constructor(
                 paymentMethodType,
                 productCart,
                 refundStatus,
+                settlementFee,
                 settlementTax,
                 status,
                 subscriptionId,
@@ -1324,6 +1330,7 @@ private constructor(
                     .paymentMethodType(paymentMethodType)
                     .productCart(productCart)
                     .refundStatus(refundStatus)
+                    .settlementFee(settlementFee)
                     .settlementTax(settlementTax)
                     .status(status)
                     .subscriptionId(subscriptionId)
@@ -1770,6 +1777,18 @@ private constructor(
              */
             fun refundStatus(): Optional<PaymentRefundStatus> =
                 refundStatus.getOptional("refund_status")
+
+            /**
+             * Dodo's fees for this payment, less any fee credit, in `settlement_currency`. It is
+             * null until the fees are posted. Normally they are posted when the payment succeeds.
+             * For IC++ pricing, it is null until the processor settles the payment. It is also null
+             * when a fee row is in another currency, for example the USD BYOP fee of a payment that
+             * settles in another currency.
+             *
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type
+             *   (e.g. if the server responded with an unexpected value).
+             */
+            fun settlementFee(): Optional<Long> = settlementFee.getOptional("settlement_fee")
 
             /**
              * This represents the portion of settlement_amount that corresponds to taxes collected.
@@ -2313,6 +2332,16 @@ private constructor(
             fun _refundStatus(): JsonField<PaymentRefundStatus> = refundStatus
 
             /**
+             * Returns the raw JSON value of [settlementFee].
+             *
+             * Unlike [settlementFee], this method doesn't throw if the JSON field has an unexpected
+             * type.
+             */
+            @JsonProperty("settlement_fee")
+            @ExcludeMissing
+            fun _settlementFee(): JsonField<Long> = settlementFee
+
+            /**
              * Returns the raw JSON value of [settlementTax].
              *
              * Unlike [settlementTax], this method doesn't throw if the JSON field has an unexpected
@@ -2493,6 +2522,7 @@ private constructor(
                 private var paymentMethodType: JsonField<String> = JsonMissing.of()
                 private var productCart: JsonField<MutableList<GlobalPayment.ProductCart>>? = null
                 private var refundStatus: JsonField<PaymentRefundStatus> = JsonMissing.of()
+                private var settlementFee: JsonField<Long> = JsonMissing.of()
                 private var settlementTax: JsonField<Int> = JsonMissing.of()
                 private var status: JsonField<IntentStatus> = JsonMissing.of()
                 private var subscriptionId: JsonField<String> = JsonMissing.of()
@@ -2552,6 +2582,7 @@ private constructor(
                     paymentMethodType = payment.paymentMethodType
                     productCart = payment.productCart.map { it.toMutableList() }
                     refundStatus = payment.refundStatus
+                    settlementFee = payment.settlementFee
                     settlementTax = payment.settlementTax
                     status = payment.status
                     subscriptionId = payment.subscriptionId
@@ -3498,6 +3529,38 @@ private constructor(
                 }
 
                 /**
+                 * Dodo's fees for this payment, less any fee credit, in `settlement_currency`. It
+                 * is null until the fees are posted. Normally they are posted when the payment
+                 * succeeds. For IC++ pricing, it is null until the processor settles the payment.
+                 * It is also null when a fee row is in another currency, for example the USD BYOP
+                 * fee of a payment that settles in another currency.
+                 */
+                fun settlementFee(settlementFee: Long?) =
+                    settlementFee(JsonField.ofNullable(settlementFee))
+
+                /**
+                 * Alias for [Builder.settlementFee].
+                 *
+                 * This unboxed primitive overload exists for backwards compatibility.
+                 */
+                fun settlementFee(settlementFee: Long) = settlementFee(settlementFee as Long?)
+
+                /** Alias for calling [Builder.settlementFee] with `settlementFee.orElse(null)`. */
+                fun settlementFee(settlementFee: Optional<Long>) =
+                    settlementFee(settlementFee.getOrNull())
+
+                /**
+                 * Sets [Builder.settlementFee] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.settlementFee] with a well-typed [Long] value
+                 * instead. This method is primarily for setting the field to an undocumented or not
+                 * yet supported value.
+                 */
+                fun settlementFee(settlementFee: JsonField<Long>) = apply {
+                    this.settlementFee = settlementFee
+                }
+
+                /**
                  * This represents the portion of settlement_amount that corresponds to taxes
                  * collected. Especially relevant for adaptive pricing where the tax component must
                  * be tracked separately in your Dodo balance.
@@ -3823,6 +3886,7 @@ private constructor(
                         paymentMethodType,
                         (productCart ?: JsonMissing.of()).map { it.toImmutable() },
                         refundStatus,
+                        settlementFee,
                         settlementTax,
                         status,
                         subscriptionId,
@@ -3899,6 +3963,7 @@ private constructor(
                 paymentMethodType()
                 productCart().ifPresent { it.forEach { it.validate() } }
                 refundStatus().ifPresent { it.validate() }
+                settlementFee()
                 settlementTax()
                 status().ifPresent { it.validate() }
                 subscriptionId()
@@ -3980,6 +4045,7 @@ private constructor(
                     (if (paymentMethodType.asKnown().isPresent) 1 else 0) +
                     (productCart.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) +
                     (refundStatus.asKnown().getOrNull()?.validity() ?: 0) +
+                    (if (settlementFee.asKnown().isPresent) 1 else 0) +
                     (if (settlementTax.asKnown().isPresent) 1 else 0) +
                     (status.asKnown().getOrNull()?.validity() ?: 0) +
                     (if (subscriptionId.asKnown().isPresent) 1 else 0) +
@@ -4042,6 +4108,7 @@ private constructor(
                     paymentMethodType == other.paymentMethodType &&
                     productCart == other.productCart &&
                     refundStatus == other.refundStatus &&
+                    settlementFee == other.settlementFee &&
                     settlementTax == other.settlementTax &&
                     status == other.status &&
                     subscriptionId == other.subscriptionId &&
@@ -4102,6 +4169,7 @@ private constructor(
                     paymentMethodType,
                     productCart,
                     refundStatus,
+                    settlementFee,
                     settlementTax,
                     status,
                     subscriptionId,
@@ -4119,7 +4187,7 @@ private constructor(
             override fun hashCode(): Int = hashCode
 
             override fun toString() =
-                "Payment{acceptedPolicies=$acceptedPolicies, billing=$billing, brandId=$brandId, businessId=$businessId, createdAt=$createdAt, currency=$currency, customer=$customer, digitalProductsDelivered=$digitalProductsDelivered, disputes=$disputes, includesUsage=$includesUsage, isMultiSubscription=$isMultiSubscription, isUpdatePaymentMethod=$isUpdatePaymentMethod, metadata=$metadata, paymentId=$paymentId, paymentProvider=$paymentProvider, refunds=$refunds, retryAttempt=$retryAttempt, servicePeriods=$servicePeriods, settlementAmount=$settlementAmount, settlementCurrency=$settlementCurrency, subscriptionIds=$subscriptionIds, termsAccepted=$termsAccepted, totalAmount=$totalAmount, cardExpMonth=$cardExpMonth, cardExpYear=$cardExpYear, cardHolderName=$cardHolderName, cardIssuingCountry=$cardIssuingCountry, cardLastFour=$cardLastFour, cardNetwork=$cardNetwork, cardType=$cardType, chargeType=$chargeType, checkoutSessionId=$checkoutSessionId, customFieldResponses=$customFieldResponses, discountId=$discountId, discounts=$discounts, errorCode=$errorCode, errorMessage=$errorMessage, invoiceId=$invoiceId, invoiceUrl=$invoiceUrl, paymentLink=$paymentLink, paymentMethod=$paymentMethod, paymentMethodId=$paymentMethodId, paymentMethodType=$paymentMethodType, productCart=$productCart, refundStatus=$refundStatus, settlementTax=$settlementTax, status=$status, subscriptionId=$subscriptionId, tax=$tax, termsAcceptedAt=$termsAcceptedAt, threeDSFlow=$threeDSFlow, threeDSStatus=$threeDSStatus, threeDSVersion=$threeDSVersion, updatedAt=$updatedAt, payloadType=$payloadType, additionalProperties=$additionalProperties}"
+                "Payment{acceptedPolicies=$acceptedPolicies, billing=$billing, brandId=$brandId, businessId=$businessId, createdAt=$createdAt, currency=$currency, customer=$customer, digitalProductsDelivered=$digitalProductsDelivered, disputes=$disputes, includesUsage=$includesUsage, isMultiSubscription=$isMultiSubscription, isUpdatePaymentMethod=$isUpdatePaymentMethod, metadata=$metadata, paymentId=$paymentId, paymentProvider=$paymentProvider, refunds=$refunds, retryAttempt=$retryAttempt, servicePeriods=$servicePeriods, settlementAmount=$settlementAmount, settlementCurrency=$settlementCurrency, subscriptionIds=$subscriptionIds, termsAccepted=$termsAccepted, totalAmount=$totalAmount, cardExpMonth=$cardExpMonth, cardExpYear=$cardExpYear, cardHolderName=$cardHolderName, cardIssuingCountry=$cardIssuingCountry, cardLastFour=$cardLastFour, cardNetwork=$cardNetwork, cardType=$cardType, chargeType=$chargeType, checkoutSessionId=$checkoutSessionId, customFieldResponses=$customFieldResponses, discountId=$discountId, discounts=$discounts, errorCode=$errorCode, errorMessage=$errorMessage, invoiceId=$invoiceId, invoiceUrl=$invoiceUrl, paymentLink=$paymentLink, paymentMethod=$paymentMethod, paymentMethodId=$paymentMethodId, paymentMethodType=$paymentMethodType, productCart=$productCart, refundStatus=$refundStatus, settlementFee=$settlementFee, settlementTax=$settlementTax, status=$status, subscriptionId=$subscriptionId, tax=$tax, termsAcceptedAt=$termsAcceptedAt, threeDSFlow=$threeDSFlow, threeDSStatus=$threeDSStatus, threeDSVersion=$threeDSVersion, updatedAt=$updatedAt, payloadType=$payloadType, additionalProperties=$additionalProperties}"
         }
 
         /** Response struct representing subscription details */
@@ -6901,6 +6969,7 @@ private constructor(
             private val status: JsonField<RefundStatus>,
             private val amount: JsonField<Int>,
             private val currency: JsonField<Currency>,
+            private val fee: JsonField<FeeAmount>,
             private val networkReference: JsonField<String>,
             private val networkReferenceType: JsonField<RefundNetworkReferenceType>,
             private val networkReferenceUpdatedAt: JsonField<OffsetDateTime>,
@@ -6945,6 +7014,7 @@ private constructor(
                 @JsonProperty("currency")
                 @ExcludeMissing
                 currency: JsonField<Currency> = JsonMissing.of(),
+                @JsonProperty("fee") @ExcludeMissing fee: JsonField<FeeAmount> = JsonMissing.of(),
                 @JsonProperty("network_reference")
                 @ExcludeMissing
                 networkReference: JsonField<String> = JsonMissing.of(),
@@ -6973,6 +7043,7 @@ private constructor(
                 status,
                 amount,
                 currency,
+                fee,
                 networkReference,
                 networkReferenceType,
                 networkReferenceUpdatedAt,
@@ -6995,6 +7066,7 @@ private constructor(
                     .status(status)
                     .amount(amount)
                     .currency(currency)
+                    .fee(fee)
                     .networkReference(networkReference)
                     .networkReferenceType(networkReferenceType)
                     .networkReferenceUpdatedAt(networkReferenceUpdatedAt)
@@ -7108,6 +7180,15 @@ private constructor(
              *   (e.g. if the server responded with an unexpected value).
              */
             fun currency(): Optional<Currency> = currency.getOptional("currency")
+
+            /**
+             * Dodo's fee for this refund, net of reversals. It changes when the refund fails. Null
+             * when no fee applies.
+             *
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type
+             *   (e.g. if the server responded with an unexpected value).
+             */
+            fun fee(): Optional<FeeAmount> = fee.getOptional("fee")
 
             /**
              * The reference number that the card network or the bank gives to the refund. The
@@ -7270,6 +7351,13 @@ private constructor(
             fun _currency(): JsonField<Currency> = currency
 
             /**
+             * Returns the raw JSON value of [fee].
+             *
+             * Unlike [fee], this method doesn't throw if the JSON field has an unexpected type.
+             */
+            @JsonProperty("fee") @ExcludeMissing fun _fee(): JsonField<FeeAmount> = fee
+
+            /**
              * Returns the raw JSON value of [networkReference].
              *
              * Unlike [networkReference], this method doesn't throw if the JSON field has an
@@ -7356,6 +7444,7 @@ private constructor(
                 private var status: JsonField<RefundStatus>? = null
                 private var amount: JsonField<Int> = JsonMissing.of()
                 private var currency: JsonField<Currency> = JsonMissing.of()
+                private var fee: JsonField<FeeAmount> = JsonMissing.of()
                 private var networkReference: JsonField<String> = JsonMissing.of()
                 private var networkReferenceType: JsonField<RefundNetworkReferenceType> =
                     JsonMissing.of()
@@ -7378,6 +7467,7 @@ private constructor(
                     status = refund.status
                     amount = refund.amount
                     currency = refund.currency
+                    fee = refund.fee
                     networkReference = refund.networkReference
                     networkReferenceType = refund.networkReferenceType
                     networkReferenceUpdatedAt = refund.networkReferenceUpdatedAt
@@ -7556,6 +7646,24 @@ private constructor(
                 fun currency(currency: JsonField<Currency>) = apply { this.currency = currency }
 
                 /**
+                 * Dodo's fee for this refund, net of reversals. It changes when the refund fails.
+                 * Null when no fee applies.
+                 */
+                fun fee(fee: FeeAmount?) = fee(JsonField.ofNullable(fee))
+
+                /** Alias for calling [Builder.fee] with `fee.orElse(null)`. */
+                fun fee(fee: Optional<FeeAmount>) = fee(fee.getOrNull())
+
+                /**
+                 * Sets [Builder.fee] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.fee] with a well-typed [FeeAmount] value
+                 * instead. This method is primarily for setting the field to an undocumented or not
+                 * yet supported value.
+                 */
+                fun fee(fee: JsonField<FeeAmount>) = apply { this.fee = fee }
+
+                /**
                  * The reference number that the card network or the bank gives to the refund. The
                  * customer can give this number to their bank to trace the refund. It is null until
                  * the reference is available.
@@ -7716,6 +7824,7 @@ private constructor(
                         checkRequired("status", status),
                         amount,
                         currency,
+                        fee,
                         networkReference,
                         networkReferenceType,
                         networkReferenceUpdatedAt,
@@ -7754,6 +7863,7 @@ private constructor(
                 status().validate()
                 amount()
                 currency().ifPresent { it.validate() }
+                fee().ifPresent { it.validate() }
                 networkReference()
                 networkReferenceType().ifPresent { it.validate() }
                 networkReferenceUpdatedAt()
@@ -7796,6 +7906,7 @@ private constructor(
                     (status.asKnown().getOrNull()?.validity() ?: 0) +
                     (if (amount.asKnown().isPresent) 1 else 0) +
                     (currency.asKnown().getOrNull()?.validity() ?: 0) +
+                    (fee.asKnown().getOrNull()?.validity() ?: 0) +
                     (if (networkReference.asKnown().isPresent) 1 else 0) +
                     (networkReferenceType.asKnown().getOrNull()?.validity() ?: 0) +
                     (if (networkReferenceUpdatedAt.asKnown().isPresent) 1 else 0) +
@@ -7820,6 +7931,7 @@ private constructor(
                     status == other.status &&
                     amount == other.amount &&
                     currency == other.currency &&
+                    fee == other.fee &&
                     networkReference == other.networkReference &&
                     networkReferenceType == other.networkReferenceType &&
                     networkReferenceUpdatedAt == other.networkReferenceUpdatedAt &&
@@ -7842,6 +7954,7 @@ private constructor(
                     status,
                     amount,
                     currency,
+                    fee,
                     networkReference,
                     networkReferenceType,
                     networkReferenceUpdatedAt,
@@ -7854,7 +7967,7 @@ private constructor(
             override fun hashCode(): Int = hashCode
 
             override fun toString() =
-                "Refund{brandId=$brandId, businessId=$businessId, createdAt=$createdAt, customer=$customer, isPartial=$isPartial, isRefundedByEthoca=$isRefundedByEthoca, metadata=$metadata, paymentId=$paymentId, refundId=$refundId, status=$status, amount=$amount, currency=$currency, networkReference=$networkReference, networkReferenceType=$networkReferenceType, networkReferenceUpdatedAt=$networkReferenceUpdatedAt, reason=$reason, payloadType=$payloadType, additionalProperties=$additionalProperties}"
+                "Refund{brandId=$brandId, businessId=$businessId, createdAt=$createdAt, customer=$customer, isPartial=$isPartial, isRefundedByEthoca=$isRefundedByEthoca, metadata=$metadata, paymentId=$paymentId, refundId=$refundId, status=$status, amount=$amount, currency=$currency, fee=$fee, networkReference=$networkReference, networkReferenceType=$networkReferenceType, networkReferenceUpdatedAt=$networkReferenceUpdatedAt, reason=$reason, payloadType=$payloadType, additionalProperties=$additionalProperties}"
         }
 
         class Dispute
@@ -7873,6 +7986,7 @@ private constructor(
             private val paymentId: JsonField<String>,
             private val paymentProvider: JsonField<GetDispute.PaymentProvider>,
             private val respondBy: JsonField<OffsetDateTime>,
+            private val fee: JsonField<FeeAmount>,
             private val isResolvedByRdr: JsonField<Boolean>,
             private val reason: JsonField<String>,
             private val remarks: JsonField<String>,
@@ -7922,6 +8036,7 @@ private constructor(
                 @JsonProperty("respond_by")
                 @ExcludeMissing
                 respondBy: JsonField<OffsetDateTime> = JsonMissing.of(),
+                @JsonProperty("fee") @ExcludeMissing fee: JsonField<FeeAmount> = JsonMissing.of(),
                 @JsonProperty("is_resolved_by_rdr")
                 @ExcludeMissing
                 isResolvedByRdr: JsonField<Boolean> = JsonMissing.of(),
@@ -7951,6 +8066,7 @@ private constructor(
                 paymentId,
                 paymentProvider,
                 respondBy,
+                fee,
                 isResolvedByRdr,
                 reason,
                 remarks,
@@ -7974,6 +8090,7 @@ private constructor(
                     .paymentId(paymentId)
                     .paymentProvider(paymentProvider)
                     .respondBy(respondBy)
+                    .fee(fee)
                     .isResolvedByRdr(isResolvedByRdr)
                     .reason(reason)
                     .remarks(remarks)
@@ -8100,6 +8217,15 @@ private constructor(
              *   value).
              */
             fun respondBy(): OffsetDateTime = respondBy.getRequired("respond_by")
+
+            /**
+             * Dodo's fee for this dispute, net of reversals. It changes when the dispute is
+             * resolved through Visa RDR. Null when no fee applies.
+             *
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type
+             *   (e.g. if the server responded with an unexpected value).
+             */
+            fun fee(): Optional<FeeAmount> = fee.getOptional("fee")
 
             /**
              * Whether the dispute was resolved by Rapid Dispute Resolution
@@ -8273,6 +8399,13 @@ private constructor(
             fun _respondBy(): JsonField<OffsetDateTime> = respondBy
 
             /**
+             * Returns the raw JSON value of [fee].
+             *
+             * Unlike [fee], this method doesn't throw if the JSON field has an unexpected type.
+             */
+            @JsonProperty("fee") @ExcludeMissing fun _fee(): JsonField<FeeAmount> = fee
+
+            /**
              * Returns the raw JSON value of [isResolvedByRdr].
              *
              * Unlike [isResolvedByRdr], this method doesn't throw if the JSON field has an
@@ -8359,6 +8492,7 @@ private constructor(
                 private var paymentId: JsonField<String>? = null
                 private var paymentProvider: JsonField<GetDispute.PaymentProvider>? = null
                 private var respondBy: JsonField<OffsetDateTime>? = null
+                private var fee: JsonField<FeeAmount> = JsonMissing.of()
                 private var isResolvedByRdr: JsonField<Boolean> = JsonMissing.of()
                 private var reason: JsonField<String> = JsonMissing.of()
                 private var remarks: JsonField<String> = JsonMissing.of()
@@ -8381,6 +8515,7 @@ private constructor(
                     paymentId = dispute.paymentId
                     paymentProvider = dispute.paymentProvider
                     respondBy = dispute.respondBy
+                    fee = dispute.fee
                     isResolvedByRdr = dispute.isResolvedByRdr
                     reason = dispute.reason
                     remarks = dispute.remarks
@@ -8590,6 +8725,24 @@ private constructor(
                     this.respondBy = respondBy
                 }
 
+                /**
+                 * Dodo's fee for this dispute, net of reversals. It changes when the dispute is
+                 * resolved through Visa RDR. Null when no fee applies.
+                 */
+                fun fee(fee: FeeAmount?) = fee(JsonField.ofNullable(fee))
+
+                /** Alias for calling [Builder.fee] with `fee.orElse(null)`. */
+                fun fee(fee: Optional<FeeAmount>) = fee(fee.getOrNull())
+
+                /**
+                 * Sets [Builder.fee] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.fee] with a well-typed [FeeAmount] value
+                 * instead. This method is primarily for setting the field to an undocumented or not
+                 * yet supported value.
+                 */
+                fun fee(fee: JsonField<FeeAmount>) = apply { this.fee = fee }
+
                 /** Whether the dispute was resolved by Rapid Dispute Resolution */
                 fun isResolvedByRdr(isResolvedByRdr: Boolean?) =
                     isResolvedByRdr(JsonField.ofNullable(isResolvedByRdr))
@@ -8751,6 +8904,7 @@ private constructor(
                         checkRequired("paymentId", paymentId),
                         checkRequired("paymentProvider", paymentProvider),
                         checkRequired("respondBy", respondBy),
+                        fee,
                         isResolvedByRdr,
                         reason,
                         remarks,
@@ -8790,6 +8944,7 @@ private constructor(
                 paymentId()
                 paymentProvider().validate()
                 respondBy()
+                fee().ifPresent { it.validate() }
                 isResolvedByRdr()
                 reason()
                 remarks()
@@ -8833,6 +8988,7 @@ private constructor(
                     (if (paymentId.asKnown().isPresent) 1 else 0) +
                     (paymentProvider.asKnown().getOrNull()?.validity() ?: 0) +
                     (if (respondBy.asKnown().isPresent) 1 else 0) +
+                    (fee.asKnown().getOrNull()?.validity() ?: 0) +
                     (if (isResolvedByRdr.asKnown().isPresent) 1 else 0) +
                     (if (reason.asKnown().isPresent) 1 else 0) +
                     (if (remarks.asKnown().isPresent) 1 else 0) +
@@ -8858,6 +9014,7 @@ private constructor(
                     paymentId == other.paymentId &&
                     paymentProvider == other.paymentProvider &&
                     respondBy == other.respondBy &&
+                    fee == other.fee &&
                     isResolvedByRdr == other.isResolvedByRdr &&
                     reason == other.reason &&
                     remarks == other.remarks &&
@@ -8881,6 +9038,7 @@ private constructor(
                     paymentId,
                     paymentProvider,
                     respondBy,
+                    fee,
                     isResolvedByRdr,
                     reason,
                     remarks,
@@ -8893,7 +9051,7 @@ private constructor(
             override fun hashCode(): Int = hashCode
 
             override fun toString() =
-                "Dispute{acceptedPolicies=$acceptedPolicies, amount=$amount, brandId=$brandId, businessId=$businessId, createdAt=$createdAt, currency=$currency, customer=$customer, disputeId=$disputeId, disputeStage=$disputeStage, disputeStatus=$disputeStatus, paymentId=$paymentId, paymentProvider=$paymentProvider, respondBy=$respondBy, isResolvedByRdr=$isResolvedByRdr, reason=$reason, remarks=$remarks, termsAcceptedAt=$termsAcceptedAt, payloadType=$payloadType, additionalProperties=$additionalProperties}"
+                "Dispute{acceptedPolicies=$acceptedPolicies, amount=$amount, brandId=$brandId, businessId=$businessId, createdAt=$createdAt, currency=$currency, customer=$customer, disputeId=$disputeId, disputeStage=$disputeStage, disputeStatus=$disputeStatus, paymentId=$paymentId, paymentProvider=$paymentProvider, respondBy=$respondBy, fee=$fee, isResolvedByRdr=$isResolvedByRdr, reason=$reason, remarks=$remarks, termsAcceptedAt=$termsAcceptedAt, payloadType=$payloadType, additionalProperties=$additionalProperties}"
         }
 
         class LicenseKey
