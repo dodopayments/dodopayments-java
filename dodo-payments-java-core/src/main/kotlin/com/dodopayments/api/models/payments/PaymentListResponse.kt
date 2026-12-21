@@ -12,6 +12,7 @@ import com.dodopayments.api.core.checkRequired
 import com.dodopayments.api.core.toImmutable
 import com.dodopayments.api.errors.DodoPaymentsInvalidDataException
 import com.dodopayments.api.models.disputes.DisputeStatus
+import com.dodopayments.api.models.misc.CountryCode
 import com.dodopayments.api.models.misc.Currency
 import com.dodopayments.api.models.misc.Metadata
 import com.fasterxml.jackson.annotation.JsonAnyGetter
@@ -27,6 +28,7 @@ import kotlin.jvm.optionals.getOrNull
 class PaymentListResponse
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(
+    private val billingCountry: JsonField<CountryCode>,
     private val brandId: JsonField<String>,
     private val createdAt: JsonField<OffsetDateTime>,
     private val currency: JsonField<Currency>,
@@ -65,6 +67,9 @@ private constructor(
 
     @JsonCreator
     private constructor(
+        @JsonProperty("billing_country")
+        @ExcludeMissing
+        billingCountry: JsonField<CountryCode> = JsonMissing.of(),
         @JsonProperty("brand_id") @ExcludeMissing brandId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("created_at")
         @ExcludeMissing
@@ -151,6 +156,7 @@ private constructor(
         @ExcludeMissing
         threeDSVersion: JsonField<String> = JsonMissing.of(),
     ) : this(
+        billingCountry,
         brandId,
         createdAt,
         currency,
@@ -186,6 +192,14 @@ private constructor(
         threeDSVersion,
         mutableMapOf(),
     )
+
+    /**
+     * The country of the billing address of the payment.
+     *
+     * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or is
+     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     */
+    fun billingCountry(): CountryCode = billingCountry.getRequired("billing_country")
 
     /**
      * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or is
@@ -456,6 +470,15 @@ private constructor(
      *   the server responded with an unexpected value).
      */
     fun threeDSVersion(): Optional<String> = threeDSVersion.getOptional("three_ds_version")
+
+    /**
+     * Returns the raw JSON value of [billingCountry].
+     *
+     * Unlike [billingCountry], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("billing_country")
+    @ExcludeMissing
+    fun _billingCountry(): JsonField<CountryCode> = billingCountry
 
     /**
      * Returns the raw JSON value of [brandId].
@@ -762,6 +785,7 @@ private constructor(
          *
          * The following fields are required:
          * ```java
+         * .billingCountry()
          * .brandId()
          * .createdAt()
          * .currency()
@@ -785,6 +809,7 @@ private constructor(
     /** A builder for [PaymentListResponse]. */
     class Builder internal constructor() {
 
+        private var billingCountry: JsonField<CountryCode>? = null
         private var brandId: JsonField<String>? = null
         private var createdAt: JsonField<OffsetDateTime>? = null
         private var currency: JsonField<Currency>? = null
@@ -822,6 +847,7 @@ private constructor(
 
         @JvmSynthetic
         internal fun from(paymentListResponse: PaymentListResponse) = apply {
+            billingCountry = paymentListResponse.billingCountry
             brandId = paymentListResponse.brandId
             createdAt = paymentListResponse.createdAt
             currency = paymentListResponse.currency
@@ -856,6 +882,21 @@ private constructor(
             threeDSStatus = paymentListResponse.threeDSStatus
             threeDSVersion = paymentListResponse.threeDSVersion
             additionalProperties = paymentListResponse.additionalProperties.toMutableMap()
+        }
+
+        /** The country of the billing address of the payment. */
+        fun billingCountry(billingCountry: CountryCode) =
+            billingCountry(JsonField.of(billingCountry))
+
+        /**
+         * Sets [Builder.billingCountry] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.billingCountry] with a well-typed [CountryCode] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun billingCountry(billingCountry: JsonField<CountryCode>) = apply {
+            this.billingCountry = billingCountry
         }
 
         fun brandId(brandId: String) = brandId(JsonField.of(brandId))
@@ -1466,6 +1507,7 @@ private constructor(
          *
          * The following fields are required:
          * ```java
+         * .billingCountry()
          * .brandId()
          * .createdAt()
          * .currency()
@@ -1487,6 +1529,7 @@ private constructor(
          */
         fun build(): PaymentListResponse =
             PaymentListResponse(
+                checkRequired("billingCountry", billingCountry),
                 checkRequired("brandId", brandId),
                 checkRequired("createdAt", createdAt),
                 checkRequired("currency", currency),
@@ -1539,6 +1582,7 @@ private constructor(
             return@apply
         }
 
+        billingCountry().validate()
         brandId()
         createdAt()
         currency().validate()
@@ -1590,7 +1634,8 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        (if (brandId.asKnown().isPresent) 1 else 0) +
+        (billingCountry.asKnown().getOrNull()?.validity() ?: 0) +
+            (if (brandId.asKnown().isPresent) 1 else 0) +
             (if (createdAt.asKnown().isPresent) 1 else 0) +
             (currency.asKnown().getOrNull()?.validity() ?: 0) +
             (customer.asKnown().getOrNull()?.validity() ?: 0) +
@@ -1780,6 +1825,7 @@ private constructor(
         }
 
         return other is PaymentListResponse &&
+            billingCountry == other.billingCountry &&
             brandId == other.brandId &&
             createdAt == other.createdAt &&
             currency == other.currency &&
@@ -1818,6 +1864,7 @@ private constructor(
 
     private val hashCode: Int by lazy {
         Objects.hash(
+            billingCountry,
             brandId,
             createdAt,
             currency,
@@ -1858,5 +1905,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "PaymentListResponse{brandId=$brandId, createdAt=$createdAt, currency=$currency, customer=$customer, digitalProductsDelivered=$digitalProductsDelivered, hasLicenseKey=$hasLicenseKey, includesUsage=$includesUsage, isMultiSubscription=$isMultiSubscription, metadata=$metadata, paymentId=$paymentId, paymentProvider=$paymentProvider, retryAttempt=$retryAttempt, servicePeriods=$servicePeriods, subscriptionIds=$subscriptionIds, totalAmount=$totalAmount, cardExpMonth=$cardExpMonth, cardExpYear=$cardExpYear, cardLastFour=$cardLastFour, cardNetwork=$cardNetwork, cardType=$cardType, chargeType=$chargeType, checkoutSessionId=$checkoutSessionId, disputeStatus=$disputeStatus, invoiceId=$invoiceId, invoiceUrl=$invoiceUrl, paymentMethod=$paymentMethod, paymentMethodType=$paymentMethodType, refundStatus=$refundStatus, status=$status, subscriptionId=$subscriptionId, threeDSFlow=$threeDSFlow, threeDSStatus=$threeDSStatus, threeDSVersion=$threeDSVersion, additionalProperties=$additionalProperties}"
+        "PaymentListResponse{billingCountry=$billingCountry, brandId=$brandId, createdAt=$createdAt, currency=$currency, customer=$customer, digitalProductsDelivered=$digitalProductsDelivered, hasLicenseKey=$hasLicenseKey, includesUsage=$includesUsage, isMultiSubscription=$isMultiSubscription, metadata=$metadata, paymentId=$paymentId, paymentProvider=$paymentProvider, retryAttempt=$retryAttempt, servicePeriods=$servicePeriods, subscriptionIds=$subscriptionIds, totalAmount=$totalAmount, cardExpMonth=$cardExpMonth, cardExpYear=$cardExpYear, cardLastFour=$cardLastFour, cardNetwork=$cardNetwork, cardType=$cardType, chargeType=$chargeType, checkoutSessionId=$checkoutSessionId, disputeStatus=$disputeStatus, invoiceId=$invoiceId, invoiceUrl=$invoiceUrl, paymentMethod=$paymentMethod, paymentMethodType=$paymentMethodType, refundStatus=$refundStatus, status=$status, subscriptionId=$subscriptionId, threeDSFlow=$threeDSFlow, threeDSStatus=$threeDSStatus, threeDSVersion=$threeDSVersion, additionalProperties=$additionalProperties}"
 }
