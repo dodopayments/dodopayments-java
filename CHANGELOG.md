@@ -1,13 +1,5 @@
 # Changelog
 
-## [1.132.0](https://github.com/dodopayments/dodopayments-java/compare/v1.131.0...v1.132.0) (2026-12-21)
-
-
-### Features
-
-* **api:** list search, sort and filters, dispute and refund fees; sync spec to prod 1.128.10 ([f2c38f7](https://github.com/dodopayments/dodopayments-java/commit/f2c38f745c5703685fc7b74f15767e2cecaf63e6))
-* **api:** list search, sort and filters, dispute and refund fees; sync spec to prod 1.128.10 ([1c0762b](https://github.com/dodopayments/dodopayments-java/commit/1c0762bb021319f6d74254e07eeeedd67bb1b882))
-
 ## [1.131.0](https://github.com/dodopayments/dodopayments-java/compare/v1.130.0...v1.131.0) (2026-12-18)
 
 
