@@ -5,6 +5,7 @@ package com.dodopayments.api.models.refunds
 import com.dodopayments.api.core.JsonValue
 import com.dodopayments.api.core.jsonMapper
 import com.dodopayments.api.models.misc.Currency
+import com.dodopayments.api.models.misc.FeeAmount
 import com.dodopayments.api.models.misc.Metadata
 import com.dodopayments.api.models.payments.CustomerLimitedDetails
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
@@ -46,6 +47,7 @@ internal class RefundTest {
                 .status(RefundStatus.SUCCEEDED)
                 .amount(0)
                 .currency(Currency.AED)
+                .fee(FeeAmount.builder().amount(0L).currency(Currency.AED).build())
                 .networkReference("network_reference")
                 .networkReferenceType(RefundNetworkReferenceType.ACQUIRER_REFERENCE_NUMBER)
                 .networkReferenceUpdatedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
@@ -80,6 +82,8 @@ internal class RefundTest {
         assertThat(refund.status()).isEqualTo(RefundStatus.SUCCEEDED)
         assertThat(refund.amount()).contains(0)
         assertThat(refund.currency()).contains(Currency.AED)
+        assertThat(refund.fee())
+            .contains(FeeAmount.builder().amount(0L).currency(Currency.AED).build())
         assertThat(refund.networkReference()).contains("network_reference")
         assertThat(refund.networkReferenceType())
             .contains(RefundNetworkReferenceType.ACQUIRER_REFERENCE_NUMBER)
@@ -121,6 +125,7 @@ internal class RefundTest {
                 .status(RefundStatus.SUCCEEDED)
                 .amount(0)
                 .currency(Currency.AED)
+                .fee(FeeAmount.builder().amount(0L).currency(Currency.AED).build())
                 .networkReference("network_reference")
                 .networkReferenceType(RefundNetworkReferenceType.ACQUIRER_REFERENCE_NUMBER)
                 .networkReferenceUpdatedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
