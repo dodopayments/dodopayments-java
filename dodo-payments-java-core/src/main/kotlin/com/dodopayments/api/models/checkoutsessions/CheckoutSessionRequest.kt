@@ -48,6 +48,7 @@ private constructor(
     private val paymentMethodId: JsonField<String>,
     private val productCollectionId: JsonField<String>,
     private val returnUrl: JsonField<String>,
+    private val sessionExpiresInMinutes: JsonField<Int>,
     private val shortLink: JsonField<Boolean>,
     private val showSavedPaymentMethods: JsonField<Boolean>,
     private val subscriptionData: JsonField<SubscriptionData>,
@@ -107,6 +108,9 @@ private constructor(
         @ExcludeMissing
         productCollectionId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("return_url") @ExcludeMissing returnUrl: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("session_expires_in_minutes")
+        @ExcludeMissing
+        sessionExpiresInMinutes: JsonField<Int> = JsonMissing.of(),
         @JsonProperty("short_link")
         @ExcludeMissing
         shortLink: JsonField<Boolean> = JsonMissing.of(),
@@ -138,6 +142,7 @@ private constructor(
         paymentMethodId,
         productCollectionId,
         returnUrl,
+        sessionExpiresInMinutes,
         shortLink,
         showSavedPaymentMethods,
         subscriptionData,
@@ -334,6 +339,18 @@ private constructor(
      *   the server responded with an unexpected value).
      */
     fun returnUrl(): Optional<String> = returnUrl.getOptional("return_url")
+
+    /**
+     * The time in minutes from creation until the checkout session expires. The minimum is 15 and
+     * the maximum is 1440 (24 hours). The default is 1440. Omit this field when `confirm` is true.
+     * It does not change the payment deadline. A payment can finish after
+     * `checkout_session.expired`. Always treat `payment.succeeded` as proof of payment.
+     *
+     * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g. if
+     *   the server responded with an unexpected value).
+     */
+    fun sessionExpiresInMinutes(): Optional<Int> =
+        sessionExpiresInMinutes.getOptional("session_expires_in_minutes")
 
     /**
      * If true, returns a shortened checkout URL. Defaults to false if not specified.
@@ -542,6 +559,16 @@ private constructor(
     @JsonProperty("return_url") @ExcludeMissing fun _returnUrl(): JsonField<String> = returnUrl
 
     /**
+     * Returns the raw JSON value of [sessionExpiresInMinutes].
+     *
+     * Unlike [sessionExpiresInMinutes], this method doesn't throw if the JSON field has an
+     * unexpected type.
+     */
+    @JsonProperty("session_expires_in_minutes")
+    @ExcludeMissing
+    fun _sessionExpiresInMinutes(): JsonField<Int> = sessionExpiresInMinutes
+
+    /**
      * Returns the raw JSON value of [shortLink].
      *
      * Unlike [shortLink], this method doesn't throw if the JSON field has an unexpected type.
@@ -623,6 +650,7 @@ private constructor(
         private var paymentMethodId: JsonField<String> = JsonMissing.of()
         private var productCollectionId: JsonField<String> = JsonMissing.of()
         private var returnUrl: JsonField<String> = JsonMissing.of()
+        private var sessionExpiresInMinutes: JsonField<Int> = JsonMissing.of()
         private var shortLink: JsonField<Boolean> = JsonMissing.of()
         private var showSavedPaymentMethods: JsonField<Boolean> = JsonMissing.of()
         private var subscriptionData: JsonField<SubscriptionData> = JsonMissing.of()
@@ -652,6 +680,7 @@ private constructor(
             paymentMethodId = checkoutSessionRequest.paymentMethodId
             productCollectionId = checkoutSessionRequest.productCollectionId
             returnUrl = checkoutSessionRequest.returnUrl
+            sessionExpiresInMinutes = checkoutSessionRequest.sessionExpiresInMinutes
             shortLink = checkoutSessionRequest.shortLink
             showSavedPaymentMethods = checkoutSessionRequest.showSavedPaymentMethods
             subscriptionData = checkoutSessionRequest.subscriptionData
@@ -1139,6 +1168,41 @@ private constructor(
          */
         fun returnUrl(returnUrl: JsonField<String>) = apply { this.returnUrl = returnUrl }
 
+        /**
+         * The time in minutes from creation until the checkout session expires. The minimum is 15
+         * and the maximum is 1440 (24 hours). The default is 1440. Omit this field when `confirm`
+         * is true. It does not change the payment deadline. A payment can finish after
+         * `checkout_session.expired`. Always treat `payment.succeeded` as proof of payment.
+         */
+        fun sessionExpiresInMinutes(sessionExpiresInMinutes: Int?) =
+            sessionExpiresInMinutes(JsonField.ofNullable(sessionExpiresInMinutes))
+
+        /**
+         * Alias for [Builder.sessionExpiresInMinutes].
+         *
+         * This unboxed primitive overload exists for backwards compatibility.
+         */
+        fun sessionExpiresInMinutes(sessionExpiresInMinutes: Int) =
+            sessionExpiresInMinutes(sessionExpiresInMinutes as Int?)
+
+        /**
+         * Alias for calling [Builder.sessionExpiresInMinutes] with
+         * `sessionExpiresInMinutes.orElse(null)`.
+         */
+        fun sessionExpiresInMinutes(sessionExpiresInMinutes: Optional<Int>) =
+            sessionExpiresInMinutes(sessionExpiresInMinutes.getOrNull())
+
+        /**
+         * Sets [Builder.sessionExpiresInMinutes] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.sessionExpiresInMinutes] with a well-typed [Int] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun sessionExpiresInMinutes(sessionExpiresInMinutes: JsonField<Int>) = apply {
+            this.sessionExpiresInMinutes = sessionExpiresInMinutes
+        }
+
         /** If true, returns a shortened checkout URL. Defaults to false if not specified. */
         fun shortLink(shortLink: Boolean) = shortLink(JsonField.of(shortLink))
 
@@ -1251,6 +1315,7 @@ private constructor(
                 paymentMethodId,
                 productCollectionId,
                 returnUrl,
+                sessionExpiresInMinutes,
                 shortLink,
                 showSavedPaymentMethods,
                 subscriptionData,
@@ -1294,6 +1359,7 @@ private constructor(
         paymentMethodId()
         productCollectionId()
         returnUrl()
+        sessionExpiresInMinutes()
         shortLink()
         showSavedPaymentMethods()
         subscriptionData().ifPresent { it.validate() }
@@ -1337,6 +1403,7 @@ private constructor(
             (if (paymentMethodId.asKnown().isPresent) 1 else 0) +
             (if (productCollectionId.asKnown().isPresent) 1 else 0) +
             (if (returnUrl.asKnown().isPresent) 1 else 0) +
+            (if (sessionExpiresInMinutes.asKnown().isPresent) 1 else 0) +
             (if (shortLink.asKnown().isPresent) 1 else 0) +
             (if (showSavedPaymentMethods.asKnown().isPresent) 1 else 0) +
             (subscriptionData.asKnown().getOrNull()?.validity() ?: 0) +
@@ -1368,6 +1435,7 @@ private constructor(
             paymentMethodId == other.paymentMethodId &&
             productCollectionId == other.productCollectionId &&
             returnUrl == other.returnUrl &&
+            sessionExpiresInMinutes == other.sessionExpiresInMinutes &&
             shortLink == other.shortLink &&
             showSavedPaymentMethods == other.showSavedPaymentMethods &&
             subscriptionData == other.subscriptionData &&
@@ -1397,6 +1465,7 @@ private constructor(
             paymentMethodId,
             productCollectionId,
             returnUrl,
+            sessionExpiresInMinutes,
             shortLink,
             showSavedPaymentMethods,
             subscriptionData,
@@ -1408,5 +1477,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "CheckoutSessionRequest{productCart=$productCart, allowedPaymentMethodTypes=$allowedPaymentMethodTypes, billingAddress=$billingAddress, billingCurrency=$billingCurrency, cancelUrl=$cancelUrl, confirm=$confirm, customFields=$customFields, customer=$customer, customerBusinessName=$customerBusinessName, customization=$customization, discountCode=$discountCode, discountCodes=$discountCodes, featureFlags=$featureFlags, force3ds=$force3ds, mandateMinAmountInrPaise=$mandateMinAmountInrPaise, metadata=$metadata, minimalAddress=$minimalAddress, paymentMethodId=$paymentMethodId, productCollectionId=$productCollectionId, returnUrl=$returnUrl, shortLink=$shortLink, showSavedPaymentMethods=$showSavedPaymentMethods, subscriptionData=$subscriptionData, taxId=$taxId, additionalProperties=$additionalProperties}"
+        "CheckoutSessionRequest{productCart=$productCart, allowedPaymentMethodTypes=$allowedPaymentMethodTypes, billingAddress=$billingAddress, billingCurrency=$billingCurrency, cancelUrl=$cancelUrl, confirm=$confirm, customFields=$customFields, customer=$customer, customerBusinessName=$customerBusinessName, customization=$customization, discountCode=$discountCode, discountCodes=$discountCodes, featureFlags=$featureFlags, force3ds=$force3ds, mandateMinAmountInrPaise=$mandateMinAmountInrPaise, metadata=$metadata, minimalAddress=$minimalAddress, paymentMethodId=$paymentMethodId, productCollectionId=$productCollectionId, returnUrl=$returnUrl, sessionExpiresInMinutes=$sessionExpiresInMinutes, shortLink=$shortLink, showSavedPaymentMethods=$showSavedPaymentMethods, subscriptionData=$subscriptionData, taxId=$taxId, additionalProperties=$additionalProperties}"
 }
