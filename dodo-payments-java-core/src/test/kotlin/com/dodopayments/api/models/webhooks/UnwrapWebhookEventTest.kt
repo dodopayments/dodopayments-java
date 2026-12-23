@@ -9,6 +9,8 @@ import com.dodopayments.api.models.addons.AddonPricingModel
 import com.dodopayments.api.models.creditentitlements.AutoTopUpResponse
 import com.dodopayments.api.models.creditentitlements.CbbOverageBehavior
 import com.dodopayments.api.models.creditentitlements.balances.CreditLedgerEntry
+import com.dodopayments.api.models.customers.Customer
+import com.dodopayments.api.models.discounts.Discount
 import com.dodopayments.api.models.discounts.DiscountDetail
 import com.dodopayments.api.models.discounts.DiscountType
 import com.dodopayments.api.models.disputes.Dispute
@@ -17,6 +19,7 @@ import com.dodopayments.api.models.disputes.DisputeStatus
 import com.dodopayments.api.models.entitlements.EntitlementIntegrationType
 import com.dodopayments.api.models.entitlements.Feature
 import com.dodopayments.api.models.entitlements.FeatureType
+import com.dodopayments.api.models.entitlements.IntegrationConfigResponse
 import com.dodopayments.api.models.entitlements.grants.EntitlementGrant
 import com.dodopayments.api.models.entitlements.grants.LicenseKeyGrant
 import com.dodopayments.api.models.invoices.CollectionMethod
@@ -29,7 +32,9 @@ import com.dodopayments.api.models.licensekeys.LicenseKeyStatus
 import com.dodopayments.api.models.misc.CountryCode
 import com.dodopayments.api.models.misc.Currency
 import com.dodopayments.api.models.misc.FeeAmount
+import com.dodopayments.api.models.misc.Locale
 import com.dodopayments.api.models.misc.Metadata
+import com.dodopayments.api.models.misc.TaxCategory
 import com.dodopayments.api.models.payments.AcceptedPolicy
 import com.dodopayments.api.models.payments.BillingAddress
 import com.dodopayments.api.models.payments.ChargeType
@@ -42,8 +47,14 @@ import com.dodopayments.api.models.payments.RefundListItem
 import com.dodopayments.api.models.payments.SubscriptionServicePeriod
 import com.dodopayments.api.models.payments.ThreeDSFlow
 import com.dodopayments.api.models.payments.ThreeDSStatus
+import com.dodopayments.api.models.products.CbbProrationBehavior
+import com.dodopayments.api.models.products.CreditEntitlementMappingResponse
 import com.dodopayments.api.models.products.DigitalProductDelivery
 import com.dodopayments.api.models.products.DigitalProductDeliveryFile
+import com.dodopayments.api.models.products.LicenseKeyDuration
+import com.dodopayments.api.models.products.Price
+import com.dodopayments.api.models.products.ProductEntitlementSummary
+import com.dodopayments.api.models.products.localizedprices.PricingMode
 import com.dodopayments.api.models.refunds.Refund
 import com.dodopayments.api.models.refunds.RefundNetworkReferenceType
 import com.dodopayments.api.models.refunds.RefundStatus
@@ -97,6 +108,9 @@ internal class UnwrapWebhookEventTest {
             .contains(abandonedCheckoutDetected)
         assertThat(unwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
         assertThat(unwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.creditAdded()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
@@ -108,6 +122,11 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.creditOverageReset()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolledOver()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolloverForfeited()).isEmpty
+        assertThat(unwrapWebhookEvent.customerCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.customerUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountDeleted()).isEmpty
+        assertThat(unwrapWebhookEvent.discountUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.disputeAccepted()).isEmpty
         assertThat(unwrapWebhookEvent.disputeCancelled()).isEmpty
         assertThat(unwrapWebhookEvent.disputeChallenged()).isEmpty
@@ -139,6 +158,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.payoutInProgress()).isEmpty
         assertThat(unwrapWebhookEvent.payoutOnHold()).isEmpty
         assertThat(unwrapWebhookEvent.payoutSuccess()).isEmpty
+        assertThat(unwrapWebhookEvent.productCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.productUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.refundFailed()).isEmpty
         assertThat(unwrapWebhookEvent.refundSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionActive()).isEmpty
@@ -150,8 +171,10 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.subscriptionPaused()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPaymentMethodInactive()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPlanChanged()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionReactivated()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionRenewed()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUnpaused()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpcomingResume()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdatePaymentMethod()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdated()).isEmpty
     }
@@ -219,6 +242,9 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.abandonedCheckoutRecovered())
             .contains(abandonedCheckoutRecovered)
         assertThat(unwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.creditAdded()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
@@ -230,6 +256,11 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.creditOverageReset()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolledOver()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolloverForfeited()).isEmpty
+        assertThat(unwrapWebhookEvent.customerCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.customerUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountDeleted()).isEmpty
+        assertThat(unwrapWebhookEvent.discountUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.disputeAccepted()).isEmpty
         assertThat(unwrapWebhookEvent.disputeCancelled()).isEmpty
         assertThat(unwrapWebhookEvent.disputeChallenged()).isEmpty
@@ -261,6 +292,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.payoutInProgress()).isEmpty
         assertThat(unwrapWebhookEvent.payoutOnHold()).isEmpty
         assertThat(unwrapWebhookEvent.payoutSuccess()).isEmpty
+        assertThat(unwrapWebhookEvent.productCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.productUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.refundFailed()).isEmpty
         assertThat(unwrapWebhookEvent.refundSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionActive()).isEmpty
@@ -272,8 +305,10 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.subscriptionPaused()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPaymentMethodInactive()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPlanChanged()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionReactivated()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionRenewed()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUnpaused()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpcomingResume()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdatePaymentMethod()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdated()).isEmpty
     }
@@ -332,6 +367,9 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
         assertThat(unwrapWebhookEvent.checkoutSessionBlocked()).contains(checkoutSessionBlocked)
+        assertThat(unwrapWebhookEvent.checkoutSessionCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.creditAdded()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
@@ -343,6 +381,11 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.creditOverageReset()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolledOver()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolloverForfeited()).isEmpty
+        assertThat(unwrapWebhookEvent.customerCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.customerUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountDeleted()).isEmpty
+        assertThat(unwrapWebhookEvent.discountUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.disputeAccepted()).isEmpty
         assertThat(unwrapWebhookEvent.disputeCancelled()).isEmpty
         assertThat(unwrapWebhookEvent.disputeChallenged()).isEmpty
@@ -374,6 +417,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.payoutInProgress()).isEmpty
         assertThat(unwrapWebhookEvent.payoutOnHold()).isEmpty
         assertThat(unwrapWebhookEvent.payoutSuccess()).isEmpty
+        assertThat(unwrapWebhookEvent.productCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.productUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.refundFailed()).isEmpty
         assertThat(unwrapWebhookEvent.refundSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionActive()).isEmpty
@@ -385,8 +430,10 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.subscriptionPaused()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPaymentMethodInactive()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPlanChanged()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionReactivated()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionRenewed()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUnpaused()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpcomingResume()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdatePaymentMethod()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdated()).isEmpty
     }
@@ -403,6 +450,534 @@ internal class UnwrapWebhookEventTest {
                             .checkoutSessionId("checkout_session_id")
                             .message("message")
                             .domain("domain")
+                            .build()
+                    )
+                    .timestamp(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                    .build()
+            )
+
+        val roundtrippedUnwrapWebhookEvent =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(unwrapWebhookEvent),
+                jacksonTypeRef<UnwrapWebhookEvent>(),
+            )
+
+        assertThat(roundtrippedUnwrapWebhookEvent).isEqualTo(unwrapWebhookEvent)
+    }
+
+    @Test
+    fun ofCheckoutSessionCreated() {
+        val checkoutSessionCreated =
+            CheckoutSessionCreatedWebhookEvent.builder()
+                .businessId("business_id")
+                .data(
+                    CheckoutSessionCreatedWebhookEvent.Data.builder()
+                        .billingAddress(
+                            CheckoutSessionCreatedWebhookEvent.Data.BillingAddress.builder()
+                                .city("city")
+                                .country(CountryCode.AF)
+                                .state("state")
+                                .street("street")
+                                .zipcode("zipcode")
+                                .build()
+                        )
+                        .checkoutSessionId("checkout_session_id")
+                        .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                        .addDiscountCode("string")
+                        .expiresAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                        .origin(CheckoutSessionCreatedWebhookEvent.Data.Origin.MERCHANT)
+                        .addProductCart(
+                            CheckoutSessionCreatedWebhookEvent.Data.ProductCart.builder()
+                                .productId("product_id")
+                                .quantity(0)
+                                .amount(0)
+                                .build()
+                        )
+                        .sessionType(CheckoutSessionCreatedWebhookEvent.Data.SessionType.ONE_TIME)
+                        .status(CheckoutSessionCreatedWebhookEvent.Data.Status.OPEN)
+                        .updatedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                        .billingCurrency(Currency.AED)
+                        .customerEmail("customer_email")
+                        .customerId("customer_id")
+                        .customerName("customer_name")
+                        .metadata(JsonValue.from(mapOf<String, Any>()))
+                        .paymentId("payment_id")
+                        .paymentStatus(IntentStatus.SUCCEEDED)
+                        .build()
+                )
+                .timestamp(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                .build()
+
+        val unwrapWebhookEvent = UnwrapWebhookEvent.ofCheckoutSessionCreated(checkoutSessionCreated)
+
+        assertThat(unwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
+        assertThat(unwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionCreated()).contains(checkoutSessionCreated)
+        assertThat(unwrapWebhookEvent.checkoutSessionExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.creditAdded()).isEmpty
+        assertThat(unwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
+        assertThat(unwrapWebhookEvent.creditBalanceLow()).isEmpty
+        assertThat(unwrapWebhookEvent.creditDeducted()).isEmpty
+        assertThat(unwrapWebhookEvent.creditExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.creditManualAdjustment()).isEmpty
+        assertThat(unwrapWebhookEvent.creditOverageCharged()).isEmpty
+        assertThat(unwrapWebhookEvent.creditOverageReset()).isEmpty
+        assertThat(unwrapWebhookEvent.creditRolledOver()).isEmpty
+        assertThat(unwrapWebhookEvent.creditRolloverForfeited()).isEmpty
+        assertThat(unwrapWebhookEvent.customerCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.customerUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountDeleted()).isEmpty
+        assertThat(unwrapWebhookEvent.discountUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.disputeAccepted()).isEmpty
+        assertThat(unwrapWebhookEvent.disputeCancelled()).isEmpty
+        assertThat(unwrapWebhookEvent.disputeChallenged()).isEmpty
+        assertThat(unwrapWebhookEvent.disputeExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.disputeLost()).isEmpty
+        assertThat(unwrapWebhookEvent.disputeOpened()).isEmpty
+        assertThat(unwrapWebhookEvent.disputeWon()).isEmpty
+        assertThat(unwrapWebhookEvent.dunningRecovered()).isEmpty
+        assertThat(unwrapWebhookEvent.dunningStarted()).isEmpty
+        assertThat(unwrapWebhookEvent.entitlementGrantCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.entitlementGrantDelivered()).isEmpty
+        assertThat(unwrapWebhookEvent.entitlementGrantFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.entitlementGrantRevoked()).isEmpty
+        assertThat(unwrapWebhookEvent.invoiceFinalized()).isEmpty
+        assertThat(unwrapWebhookEvent.invoiceMarkedUncollectable()).isEmpty
+        assertThat(unwrapWebhookEvent.invoicePaid()).isEmpty
+        assertThat(unwrapWebhookEvent.invoicePastDue()).isEmpty
+        assertThat(unwrapWebhookEvent.invoicePaymentFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.invoiceReopened()).isEmpty
+        assertThat(unwrapWebhookEvent.invoiceSent()).isEmpty
+        assertThat(unwrapWebhookEvent.invoiceVoided()).isEmpty
+        assertThat(unwrapWebhookEvent.licenseKeyCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.paymentCancelled()).isEmpty
+        assertThat(unwrapWebhookEvent.paymentFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.paymentProcessing()).isEmpty
+        assertThat(unwrapWebhookEvent.paymentSucceeded()).isEmpty
+        assertThat(unwrapWebhookEvent.payoutCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.payoutFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.payoutInProgress()).isEmpty
+        assertThat(unwrapWebhookEvent.payoutOnHold()).isEmpty
+        assertThat(unwrapWebhookEvent.payoutSuccess()).isEmpty
+        assertThat(unwrapWebhookEvent.productCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.productUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.refundFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.refundSucceeded()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionActive()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionCancelled()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionOnHold()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionPastDue()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionPaused()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionPaymentMethodInactive()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionPlanChanged()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionReactivated()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionRenewed()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUnpaused()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpcomingResume()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpdatePaymentMethod()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpdated()).isEmpty
+    }
+
+    @Test
+    fun ofCheckoutSessionCreatedRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val unwrapWebhookEvent =
+            UnwrapWebhookEvent.ofCheckoutSessionCreated(
+                CheckoutSessionCreatedWebhookEvent.builder()
+                    .businessId("business_id")
+                    .data(
+                        CheckoutSessionCreatedWebhookEvent.Data.builder()
+                            .billingAddress(
+                                CheckoutSessionCreatedWebhookEvent.Data.BillingAddress.builder()
+                                    .city("city")
+                                    .country(CountryCode.AF)
+                                    .state("state")
+                                    .street("street")
+                                    .zipcode("zipcode")
+                                    .build()
+                            )
+                            .checkoutSessionId("checkout_session_id")
+                            .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                            .addDiscountCode("string")
+                            .expiresAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                            .origin(CheckoutSessionCreatedWebhookEvent.Data.Origin.MERCHANT)
+                            .addProductCart(
+                                CheckoutSessionCreatedWebhookEvent.Data.ProductCart.builder()
+                                    .productId("product_id")
+                                    .quantity(0)
+                                    .amount(0)
+                                    .build()
+                            )
+                            .sessionType(
+                                CheckoutSessionCreatedWebhookEvent.Data.SessionType.ONE_TIME
+                            )
+                            .status(CheckoutSessionCreatedWebhookEvent.Data.Status.OPEN)
+                            .updatedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                            .billingCurrency(Currency.AED)
+                            .customerEmail("customer_email")
+                            .customerId("customer_id")
+                            .customerName("customer_name")
+                            .metadata(JsonValue.from(mapOf<String, Any>()))
+                            .paymentId("payment_id")
+                            .paymentStatus(IntentStatus.SUCCEEDED)
+                            .build()
+                    )
+                    .timestamp(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                    .build()
+            )
+
+        val roundtrippedUnwrapWebhookEvent =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(unwrapWebhookEvent),
+                jacksonTypeRef<UnwrapWebhookEvent>(),
+            )
+
+        assertThat(roundtrippedUnwrapWebhookEvent).isEqualTo(unwrapWebhookEvent)
+    }
+
+    @Test
+    fun ofCheckoutSessionExpired() {
+        val checkoutSessionExpired =
+            CheckoutSessionExpiredWebhookEvent.builder()
+                .businessId("business_id")
+                .data(
+                    CheckoutSessionExpiredWebhookEvent.Data.builder()
+                        .billingAddress(
+                            CheckoutSessionExpiredWebhookEvent.Data.BillingAddress.builder()
+                                .city("city")
+                                .country(CountryCode.AF)
+                                .state("state")
+                                .street("street")
+                                .zipcode("zipcode")
+                                .build()
+                        )
+                        .checkoutSessionId("checkout_session_id")
+                        .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                        .addDiscountCode("string")
+                        .expiresAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                        .origin(CheckoutSessionExpiredWebhookEvent.Data.Origin.MERCHANT)
+                        .addProductCart(
+                            CheckoutSessionExpiredWebhookEvent.Data.ProductCart.builder()
+                                .productId("product_id")
+                                .quantity(0)
+                                .amount(0)
+                                .build()
+                        )
+                        .sessionType(CheckoutSessionExpiredWebhookEvent.Data.SessionType.ONE_TIME)
+                        .status(CheckoutSessionExpiredWebhookEvent.Data.Status.OPEN)
+                        .updatedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                        .billingCurrency(Currency.AED)
+                        .customerEmail("customer_email")
+                        .customerId("customer_id")
+                        .customerName("customer_name")
+                        .metadata(JsonValue.from(mapOf<String, Any>()))
+                        .paymentId("payment_id")
+                        .paymentStatus(IntentStatus.SUCCEEDED)
+                        .build()
+                )
+                .timestamp(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                .build()
+
+        val unwrapWebhookEvent = UnwrapWebhookEvent.ofCheckoutSessionExpired(checkoutSessionExpired)
+
+        assertThat(unwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
+        assertThat(unwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionExpired()).contains(checkoutSessionExpired)
+        assertThat(unwrapWebhookEvent.checkoutSessionUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.creditAdded()).isEmpty
+        assertThat(unwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
+        assertThat(unwrapWebhookEvent.creditBalanceLow()).isEmpty
+        assertThat(unwrapWebhookEvent.creditDeducted()).isEmpty
+        assertThat(unwrapWebhookEvent.creditExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.creditManualAdjustment()).isEmpty
+        assertThat(unwrapWebhookEvent.creditOverageCharged()).isEmpty
+        assertThat(unwrapWebhookEvent.creditOverageReset()).isEmpty
+        assertThat(unwrapWebhookEvent.creditRolledOver()).isEmpty
+        assertThat(unwrapWebhookEvent.creditRolloverForfeited()).isEmpty
+        assertThat(unwrapWebhookEvent.customerCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.customerUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountDeleted()).isEmpty
+        assertThat(unwrapWebhookEvent.discountUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.disputeAccepted()).isEmpty
+        assertThat(unwrapWebhookEvent.disputeCancelled()).isEmpty
+        assertThat(unwrapWebhookEvent.disputeChallenged()).isEmpty
+        assertThat(unwrapWebhookEvent.disputeExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.disputeLost()).isEmpty
+        assertThat(unwrapWebhookEvent.disputeOpened()).isEmpty
+        assertThat(unwrapWebhookEvent.disputeWon()).isEmpty
+        assertThat(unwrapWebhookEvent.dunningRecovered()).isEmpty
+        assertThat(unwrapWebhookEvent.dunningStarted()).isEmpty
+        assertThat(unwrapWebhookEvent.entitlementGrantCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.entitlementGrantDelivered()).isEmpty
+        assertThat(unwrapWebhookEvent.entitlementGrantFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.entitlementGrantRevoked()).isEmpty
+        assertThat(unwrapWebhookEvent.invoiceFinalized()).isEmpty
+        assertThat(unwrapWebhookEvent.invoiceMarkedUncollectable()).isEmpty
+        assertThat(unwrapWebhookEvent.invoicePaid()).isEmpty
+        assertThat(unwrapWebhookEvent.invoicePastDue()).isEmpty
+        assertThat(unwrapWebhookEvent.invoicePaymentFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.invoiceReopened()).isEmpty
+        assertThat(unwrapWebhookEvent.invoiceSent()).isEmpty
+        assertThat(unwrapWebhookEvent.invoiceVoided()).isEmpty
+        assertThat(unwrapWebhookEvent.licenseKeyCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.paymentCancelled()).isEmpty
+        assertThat(unwrapWebhookEvent.paymentFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.paymentProcessing()).isEmpty
+        assertThat(unwrapWebhookEvent.paymentSucceeded()).isEmpty
+        assertThat(unwrapWebhookEvent.payoutCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.payoutFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.payoutInProgress()).isEmpty
+        assertThat(unwrapWebhookEvent.payoutOnHold()).isEmpty
+        assertThat(unwrapWebhookEvent.payoutSuccess()).isEmpty
+        assertThat(unwrapWebhookEvent.productCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.productUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.refundFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.refundSucceeded()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionActive()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionCancelled()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionOnHold()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionPastDue()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionPaused()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionPaymentMethodInactive()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionPlanChanged()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionReactivated()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionRenewed()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUnpaused()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpcomingResume()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpdatePaymentMethod()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpdated()).isEmpty
+    }
+
+    @Test
+    fun ofCheckoutSessionExpiredRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val unwrapWebhookEvent =
+            UnwrapWebhookEvent.ofCheckoutSessionExpired(
+                CheckoutSessionExpiredWebhookEvent.builder()
+                    .businessId("business_id")
+                    .data(
+                        CheckoutSessionExpiredWebhookEvent.Data.builder()
+                            .billingAddress(
+                                CheckoutSessionExpiredWebhookEvent.Data.BillingAddress.builder()
+                                    .city("city")
+                                    .country(CountryCode.AF)
+                                    .state("state")
+                                    .street("street")
+                                    .zipcode("zipcode")
+                                    .build()
+                            )
+                            .checkoutSessionId("checkout_session_id")
+                            .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                            .addDiscountCode("string")
+                            .expiresAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                            .origin(CheckoutSessionExpiredWebhookEvent.Data.Origin.MERCHANT)
+                            .addProductCart(
+                                CheckoutSessionExpiredWebhookEvent.Data.ProductCart.builder()
+                                    .productId("product_id")
+                                    .quantity(0)
+                                    .amount(0)
+                                    .build()
+                            )
+                            .sessionType(
+                                CheckoutSessionExpiredWebhookEvent.Data.SessionType.ONE_TIME
+                            )
+                            .status(CheckoutSessionExpiredWebhookEvent.Data.Status.OPEN)
+                            .updatedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                            .billingCurrency(Currency.AED)
+                            .customerEmail("customer_email")
+                            .customerId("customer_id")
+                            .customerName("customer_name")
+                            .metadata(JsonValue.from(mapOf<String, Any>()))
+                            .paymentId("payment_id")
+                            .paymentStatus(IntentStatus.SUCCEEDED)
+                            .build()
+                    )
+                    .timestamp(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                    .build()
+            )
+
+        val roundtrippedUnwrapWebhookEvent =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(unwrapWebhookEvent),
+                jacksonTypeRef<UnwrapWebhookEvent>(),
+            )
+
+        assertThat(roundtrippedUnwrapWebhookEvent).isEqualTo(unwrapWebhookEvent)
+    }
+
+    @Test
+    fun ofCheckoutSessionUpdated() {
+        val checkoutSessionUpdated =
+            CheckoutSessionUpdatedWebhookEvent.builder()
+                .businessId("business_id")
+                .data(
+                    CheckoutSessionUpdatedWebhookEvent.Data.builder()
+                        .billingAddress(
+                            CheckoutSessionUpdatedWebhookEvent.Data.BillingAddress.builder()
+                                .city("city")
+                                .country(CountryCode.AF)
+                                .state("state")
+                                .street("street")
+                                .zipcode("zipcode")
+                                .build()
+                        )
+                        .checkoutSessionId("checkout_session_id")
+                        .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                        .addDiscountCode("string")
+                        .expiresAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                        .origin(CheckoutSessionUpdatedWebhookEvent.Data.Origin.MERCHANT)
+                        .addProductCart(
+                            CheckoutSessionUpdatedWebhookEvent.Data.ProductCart.builder()
+                                .productId("product_id")
+                                .quantity(0)
+                                .amount(0)
+                                .build()
+                        )
+                        .sessionType(CheckoutSessionUpdatedWebhookEvent.Data.SessionType.ONE_TIME)
+                        .status(CheckoutSessionUpdatedWebhookEvent.Data.Status.OPEN)
+                        .updatedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                        .billingCurrency(Currency.AED)
+                        .customerEmail("customer_email")
+                        .customerId("customer_id")
+                        .customerName("customer_name")
+                        .metadata(JsonValue.from(mapOf<String, Any>()))
+                        .paymentId("payment_id")
+                        .paymentStatus(IntentStatus.SUCCEEDED)
+                        .build()
+                )
+                .timestamp(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                .build()
+
+        val unwrapWebhookEvent = UnwrapWebhookEvent.ofCheckoutSessionUpdated(checkoutSessionUpdated)
+
+        assertThat(unwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
+        assertThat(unwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionUpdated()).contains(checkoutSessionUpdated)
+        assertThat(unwrapWebhookEvent.creditAdded()).isEmpty
+        assertThat(unwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
+        assertThat(unwrapWebhookEvent.creditBalanceLow()).isEmpty
+        assertThat(unwrapWebhookEvent.creditDeducted()).isEmpty
+        assertThat(unwrapWebhookEvent.creditExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.creditManualAdjustment()).isEmpty
+        assertThat(unwrapWebhookEvent.creditOverageCharged()).isEmpty
+        assertThat(unwrapWebhookEvent.creditOverageReset()).isEmpty
+        assertThat(unwrapWebhookEvent.creditRolledOver()).isEmpty
+        assertThat(unwrapWebhookEvent.creditRolloverForfeited()).isEmpty
+        assertThat(unwrapWebhookEvent.customerCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.customerUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountDeleted()).isEmpty
+        assertThat(unwrapWebhookEvent.discountUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.disputeAccepted()).isEmpty
+        assertThat(unwrapWebhookEvent.disputeCancelled()).isEmpty
+        assertThat(unwrapWebhookEvent.disputeChallenged()).isEmpty
+        assertThat(unwrapWebhookEvent.disputeExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.disputeLost()).isEmpty
+        assertThat(unwrapWebhookEvent.disputeOpened()).isEmpty
+        assertThat(unwrapWebhookEvent.disputeWon()).isEmpty
+        assertThat(unwrapWebhookEvent.dunningRecovered()).isEmpty
+        assertThat(unwrapWebhookEvent.dunningStarted()).isEmpty
+        assertThat(unwrapWebhookEvent.entitlementGrantCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.entitlementGrantDelivered()).isEmpty
+        assertThat(unwrapWebhookEvent.entitlementGrantFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.entitlementGrantRevoked()).isEmpty
+        assertThat(unwrapWebhookEvent.invoiceFinalized()).isEmpty
+        assertThat(unwrapWebhookEvent.invoiceMarkedUncollectable()).isEmpty
+        assertThat(unwrapWebhookEvent.invoicePaid()).isEmpty
+        assertThat(unwrapWebhookEvent.invoicePastDue()).isEmpty
+        assertThat(unwrapWebhookEvent.invoicePaymentFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.invoiceReopened()).isEmpty
+        assertThat(unwrapWebhookEvent.invoiceSent()).isEmpty
+        assertThat(unwrapWebhookEvent.invoiceVoided()).isEmpty
+        assertThat(unwrapWebhookEvent.licenseKeyCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.paymentCancelled()).isEmpty
+        assertThat(unwrapWebhookEvent.paymentFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.paymentProcessing()).isEmpty
+        assertThat(unwrapWebhookEvent.paymentSucceeded()).isEmpty
+        assertThat(unwrapWebhookEvent.payoutCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.payoutFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.payoutInProgress()).isEmpty
+        assertThat(unwrapWebhookEvent.payoutOnHold()).isEmpty
+        assertThat(unwrapWebhookEvent.payoutSuccess()).isEmpty
+        assertThat(unwrapWebhookEvent.productCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.productUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.refundFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.refundSucceeded()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionActive()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionCancelled()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionOnHold()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionPastDue()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionPaused()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionPaymentMethodInactive()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionPlanChanged()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionReactivated()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionRenewed()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUnpaused()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpcomingResume()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpdatePaymentMethod()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpdated()).isEmpty
+    }
+
+    @Test
+    fun ofCheckoutSessionUpdatedRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val unwrapWebhookEvent =
+            UnwrapWebhookEvent.ofCheckoutSessionUpdated(
+                CheckoutSessionUpdatedWebhookEvent.builder()
+                    .businessId("business_id")
+                    .data(
+                        CheckoutSessionUpdatedWebhookEvent.Data.builder()
+                            .billingAddress(
+                                CheckoutSessionUpdatedWebhookEvent.Data.BillingAddress.builder()
+                                    .city("city")
+                                    .country(CountryCode.AF)
+                                    .state("state")
+                                    .street("street")
+                                    .zipcode("zipcode")
+                                    .build()
+                            )
+                            .checkoutSessionId("checkout_session_id")
+                            .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                            .addDiscountCode("string")
+                            .expiresAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                            .origin(CheckoutSessionUpdatedWebhookEvent.Data.Origin.MERCHANT)
+                            .addProductCart(
+                                CheckoutSessionUpdatedWebhookEvent.Data.ProductCart.builder()
+                                    .productId("product_id")
+                                    .quantity(0)
+                                    .amount(0)
+                                    .build()
+                            )
+                            .sessionType(
+                                CheckoutSessionUpdatedWebhookEvent.Data.SessionType.ONE_TIME
+                            )
+                            .status(CheckoutSessionUpdatedWebhookEvent.Data.Status.OPEN)
+                            .updatedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                            .billingCurrency(Currency.AED)
+                            .customerEmail("customer_email")
+                            .customerId("customer_id")
+                            .customerName("customer_name")
+                            .metadata(JsonValue.from(mapOf<String, Any>()))
+                            .paymentId("payment_id")
+                            .paymentStatus(IntentStatus.SUCCEEDED)
                             .build()
                     )
                     .timestamp(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
@@ -457,6 +1032,9 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
         assertThat(unwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.creditAdded()).contains(creditAdded)
         assertThat(unwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
@@ -468,6 +1046,11 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.creditOverageReset()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolledOver()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolloverForfeited()).isEmpty
+        assertThat(unwrapWebhookEvent.customerCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.customerUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountDeleted()).isEmpty
+        assertThat(unwrapWebhookEvent.discountUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.disputeAccepted()).isEmpty
         assertThat(unwrapWebhookEvent.disputeCancelled()).isEmpty
         assertThat(unwrapWebhookEvent.disputeChallenged()).isEmpty
@@ -499,6 +1082,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.payoutInProgress()).isEmpty
         assertThat(unwrapWebhookEvent.payoutOnHold()).isEmpty
         assertThat(unwrapWebhookEvent.payoutSuccess()).isEmpty
+        assertThat(unwrapWebhookEvent.productCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.productUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.refundFailed()).isEmpty
         assertThat(unwrapWebhookEvent.refundSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionActive()).isEmpty
@@ -510,8 +1095,10 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.subscriptionPaused()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPaymentMethodInactive()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPlanChanged()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionReactivated()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionRenewed()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUnpaused()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpcomingResume()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdatePaymentMethod()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdated()).isEmpty
     }
@@ -590,6 +1177,9 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
         assertThat(unwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.creditAdded()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpFailed()).contains(creditAutoTopUpFailed)
         assertThat(unwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
@@ -601,6 +1191,11 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.creditOverageReset()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolledOver()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolloverForfeited()).isEmpty
+        assertThat(unwrapWebhookEvent.customerCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.customerUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountDeleted()).isEmpty
+        assertThat(unwrapWebhookEvent.discountUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.disputeAccepted()).isEmpty
         assertThat(unwrapWebhookEvent.disputeCancelled()).isEmpty
         assertThat(unwrapWebhookEvent.disputeChallenged()).isEmpty
@@ -632,6 +1227,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.payoutInProgress()).isEmpty
         assertThat(unwrapWebhookEvent.payoutOnHold()).isEmpty
         assertThat(unwrapWebhookEvent.payoutSuccess()).isEmpty
+        assertThat(unwrapWebhookEvent.productCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.productUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.refundFailed()).isEmpty
         assertThat(unwrapWebhookEvent.refundSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionActive()).isEmpty
@@ -643,8 +1240,10 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.subscriptionPaused()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPaymentMethodInactive()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPlanChanged()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionReactivated()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionRenewed()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUnpaused()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpcomingResume()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdatePaymentMethod()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdated()).isEmpty
     }
@@ -713,6 +1312,9 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
         assertThat(unwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.creditAdded()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpSucceeded()).contains(creditAutoTopUpSucceeded)
@@ -724,6 +1326,11 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.creditOverageReset()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolledOver()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolloverForfeited()).isEmpty
+        assertThat(unwrapWebhookEvent.customerCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.customerUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountDeleted()).isEmpty
+        assertThat(unwrapWebhookEvent.discountUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.disputeAccepted()).isEmpty
         assertThat(unwrapWebhookEvent.disputeCancelled()).isEmpty
         assertThat(unwrapWebhookEvent.disputeChallenged()).isEmpty
@@ -755,6 +1362,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.payoutInProgress()).isEmpty
         assertThat(unwrapWebhookEvent.payoutOnHold()).isEmpty
         assertThat(unwrapWebhookEvent.payoutSuccess()).isEmpty
+        assertThat(unwrapWebhookEvent.productCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.productUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.refundFailed()).isEmpty
         assertThat(unwrapWebhookEvent.refundSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionActive()).isEmpty
@@ -766,8 +1375,10 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.subscriptionPaused()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPaymentMethodInactive()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPlanChanged()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionReactivated()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionRenewed()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUnpaused()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpcomingResume()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdatePaymentMethod()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdated()).isEmpty
     }
@@ -833,6 +1444,9 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
         assertThat(unwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.creditAdded()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
@@ -844,6 +1458,11 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.creditOverageReset()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolledOver()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolloverForfeited()).isEmpty
+        assertThat(unwrapWebhookEvent.customerCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.customerUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountDeleted()).isEmpty
+        assertThat(unwrapWebhookEvent.discountUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.disputeAccepted()).isEmpty
         assertThat(unwrapWebhookEvent.disputeCancelled()).isEmpty
         assertThat(unwrapWebhookEvent.disputeChallenged()).isEmpty
@@ -875,6 +1494,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.payoutInProgress()).isEmpty
         assertThat(unwrapWebhookEvent.payoutOnHold()).isEmpty
         assertThat(unwrapWebhookEvent.payoutSuccess()).isEmpty
+        assertThat(unwrapWebhookEvent.productCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.productUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.refundFailed()).isEmpty
         assertThat(unwrapWebhookEvent.refundSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionActive()).isEmpty
@@ -886,8 +1507,10 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.subscriptionPaused()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPaymentMethodInactive()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPlanChanged()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionReactivated()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionRenewed()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUnpaused()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpcomingResume()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdatePaymentMethod()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdated()).isEmpty
     }
@@ -964,6 +1587,9 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
         assertThat(unwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.creditAdded()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
@@ -975,6 +1601,11 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.creditOverageReset()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolledOver()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolloverForfeited()).isEmpty
+        assertThat(unwrapWebhookEvent.customerCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.customerUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountDeleted()).isEmpty
+        assertThat(unwrapWebhookEvent.discountUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.disputeAccepted()).isEmpty
         assertThat(unwrapWebhookEvent.disputeCancelled()).isEmpty
         assertThat(unwrapWebhookEvent.disputeChallenged()).isEmpty
@@ -1006,6 +1637,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.payoutInProgress()).isEmpty
         assertThat(unwrapWebhookEvent.payoutOnHold()).isEmpty
         assertThat(unwrapWebhookEvent.payoutSuccess()).isEmpty
+        assertThat(unwrapWebhookEvent.productCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.productUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.refundFailed()).isEmpty
         assertThat(unwrapWebhookEvent.refundSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionActive()).isEmpty
@@ -1017,8 +1650,10 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.subscriptionPaused()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPaymentMethodInactive()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPlanChanged()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionReactivated()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionRenewed()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUnpaused()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpcomingResume()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdatePaymentMethod()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdated()).isEmpty
     }
@@ -1108,6 +1743,9 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
         assertThat(unwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.creditAdded()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
@@ -1119,6 +1757,11 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.creditOverageReset()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolledOver()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolloverForfeited()).isEmpty
+        assertThat(unwrapWebhookEvent.customerCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.customerUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountDeleted()).isEmpty
+        assertThat(unwrapWebhookEvent.discountUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.disputeAccepted()).isEmpty
         assertThat(unwrapWebhookEvent.disputeCancelled()).isEmpty
         assertThat(unwrapWebhookEvent.disputeChallenged()).isEmpty
@@ -1150,6 +1793,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.payoutInProgress()).isEmpty
         assertThat(unwrapWebhookEvent.payoutOnHold()).isEmpty
         assertThat(unwrapWebhookEvent.payoutSuccess()).isEmpty
+        assertThat(unwrapWebhookEvent.productCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.productUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.refundFailed()).isEmpty
         assertThat(unwrapWebhookEvent.refundSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionActive()).isEmpty
@@ -1161,8 +1806,10 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.subscriptionPaused()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPaymentMethodInactive()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPlanChanged()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionReactivated()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionRenewed()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUnpaused()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpcomingResume()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdatePaymentMethod()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdated()).isEmpty
     }
@@ -1252,6 +1899,9 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
         assertThat(unwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.creditAdded()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
@@ -1263,6 +1913,11 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.creditOverageReset()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolledOver()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolloverForfeited()).isEmpty
+        assertThat(unwrapWebhookEvent.customerCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.customerUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountDeleted()).isEmpty
+        assertThat(unwrapWebhookEvent.discountUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.disputeAccepted()).isEmpty
         assertThat(unwrapWebhookEvent.disputeCancelled()).isEmpty
         assertThat(unwrapWebhookEvent.disputeChallenged()).isEmpty
@@ -1294,6 +1949,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.payoutInProgress()).isEmpty
         assertThat(unwrapWebhookEvent.payoutOnHold()).isEmpty
         assertThat(unwrapWebhookEvent.payoutSuccess()).isEmpty
+        assertThat(unwrapWebhookEvent.productCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.productUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.refundFailed()).isEmpty
         assertThat(unwrapWebhookEvent.refundSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionActive()).isEmpty
@@ -1305,8 +1962,10 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.subscriptionPaused()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPaymentMethodInactive()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPlanChanged()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionReactivated()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionRenewed()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUnpaused()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpcomingResume()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdatePaymentMethod()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdated()).isEmpty
     }
@@ -1396,6 +2055,9 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
         assertThat(unwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.creditAdded()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
@@ -1407,6 +2069,11 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.creditOverageReset()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolledOver()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolloverForfeited()).isEmpty
+        assertThat(unwrapWebhookEvent.customerCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.customerUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountDeleted()).isEmpty
+        assertThat(unwrapWebhookEvent.discountUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.disputeAccepted()).isEmpty
         assertThat(unwrapWebhookEvent.disputeCancelled()).isEmpty
         assertThat(unwrapWebhookEvent.disputeChallenged()).isEmpty
@@ -1438,6 +2105,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.payoutInProgress()).isEmpty
         assertThat(unwrapWebhookEvent.payoutOnHold()).isEmpty
         assertThat(unwrapWebhookEvent.payoutSuccess()).isEmpty
+        assertThat(unwrapWebhookEvent.productCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.productUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.refundFailed()).isEmpty
         assertThat(unwrapWebhookEvent.refundSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionActive()).isEmpty
@@ -1449,8 +2118,10 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.subscriptionPaused()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPaymentMethodInactive()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPlanChanged()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionReactivated()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionRenewed()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUnpaused()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpcomingResume()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdatePaymentMethod()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdated()).isEmpty
     }
@@ -1540,6 +2211,9 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
         assertThat(unwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.creditAdded()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
@@ -1551,6 +2225,11 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.creditOverageReset()).contains(creditOverageReset)
         assertThat(unwrapWebhookEvent.creditRolledOver()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolloverForfeited()).isEmpty
+        assertThat(unwrapWebhookEvent.customerCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.customerUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountDeleted()).isEmpty
+        assertThat(unwrapWebhookEvent.discountUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.disputeAccepted()).isEmpty
         assertThat(unwrapWebhookEvent.disputeCancelled()).isEmpty
         assertThat(unwrapWebhookEvent.disputeChallenged()).isEmpty
@@ -1582,6 +2261,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.payoutInProgress()).isEmpty
         assertThat(unwrapWebhookEvent.payoutOnHold()).isEmpty
         assertThat(unwrapWebhookEvent.payoutSuccess()).isEmpty
+        assertThat(unwrapWebhookEvent.productCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.productUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.refundFailed()).isEmpty
         assertThat(unwrapWebhookEvent.refundSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionActive()).isEmpty
@@ -1593,8 +2274,10 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.subscriptionPaused()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPaymentMethodInactive()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPlanChanged()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionReactivated()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionRenewed()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUnpaused()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpcomingResume()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdatePaymentMethod()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdated()).isEmpty
     }
@@ -1684,6 +2367,9 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
         assertThat(unwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.creditAdded()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
@@ -1695,6 +2381,11 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.creditOverageReset()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolledOver()).contains(creditRolledOver)
         assertThat(unwrapWebhookEvent.creditRolloverForfeited()).isEmpty
+        assertThat(unwrapWebhookEvent.customerCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.customerUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountDeleted()).isEmpty
+        assertThat(unwrapWebhookEvent.discountUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.disputeAccepted()).isEmpty
         assertThat(unwrapWebhookEvent.disputeCancelled()).isEmpty
         assertThat(unwrapWebhookEvent.disputeChallenged()).isEmpty
@@ -1726,6 +2417,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.payoutInProgress()).isEmpty
         assertThat(unwrapWebhookEvent.payoutOnHold()).isEmpty
         assertThat(unwrapWebhookEvent.payoutSuccess()).isEmpty
+        assertThat(unwrapWebhookEvent.productCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.productUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.refundFailed()).isEmpty
         assertThat(unwrapWebhookEvent.refundSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionActive()).isEmpty
@@ -1737,8 +2430,10 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.subscriptionPaused()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPaymentMethodInactive()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPlanChanged()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionReactivated()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionRenewed()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUnpaused()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpcomingResume()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdatePaymentMethod()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdated()).isEmpty
     }
@@ -1829,6 +2524,9 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
         assertThat(unwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.creditAdded()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
@@ -1840,6 +2538,11 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.creditOverageReset()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolledOver()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolloverForfeited()).contains(creditRolloverForfeited)
+        assertThat(unwrapWebhookEvent.customerCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.customerUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountDeleted()).isEmpty
+        assertThat(unwrapWebhookEvent.discountUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.disputeAccepted()).isEmpty
         assertThat(unwrapWebhookEvent.disputeCancelled()).isEmpty
         assertThat(unwrapWebhookEvent.disputeChallenged()).isEmpty
@@ -1871,6 +2574,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.payoutInProgress()).isEmpty
         assertThat(unwrapWebhookEvent.payoutOnHold()).isEmpty
         assertThat(unwrapWebhookEvent.payoutSuccess()).isEmpty
+        assertThat(unwrapWebhookEvent.productCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.productUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.refundFailed()).isEmpty
         assertThat(unwrapWebhookEvent.refundSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionActive()).isEmpty
@@ -1882,8 +2587,10 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.subscriptionPaused()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPaymentMethodInactive()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPlanChanged()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionReactivated()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionRenewed()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUnpaused()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpcomingResume()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdatePaymentMethod()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdated()).isEmpty
     }
@@ -1935,6 +2642,808 @@ internal class UnwrapWebhookEventTest {
     }
 
     @Test
+    fun ofCustomerCreated() {
+        val customerCreated =
+            CustomerCreatedWebhookEvent.builder()
+                .businessId("business_id")
+                .data(
+                    Customer.builder()
+                        .businessId("business_id")
+                        .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                        .customerId("customer_id")
+                        .email("email")
+                        .name("name")
+                        .blockedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                        .blocklistEntryId("blocklist_entry_id")
+                        .metadata(
+                            Metadata.builder()
+                                .putAdditionalProperty("foo", JsonValue.from("string"))
+                                .build()
+                        )
+                        .phoneNumber("phone_number")
+                        .preferredLocale(Locale.AR)
+                        .build()
+                )
+                .timestamp(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                .build()
+
+        val unwrapWebhookEvent = UnwrapWebhookEvent.ofCustomerCreated(customerCreated)
+
+        assertThat(unwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
+        assertThat(unwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.creditAdded()).isEmpty
+        assertThat(unwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
+        assertThat(unwrapWebhookEvent.creditBalanceLow()).isEmpty
+        assertThat(unwrapWebhookEvent.creditDeducted()).isEmpty
+        assertThat(unwrapWebhookEvent.creditExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.creditManualAdjustment()).isEmpty
+        assertThat(unwrapWebhookEvent.creditOverageCharged()).isEmpty
+        assertThat(unwrapWebhookEvent.creditOverageReset()).isEmpty
+        assertThat(unwrapWebhookEvent.creditRolledOver()).isEmpty
+        assertThat(unwrapWebhookEvent.creditRolloverForfeited()).isEmpty
+        assertThat(unwrapWebhookEvent.customerCreated()).contains(customerCreated)
+        assertThat(unwrapWebhookEvent.customerUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountDeleted()).isEmpty
+        assertThat(unwrapWebhookEvent.discountUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.disputeAccepted()).isEmpty
+        assertThat(unwrapWebhookEvent.disputeCancelled()).isEmpty
+        assertThat(unwrapWebhookEvent.disputeChallenged()).isEmpty
+        assertThat(unwrapWebhookEvent.disputeExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.disputeLost()).isEmpty
+        assertThat(unwrapWebhookEvent.disputeOpened()).isEmpty
+        assertThat(unwrapWebhookEvent.disputeWon()).isEmpty
+        assertThat(unwrapWebhookEvent.dunningRecovered()).isEmpty
+        assertThat(unwrapWebhookEvent.dunningStarted()).isEmpty
+        assertThat(unwrapWebhookEvent.entitlementGrantCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.entitlementGrantDelivered()).isEmpty
+        assertThat(unwrapWebhookEvent.entitlementGrantFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.entitlementGrantRevoked()).isEmpty
+        assertThat(unwrapWebhookEvent.invoiceFinalized()).isEmpty
+        assertThat(unwrapWebhookEvent.invoiceMarkedUncollectable()).isEmpty
+        assertThat(unwrapWebhookEvent.invoicePaid()).isEmpty
+        assertThat(unwrapWebhookEvent.invoicePastDue()).isEmpty
+        assertThat(unwrapWebhookEvent.invoicePaymentFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.invoiceReopened()).isEmpty
+        assertThat(unwrapWebhookEvent.invoiceSent()).isEmpty
+        assertThat(unwrapWebhookEvent.invoiceVoided()).isEmpty
+        assertThat(unwrapWebhookEvent.licenseKeyCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.paymentCancelled()).isEmpty
+        assertThat(unwrapWebhookEvent.paymentFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.paymentProcessing()).isEmpty
+        assertThat(unwrapWebhookEvent.paymentSucceeded()).isEmpty
+        assertThat(unwrapWebhookEvent.payoutCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.payoutFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.payoutInProgress()).isEmpty
+        assertThat(unwrapWebhookEvent.payoutOnHold()).isEmpty
+        assertThat(unwrapWebhookEvent.payoutSuccess()).isEmpty
+        assertThat(unwrapWebhookEvent.productCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.productUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.refundFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.refundSucceeded()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionActive()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionCancelled()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionOnHold()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionPastDue()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionPaused()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionPaymentMethodInactive()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionPlanChanged()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionReactivated()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionRenewed()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUnpaused()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpcomingResume()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpdatePaymentMethod()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpdated()).isEmpty
+    }
+
+    @Test
+    fun ofCustomerCreatedRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val unwrapWebhookEvent =
+            UnwrapWebhookEvent.ofCustomerCreated(
+                CustomerCreatedWebhookEvent.builder()
+                    .businessId("business_id")
+                    .data(
+                        Customer.builder()
+                            .businessId("business_id")
+                            .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                            .customerId("customer_id")
+                            .email("email")
+                            .name("name")
+                            .blockedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                            .blocklistEntryId("blocklist_entry_id")
+                            .metadata(
+                                Metadata.builder()
+                                    .putAdditionalProperty("foo", JsonValue.from("string"))
+                                    .build()
+                            )
+                            .phoneNumber("phone_number")
+                            .preferredLocale(Locale.AR)
+                            .build()
+                    )
+                    .timestamp(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                    .build()
+            )
+
+        val roundtrippedUnwrapWebhookEvent =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(unwrapWebhookEvent),
+                jacksonTypeRef<UnwrapWebhookEvent>(),
+            )
+
+        assertThat(roundtrippedUnwrapWebhookEvent).isEqualTo(unwrapWebhookEvent)
+    }
+
+    @Test
+    fun ofCustomerUpdated() {
+        val customerUpdated =
+            CustomerUpdatedWebhookEvent.builder()
+                .businessId("business_id")
+                .data(
+                    Customer.builder()
+                        .businessId("business_id")
+                        .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                        .customerId("customer_id")
+                        .email("email")
+                        .name("name")
+                        .blockedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                        .blocklistEntryId("blocklist_entry_id")
+                        .metadata(
+                            Metadata.builder()
+                                .putAdditionalProperty("foo", JsonValue.from("string"))
+                                .build()
+                        )
+                        .phoneNumber("phone_number")
+                        .preferredLocale(Locale.AR)
+                        .build()
+                )
+                .timestamp(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                .build()
+
+        val unwrapWebhookEvent = UnwrapWebhookEvent.ofCustomerUpdated(customerUpdated)
+
+        assertThat(unwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
+        assertThat(unwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.creditAdded()).isEmpty
+        assertThat(unwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
+        assertThat(unwrapWebhookEvent.creditBalanceLow()).isEmpty
+        assertThat(unwrapWebhookEvent.creditDeducted()).isEmpty
+        assertThat(unwrapWebhookEvent.creditExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.creditManualAdjustment()).isEmpty
+        assertThat(unwrapWebhookEvent.creditOverageCharged()).isEmpty
+        assertThat(unwrapWebhookEvent.creditOverageReset()).isEmpty
+        assertThat(unwrapWebhookEvent.creditRolledOver()).isEmpty
+        assertThat(unwrapWebhookEvent.creditRolloverForfeited()).isEmpty
+        assertThat(unwrapWebhookEvent.customerCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.customerUpdated()).contains(customerUpdated)
+        assertThat(unwrapWebhookEvent.discountCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountDeleted()).isEmpty
+        assertThat(unwrapWebhookEvent.discountUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.disputeAccepted()).isEmpty
+        assertThat(unwrapWebhookEvent.disputeCancelled()).isEmpty
+        assertThat(unwrapWebhookEvent.disputeChallenged()).isEmpty
+        assertThat(unwrapWebhookEvent.disputeExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.disputeLost()).isEmpty
+        assertThat(unwrapWebhookEvent.disputeOpened()).isEmpty
+        assertThat(unwrapWebhookEvent.disputeWon()).isEmpty
+        assertThat(unwrapWebhookEvent.dunningRecovered()).isEmpty
+        assertThat(unwrapWebhookEvent.dunningStarted()).isEmpty
+        assertThat(unwrapWebhookEvent.entitlementGrantCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.entitlementGrantDelivered()).isEmpty
+        assertThat(unwrapWebhookEvent.entitlementGrantFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.entitlementGrantRevoked()).isEmpty
+        assertThat(unwrapWebhookEvent.invoiceFinalized()).isEmpty
+        assertThat(unwrapWebhookEvent.invoiceMarkedUncollectable()).isEmpty
+        assertThat(unwrapWebhookEvent.invoicePaid()).isEmpty
+        assertThat(unwrapWebhookEvent.invoicePastDue()).isEmpty
+        assertThat(unwrapWebhookEvent.invoicePaymentFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.invoiceReopened()).isEmpty
+        assertThat(unwrapWebhookEvent.invoiceSent()).isEmpty
+        assertThat(unwrapWebhookEvent.invoiceVoided()).isEmpty
+        assertThat(unwrapWebhookEvent.licenseKeyCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.paymentCancelled()).isEmpty
+        assertThat(unwrapWebhookEvent.paymentFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.paymentProcessing()).isEmpty
+        assertThat(unwrapWebhookEvent.paymentSucceeded()).isEmpty
+        assertThat(unwrapWebhookEvent.payoutCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.payoutFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.payoutInProgress()).isEmpty
+        assertThat(unwrapWebhookEvent.payoutOnHold()).isEmpty
+        assertThat(unwrapWebhookEvent.payoutSuccess()).isEmpty
+        assertThat(unwrapWebhookEvent.productCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.productUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.refundFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.refundSucceeded()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionActive()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionCancelled()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionOnHold()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionPastDue()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionPaused()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionPaymentMethodInactive()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionPlanChanged()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionReactivated()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionRenewed()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUnpaused()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpcomingResume()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpdatePaymentMethod()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpdated()).isEmpty
+    }
+
+    @Test
+    fun ofCustomerUpdatedRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val unwrapWebhookEvent =
+            UnwrapWebhookEvent.ofCustomerUpdated(
+                CustomerUpdatedWebhookEvent.builder()
+                    .businessId("business_id")
+                    .data(
+                        Customer.builder()
+                            .businessId("business_id")
+                            .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                            .customerId("customer_id")
+                            .email("email")
+                            .name("name")
+                            .blockedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                            .blocklistEntryId("blocklist_entry_id")
+                            .metadata(
+                                Metadata.builder()
+                                    .putAdditionalProperty("foo", JsonValue.from("string"))
+                                    .build()
+                            )
+                            .phoneNumber("phone_number")
+                            .preferredLocale(Locale.AR)
+                            .build()
+                    )
+                    .timestamp(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                    .build()
+            )
+
+        val roundtrippedUnwrapWebhookEvent =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(unwrapWebhookEvent),
+                jacksonTypeRef<UnwrapWebhookEvent>(),
+            )
+
+        assertThat(roundtrippedUnwrapWebhookEvent).isEqualTo(unwrapWebhookEvent)
+    }
+
+    @Test
+    fun ofDiscountCreated() {
+        val discountCreated =
+            DiscountCreatedWebhookEvent.builder()
+                .businessId("business_id")
+                .data(
+                    DiscountCreatedWebhookEvent.Data.builder()
+                        .amount(0)
+                        .businessId("business_id")
+                        .code("code")
+                        .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                        .customerEligibility(Discount.CustomerEligibility.ANY)
+                        .discountId("discount_id")
+                        .metadata(
+                            Metadata.builder()
+                                .putAdditionalProperty("foo", JsonValue.from("string"))
+                                .build()
+                        )
+                        .preserveOnPlanChange(true)
+                        .addRestrictedTo("string")
+                        .timesUsed(0)
+                        .type(DiscountType.FLAT)
+                        .addCurrencyOption(
+                            Discount.CurrencyOption.builder()
+                                .currency(Currency.AED)
+                                .isDefault(true)
+                                .minimumSubtotal(0)
+                                .maxAmountPossible(0)
+                                .build()
+                        )
+                        .expiresAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                        .name("name")
+                        .perCustomerUsageLimit(0)
+                        .startsAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                        .subscriptionCycles(0)
+                        .timesReserved(0)
+                        .usageLimit(0)
+                        .deletedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                        .build()
+                )
+                .timestamp(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                .build()
+
+        val unwrapWebhookEvent = UnwrapWebhookEvent.ofDiscountCreated(discountCreated)
+
+        assertThat(unwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
+        assertThat(unwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.creditAdded()).isEmpty
+        assertThat(unwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
+        assertThat(unwrapWebhookEvent.creditBalanceLow()).isEmpty
+        assertThat(unwrapWebhookEvent.creditDeducted()).isEmpty
+        assertThat(unwrapWebhookEvent.creditExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.creditManualAdjustment()).isEmpty
+        assertThat(unwrapWebhookEvent.creditOverageCharged()).isEmpty
+        assertThat(unwrapWebhookEvent.creditOverageReset()).isEmpty
+        assertThat(unwrapWebhookEvent.creditRolledOver()).isEmpty
+        assertThat(unwrapWebhookEvent.creditRolloverForfeited()).isEmpty
+        assertThat(unwrapWebhookEvent.customerCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.customerUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountCreated()).contains(discountCreated)
+        assertThat(unwrapWebhookEvent.discountDeleted()).isEmpty
+        assertThat(unwrapWebhookEvent.discountUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.disputeAccepted()).isEmpty
+        assertThat(unwrapWebhookEvent.disputeCancelled()).isEmpty
+        assertThat(unwrapWebhookEvent.disputeChallenged()).isEmpty
+        assertThat(unwrapWebhookEvent.disputeExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.disputeLost()).isEmpty
+        assertThat(unwrapWebhookEvent.disputeOpened()).isEmpty
+        assertThat(unwrapWebhookEvent.disputeWon()).isEmpty
+        assertThat(unwrapWebhookEvent.dunningRecovered()).isEmpty
+        assertThat(unwrapWebhookEvent.dunningStarted()).isEmpty
+        assertThat(unwrapWebhookEvent.entitlementGrantCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.entitlementGrantDelivered()).isEmpty
+        assertThat(unwrapWebhookEvent.entitlementGrantFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.entitlementGrantRevoked()).isEmpty
+        assertThat(unwrapWebhookEvent.invoiceFinalized()).isEmpty
+        assertThat(unwrapWebhookEvent.invoiceMarkedUncollectable()).isEmpty
+        assertThat(unwrapWebhookEvent.invoicePaid()).isEmpty
+        assertThat(unwrapWebhookEvent.invoicePastDue()).isEmpty
+        assertThat(unwrapWebhookEvent.invoicePaymentFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.invoiceReopened()).isEmpty
+        assertThat(unwrapWebhookEvent.invoiceSent()).isEmpty
+        assertThat(unwrapWebhookEvent.invoiceVoided()).isEmpty
+        assertThat(unwrapWebhookEvent.licenseKeyCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.paymentCancelled()).isEmpty
+        assertThat(unwrapWebhookEvent.paymentFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.paymentProcessing()).isEmpty
+        assertThat(unwrapWebhookEvent.paymentSucceeded()).isEmpty
+        assertThat(unwrapWebhookEvent.payoutCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.payoutFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.payoutInProgress()).isEmpty
+        assertThat(unwrapWebhookEvent.payoutOnHold()).isEmpty
+        assertThat(unwrapWebhookEvent.payoutSuccess()).isEmpty
+        assertThat(unwrapWebhookEvent.productCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.productUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.refundFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.refundSucceeded()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionActive()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionCancelled()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionOnHold()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionPastDue()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionPaused()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionPaymentMethodInactive()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionPlanChanged()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionReactivated()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionRenewed()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUnpaused()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpcomingResume()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpdatePaymentMethod()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpdated()).isEmpty
+    }
+
+    @Test
+    fun ofDiscountCreatedRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val unwrapWebhookEvent =
+            UnwrapWebhookEvent.ofDiscountCreated(
+                DiscountCreatedWebhookEvent.builder()
+                    .businessId("business_id")
+                    .data(
+                        DiscountCreatedWebhookEvent.Data.builder()
+                            .amount(0)
+                            .businessId("business_id")
+                            .code("code")
+                            .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                            .customerEligibility(Discount.CustomerEligibility.ANY)
+                            .discountId("discount_id")
+                            .metadata(
+                                Metadata.builder()
+                                    .putAdditionalProperty("foo", JsonValue.from("string"))
+                                    .build()
+                            )
+                            .preserveOnPlanChange(true)
+                            .addRestrictedTo("string")
+                            .timesUsed(0)
+                            .type(DiscountType.FLAT)
+                            .addCurrencyOption(
+                                Discount.CurrencyOption.builder()
+                                    .currency(Currency.AED)
+                                    .isDefault(true)
+                                    .minimumSubtotal(0)
+                                    .maxAmountPossible(0)
+                                    .build()
+                            )
+                            .expiresAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                            .name("name")
+                            .perCustomerUsageLimit(0)
+                            .startsAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                            .subscriptionCycles(0)
+                            .timesReserved(0)
+                            .usageLimit(0)
+                            .deletedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                            .build()
+                    )
+                    .timestamp(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                    .build()
+            )
+
+        val roundtrippedUnwrapWebhookEvent =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(unwrapWebhookEvent),
+                jacksonTypeRef<UnwrapWebhookEvent>(),
+            )
+
+        assertThat(roundtrippedUnwrapWebhookEvent).isEqualTo(unwrapWebhookEvent)
+    }
+
+    @Test
+    fun ofDiscountDeleted() {
+        val discountDeleted =
+            DiscountDeletedWebhookEvent.builder()
+                .businessId("business_id")
+                .data(
+                    DiscountDeletedWebhookEvent.Data.builder()
+                        .amount(0)
+                        .businessId("business_id")
+                        .code("code")
+                        .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                        .customerEligibility(Discount.CustomerEligibility.ANY)
+                        .discountId("discount_id")
+                        .metadata(
+                            Metadata.builder()
+                                .putAdditionalProperty("foo", JsonValue.from("string"))
+                                .build()
+                        )
+                        .preserveOnPlanChange(true)
+                        .addRestrictedTo("string")
+                        .timesUsed(0)
+                        .type(DiscountType.FLAT)
+                        .addCurrencyOption(
+                            Discount.CurrencyOption.builder()
+                                .currency(Currency.AED)
+                                .isDefault(true)
+                                .minimumSubtotal(0)
+                                .maxAmountPossible(0)
+                                .build()
+                        )
+                        .expiresAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                        .name("name")
+                        .perCustomerUsageLimit(0)
+                        .startsAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                        .subscriptionCycles(0)
+                        .timesReserved(0)
+                        .usageLimit(0)
+                        .deletedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                        .build()
+                )
+                .timestamp(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                .build()
+
+        val unwrapWebhookEvent = UnwrapWebhookEvent.ofDiscountDeleted(discountDeleted)
+
+        assertThat(unwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
+        assertThat(unwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.creditAdded()).isEmpty
+        assertThat(unwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
+        assertThat(unwrapWebhookEvent.creditBalanceLow()).isEmpty
+        assertThat(unwrapWebhookEvent.creditDeducted()).isEmpty
+        assertThat(unwrapWebhookEvent.creditExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.creditManualAdjustment()).isEmpty
+        assertThat(unwrapWebhookEvent.creditOverageCharged()).isEmpty
+        assertThat(unwrapWebhookEvent.creditOverageReset()).isEmpty
+        assertThat(unwrapWebhookEvent.creditRolledOver()).isEmpty
+        assertThat(unwrapWebhookEvent.creditRolloverForfeited()).isEmpty
+        assertThat(unwrapWebhookEvent.customerCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.customerUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountDeleted()).contains(discountDeleted)
+        assertThat(unwrapWebhookEvent.discountUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.disputeAccepted()).isEmpty
+        assertThat(unwrapWebhookEvent.disputeCancelled()).isEmpty
+        assertThat(unwrapWebhookEvent.disputeChallenged()).isEmpty
+        assertThat(unwrapWebhookEvent.disputeExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.disputeLost()).isEmpty
+        assertThat(unwrapWebhookEvent.disputeOpened()).isEmpty
+        assertThat(unwrapWebhookEvent.disputeWon()).isEmpty
+        assertThat(unwrapWebhookEvent.dunningRecovered()).isEmpty
+        assertThat(unwrapWebhookEvent.dunningStarted()).isEmpty
+        assertThat(unwrapWebhookEvent.entitlementGrantCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.entitlementGrantDelivered()).isEmpty
+        assertThat(unwrapWebhookEvent.entitlementGrantFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.entitlementGrantRevoked()).isEmpty
+        assertThat(unwrapWebhookEvent.invoiceFinalized()).isEmpty
+        assertThat(unwrapWebhookEvent.invoiceMarkedUncollectable()).isEmpty
+        assertThat(unwrapWebhookEvent.invoicePaid()).isEmpty
+        assertThat(unwrapWebhookEvent.invoicePastDue()).isEmpty
+        assertThat(unwrapWebhookEvent.invoicePaymentFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.invoiceReopened()).isEmpty
+        assertThat(unwrapWebhookEvent.invoiceSent()).isEmpty
+        assertThat(unwrapWebhookEvent.invoiceVoided()).isEmpty
+        assertThat(unwrapWebhookEvent.licenseKeyCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.paymentCancelled()).isEmpty
+        assertThat(unwrapWebhookEvent.paymentFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.paymentProcessing()).isEmpty
+        assertThat(unwrapWebhookEvent.paymentSucceeded()).isEmpty
+        assertThat(unwrapWebhookEvent.payoutCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.payoutFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.payoutInProgress()).isEmpty
+        assertThat(unwrapWebhookEvent.payoutOnHold()).isEmpty
+        assertThat(unwrapWebhookEvent.payoutSuccess()).isEmpty
+        assertThat(unwrapWebhookEvent.productCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.productUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.refundFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.refundSucceeded()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionActive()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionCancelled()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionOnHold()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionPastDue()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionPaused()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionPaymentMethodInactive()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionPlanChanged()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionReactivated()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionRenewed()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUnpaused()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpcomingResume()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpdatePaymentMethod()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpdated()).isEmpty
+    }
+
+    @Test
+    fun ofDiscountDeletedRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val unwrapWebhookEvent =
+            UnwrapWebhookEvent.ofDiscountDeleted(
+                DiscountDeletedWebhookEvent.builder()
+                    .businessId("business_id")
+                    .data(
+                        DiscountDeletedWebhookEvent.Data.builder()
+                            .amount(0)
+                            .businessId("business_id")
+                            .code("code")
+                            .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                            .customerEligibility(Discount.CustomerEligibility.ANY)
+                            .discountId("discount_id")
+                            .metadata(
+                                Metadata.builder()
+                                    .putAdditionalProperty("foo", JsonValue.from("string"))
+                                    .build()
+                            )
+                            .preserveOnPlanChange(true)
+                            .addRestrictedTo("string")
+                            .timesUsed(0)
+                            .type(DiscountType.FLAT)
+                            .addCurrencyOption(
+                                Discount.CurrencyOption.builder()
+                                    .currency(Currency.AED)
+                                    .isDefault(true)
+                                    .minimumSubtotal(0)
+                                    .maxAmountPossible(0)
+                                    .build()
+                            )
+                            .expiresAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                            .name("name")
+                            .perCustomerUsageLimit(0)
+                            .startsAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                            .subscriptionCycles(0)
+                            .timesReserved(0)
+                            .usageLimit(0)
+                            .deletedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                            .build()
+                    )
+                    .timestamp(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                    .build()
+            )
+
+        val roundtrippedUnwrapWebhookEvent =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(unwrapWebhookEvent),
+                jacksonTypeRef<UnwrapWebhookEvent>(),
+            )
+
+        assertThat(roundtrippedUnwrapWebhookEvent).isEqualTo(unwrapWebhookEvent)
+    }
+
+    @Test
+    fun ofDiscountUpdated() {
+        val discountUpdated =
+            DiscountUpdatedWebhookEvent.builder()
+                .businessId("business_id")
+                .data(
+                    DiscountUpdatedWebhookEvent.Data.builder()
+                        .amount(0)
+                        .businessId("business_id")
+                        .code("code")
+                        .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                        .customerEligibility(Discount.CustomerEligibility.ANY)
+                        .discountId("discount_id")
+                        .metadata(
+                            Metadata.builder()
+                                .putAdditionalProperty("foo", JsonValue.from("string"))
+                                .build()
+                        )
+                        .preserveOnPlanChange(true)
+                        .addRestrictedTo("string")
+                        .timesUsed(0)
+                        .type(DiscountType.FLAT)
+                        .addCurrencyOption(
+                            Discount.CurrencyOption.builder()
+                                .currency(Currency.AED)
+                                .isDefault(true)
+                                .minimumSubtotal(0)
+                                .maxAmountPossible(0)
+                                .build()
+                        )
+                        .expiresAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                        .name("name")
+                        .perCustomerUsageLimit(0)
+                        .startsAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                        .subscriptionCycles(0)
+                        .timesReserved(0)
+                        .usageLimit(0)
+                        .deletedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                        .build()
+                )
+                .timestamp(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                .build()
+
+        val unwrapWebhookEvent = UnwrapWebhookEvent.ofDiscountUpdated(discountUpdated)
+
+        assertThat(unwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
+        assertThat(unwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.creditAdded()).isEmpty
+        assertThat(unwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
+        assertThat(unwrapWebhookEvent.creditBalanceLow()).isEmpty
+        assertThat(unwrapWebhookEvent.creditDeducted()).isEmpty
+        assertThat(unwrapWebhookEvent.creditExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.creditManualAdjustment()).isEmpty
+        assertThat(unwrapWebhookEvent.creditOverageCharged()).isEmpty
+        assertThat(unwrapWebhookEvent.creditOverageReset()).isEmpty
+        assertThat(unwrapWebhookEvent.creditRolledOver()).isEmpty
+        assertThat(unwrapWebhookEvent.creditRolloverForfeited()).isEmpty
+        assertThat(unwrapWebhookEvent.customerCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.customerUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountDeleted()).isEmpty
+        assertThat(unwrapWebhookEvent.discountUpdated()).contains(discountUpdated)
+        assertThat(unwrapWebhookEvent.disputeAccepted()).isEmpty
+        assertThat(unwrapWebhookEvent.disputeCancelled()).isEmpty
+        assertThat(unwrapWebhookEvent.disputeChallenged()).isEmpty
+        assertThat(unwrapWebhookEvent.disputeExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.disputeLost()).isEmpty
+        assertThat(unwrapWebhookEvent.disputeOpened()).isEmpty
+        assertThat(unwrapWebhookEvent.disputeWon()).isEmpty
+        assertThat(unwrapWebhookEvent.dunningRecovered()).isEmpty
+        assertThat(unwrapWebhookEvent.dunningStarted()).isEmpty
+        assertThat(unwrapWebhookEvent.entitlementGrantCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.entitlementGrantDelivered()).isEmpty
+        assertThat(unwrapWebhookEvent.entitlementGrantFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.entitlementGrantRevoked()).isEmpty
+        assertThat(unwrapWebhookEvent.invoiceFinalized()).isEmpty
+        assertThat(unwrapWebhookEvent.invoiceMarkedUncollectable()).isEmpty
+        assertThat(unwrapWebhookEvent.invoicePaid()).isEmpty
+        assertThat(unwrapWebhookEvent.invoicePastDue()).isEmpty
+        assertThat(unwrapWebhookEvent.invoicePaymentFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.invoiceReopened()).isEmpty
+        assertThat(unwrapWebhookEvent.invoiceSent()).isEmpty
+        assertThat(unwrapWebhookEvent.invoiceVoided()).isEmpty
+        assertThat(unwrapWebhookEvent.licenseKeyCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.paymentCancelled()).isEmpty
+        assertThat(unwrapWebhookEvent.paymentFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.paymentProcessing()).isEmpty
+        assertThat(unwrapWebhookEvent.paymentSucceeded()).isEmpty
+        assertThat(unwrapWebhookEvent.payoutCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.payoutFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.payoutInProgress()).isEmpty
+        assertThat(unwrapWebhookEvent.payoutOnHold()).isEmpty
+        assertThat(unwrapWebhookEvent.payoutSuccess()).isEmpty
+        assertThat(unwrapWebhookEvent.productCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.productUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.refundFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.refundSucceeded()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionActive()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionCancelled()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionOnHold()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionPastDue()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionPaused()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionPaymentMethodInactive()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionPlanChanged()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionReactivated()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionRenewed()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUnpaused()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpcomingResume()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpdatePaymentMethod()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpdated()).isEmpty
+    }
+
+    @Test
+    fun ofDiscountUpdatedRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val unwrapWebhookEvent =
+            UnwrapWebhookEvent.ofDiscountUpdated(
+                DiscountUpdatedWebhookEvent.builder()
+                    .businessId("business_id")
+                    .data(
+                        DiscountUpdatedWebhookEvent.Data.builder()
+                            .amount(0)
+                            .businessId("business_id")
+                            .code("code")
+                            .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                            .customerEligibility(Discount.CustomerEligibility.ANY)
+                            .discountId("discount_id")
+                            .metadata(
+                                Metadata.builder()
+                                    .putAdditionalProperty("foo", JsonValue.from("string"))
+                                    .build()
+                            )
+                            .preserveOnPlanChange(true)
+                            .addRestrictedTo("string")
+                            .timesUsed(0)
+                            .type(DiscountType.FLAT)
+                            .addCurrencyOption(
+                                Discount.CurrencyOption.builder()
+                                    .currency(Currency.AED)
+                                    .isDefault(true)
+                                    .minimumSubtotal(0)
+                                    .maxAmountPossible(0)
+                                    .build()
+                            )
+                            .expiresAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                            .name("name")
+                            .perCustomerUsageLimit(0)
+                            .startsAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                            .subscriptionCycles(0)
+                            .timesReserved(0)
+                            .usageLimit(0)
+                            .deletedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                            .build()
+                    )
+                    .timestamp(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                    .build()
+            )
+
+        val roundtrippedUnwrapWebhookEvent =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(unwrapWebhookEvent),
+                jacksonTypeRef<UnwrapWebhookEvent>(),
+            )
+
+        assertThat(roundtrippedUnwrapWebhookEvent).isEqualTo(unwrapWebhookEvent)
+    }
+
+    @Test
     fun ofDisputeAccepted() {
         val disputeAccepted =
             DisputeAcceptedWebhookEvent.builder()
@@ -1963,6 +3472,9 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
         assertThat(unwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.creditAdded()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
@@ -1974,6 +3486,11 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.creditOverageReset()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolledOver()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolloverForfeited()).isEmpty
+        assertThat(unwrapWebhookEvent.customerCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.customerUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountDeleted()).isEmpty
+        assertThat(unwrapWebhookEvent.discountUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.disputeAccepted()).contains(disputeAccepted)
         assertThat(unwrapWebhookEvent.disputeCancelled()).isEmpty
         assertThat(unwrapWebhookEvent.disputeChallenged()).isEmpty
@@ -2005,6 +3522,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.payoutInProgress()).isEmpty
         assertThat(unwrapWebhookEvent.payoutOnHold()).isEmpty
         assertThat(unwrapWebhookEvent.payoutSuccess()).isEmpty
+        assertThat(unwrapWebhookEvent.productCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.productUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.refundFailed()).isEmpty
         assertThat(unwrapWebhookEvent.refundSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionActive()).isEmpty
@@ -2016,8 +3535,10 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.subscriptionPaused()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPaymentMethodInactive()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPlanChanged()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionReactivated()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionRenewed()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUnpaused()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpcomingResume()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdatePaymentMethod()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdated()).isEmpty
     }
@@ -2087,6 +3608,9 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
         assertThat(unwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.creditAdded()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
@@ -2098,6 +3622,11 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.creditOverageReset()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolledOver()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolloverForfeited()).isEmpty
+        assertThat(unwrapWebhookEvent.customerCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.customerUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountDeleted()).isEmpty
+        assertThat(unwrapWebhookEvent.discountUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.disputeAccepted()).isEmpty
         assertThat(unwrapWebhookEvent.disputeCancelled()).contains(disputeCancelled)
         assertThat(unwrapWebhookEvent.disputeChallenged()).isEmpty
@@ -2129,6 +3658,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.payoutInProgress()).isEmpty
         assertThat(unwrapWebhookEvent.payoutOnHold()).isEmpty
         assertThat(unwrapWebhookEvent.payoutSuccess()).isEmpty
+        assertThat(unwrapWebhookEvent.productCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.productUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.refundFailed()).isEmpty
         assertThat(unwrapWebhookEvent.refundSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionActive()).isEmpty
@@ -2140,8 +3671,10 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.subscriptionPaused()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPaymentMethodInactive()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPlanChanged()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionReactivated()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionRenewed()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUnpaused()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpcomingResume()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdatePaymentMethod()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdated()).isEmpty
     }
@@ -2211,6 +3744,9 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
         assertThat(unwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.creditAdded()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
@@ -2222,6 +3758,11 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.creditOverageReset()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolledOver()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolloverForfeited()).isEmpty
+        assertThat(unwrapWebhookEvent.customerCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.customerUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountDeleted()).isEmpty
+        assertThat(unwrapWebhookEvent.discountUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.disputeAccepted()).isEmpty
         assertThat(unwrapWebhookEvent.disputeCancelled()).isEmpty
         assertThat(unwrapWebhookEvent.disputeChallenged()).contains(disputeChallenged)
@@ -2253,6 +3794,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.payoutInProgress()).isEmpty
         assertThat(unwrapWebhookEvent.payoutOnHold()).isEmpty
         assertThat(unwrapWebhookEvent.payoutSuccess()).isEmpty
+        assertThat(unwrapWebhookEvent.productCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.productUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.refundFailed()).isEmpty
         assertThat(unwrapWebhookEvent.refundSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionActive()).isEmpty
@@ -2264,8 +3807,10 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.subscriptionPaused()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPaymentMethodInactive()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPlanChanged()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionReactivated()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionRenewed()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUnpaused()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpcomingResume()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdatePaymentMethod()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdated()).isEmpty
     }
@@ -2335,6 +3880,9 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
         assertThat(unwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.creditAdded()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
@@ -2346,6 +3894,11 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.creditOverageReset()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolledOver()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolloverForfeited()).isEmpty
+        assertThat(unwrapWebhookEvent.customerCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.customerUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountDeleted()).isEmpty
+        assertThat(unwrapWebhookEvent.discountUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.disputeAccepted()).isEmpty
         assertThat(unwrapWebhookEvent.disputeCancelled()).isEmpty
         assertThat(unwrapWebhookEvent.disputeChallenged()).isEmpty
@@ -2377,6 +3930,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.payoutInProgress()).isEmpty
         assertThat(unwrapWebhookEvent.payoutOnHold()).isEmpty
         assertThat(unwrapWebhookEvent.payoutSuccess()).isEmpty
+        assertThat(unwrapWebhookEvent.productCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.productUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.refundFailed()).isEmpty
         assertThat(unwrapWebhookEvent.refundSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionActive()).isEmpty
@@ -2388,8 +3943,10 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.subscriptionPaused()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPaymentMethodInactive()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPlanChanged()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionReactivated()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionRenewed()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUnpaused()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpcomingResume()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdatePaymentMethod()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdated()).isEmpty
     }
@@ -2459,6 +4016,9 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
         assertThat(unwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.creditAdded()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
@@ -2470,6 +4030,11 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.creditOverageReset()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolledOver()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolloverForfeited()).isEmpty
+        assertThat(unwrapWebhookEvent.customerCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.customerUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountDeleted()).isEmpty
+        assertThat(unwrapWebhookEvent.discountUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.disputeAccepted()).isEmpty
         assertThat(unwrapWebhookEvent.disputeCancelled()).isEmpty
         assertThat(unwrapWebhookEvent.disputeChallenged()).isEmpty
@@ -2501,6 +4066,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.payoutInProgress()).isEmpty
         assertThat(unwrapWebhookEvent.payoutOnHold()).isEmpty
         assertThat(unwrapWebhookEvent.payoutSuccess()).isEmpty
+        assertThat(unwrapWebhookEvent.productCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.productUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.refundFailed()).isEmpty
         assertThat(unwrapWebhookEvent.refundSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionActive()).isEmpty
@@ -2512,8 +4079,10 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.subscriptionPaused()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPaymentMethodInactive()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPlanChanged()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionReactivated()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionRenewed()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUnpaused()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpcomingResume()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdatePaymentMethod()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdated()).isEmpty
     }
@@ -2583,6 +4152,9 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
         assertThat(unwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.creditAdded()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
@@ -2594,6 +4166,11 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.creditOverageReset()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolledOver()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolloverForfeited()).isEmpty
+        assertThat(unwrapWebhookEvent.customerCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.customerUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountDeleted()).isEmpty
+        assertThat(unwrapWebhookEvent.discountUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.disputeAccepted()).isEmpty
         assertThat(unwrapWebhookEvent.disputeCancelled()).isEmpty
         assertThat(unwrapWebhookEvent.disputeChallenged()).isEmpty
@@ -2625,6 +4202,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.payoutInProgress()).isEmpty
         assertThat(unwrapWebhookEvent.payoutOnHold()).isEmpty
         assertThat(unwrapWebhookEvent.payoutSuccess()).isEmpty
+        assertThat(unwrapWebhookEvent.productCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.productUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.refundFailed()).isEmpty
         assertThat(unwrapWebhookEvent.refundSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionActive()).isEmpty
@@ -2636,8 +4215,10 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.subscriptionPaused()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPaymentMethodInactive()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPlanChanged()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionReactivated()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionRenewed()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUnpaused()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpcomingResume()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdatePaymentMethod()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdated()).isEmpty
     }
@@ -2707,6 +4288,9 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
         assertThat(unwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.creditAdded()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
@@ -2718,6 +4302,11 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.creditOverageReset()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolledOver()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolloverForfeited()).isEmpty
+        assertThat(unwrapWebhookEvent.customerCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.customerUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountDeleted()).isEmpty
+        assertThat(unwrapWebhookEvent.discountUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.disputeAccepted()).isEmpty
         assertThat(unwrapWebhookEvent.disputeCancelled()).isEmpty
         assertThat(unwrapWebhookEvent.disputeChallenged()).isEmpty
@@ -2749,6 +4338,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.payoutInProgress()).isEmpty
         assertThat(unwrapWebhookEvent.payoutOnHold()).isEmpty
         assertThat(unwrapWebhookEvent.payoutSuccess()).isEmpty
+        assertThat(unwrapWebhookEvent.productCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.productUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.refundFailed()).isEmpty
         assertThat(unwrapWebhookEvent.refundSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionActive()).isEmpty
@@ -2760,8 +4351,10 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.subscriptionPaused()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPaymentMethodInactive()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPlanChanged()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionReactivated()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionRenewed()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUnpaused()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpcomingResume()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdatePaymentMethod()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdated()).isEmpty
     }
@@ -2826,6 +4419,9 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
         assertThat(unwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.creditAdded()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
@@ -2837,6 +4433,11 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.creditOverageReset()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolledOver()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolloverForfeited()).isEmpty
+        assertThat(unwrapWebhookEvent.customerCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.customerUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountDeleted()).isEmpty
+        assertThat(unwrapWebhookEvent.discountUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.disputeAccepted()).isEmpty
         assertThat(unwrapWebhookEvent.disputeCancelled()).isEmpty
         assertThat(unwrapWebhookEvent.disputeChallenged()).isEmpty
@@ -2868,6 +4469,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.payoutInProgress()).isEmpty
         assertThat(unwrapWebhookEvent.payoutOnHold()).isEmpty
         assertThat(unwrapWebhookEvent.payoutSuccess()).isEmpty
+        assertThat(unwrapWebhookEvent.productCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.productUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.refundFailed()).isEmpty
         assertThat(unwrapWebhookEvent.refundSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionActive()).isEmpty
@@ -2879,8 +4482,10 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.subscriptionPaused()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPaymentMethodInactive()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPlanChanged()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionReactivated()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionRenewed()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUnpaused()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpcomingResume()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdatePaymentMethod()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdated()).isEmpty
     }
@@ -2940,6 +4545,9 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
         assertThat(unwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.creditAdded()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
@@ -2951,6 +4559,11 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.creditOverageReset()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolledOver()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolloverForfeited()).isEmpty
+        assertThat(unwrapWebhookEvent.customerCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.customerUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountDeleted()).isEmpty
+        assertThat(unwrapWebhookEvent.discountUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.disputeAccepted()).isEmpty
         assertThat(unwrapWebhookEvent.disputeCancelled()).isEmpty
         assertThat(unwrapWebhookEvent.disputeChallenged()).isEmpty
@@ -2982,6 +4595,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.payoutInProgress()).isEmpty
         assertThat(unwrapWebhookEvent.payoutOnHold()).isEmpty
         assertThat(unwrapWebhookEvent.payoutSuccess()).isEmpty
+        assertThat(unwrapWebhookEvent.productCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.productUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.refundFailed()).isEmpty
         assertThat(unwrapWebhookEvent.refundSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionActive()).isEmpty
@@ -2993,8 +4608,10 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.subscriptionPaused()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPaymentMethodInactive()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPlanChanged()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionReactivated()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionRenewed()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUnpaused()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpcomingResume()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdatePaymentMethod()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdated()).isEmpty
     }
@@ -3104,6 +4721,9 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
         assertThat(unwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.creditAdded()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
@@ -3115,6 +4735,11 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.creditOverageReset()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolledOver()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolloverForfeited()).isEmpty
+        assertThat(unwrapWebhookEvent.customerCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.customerUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountDeleted()).isEmpty
+        assertThat(unwrapWebhookEvent.discountUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.disputeAccepted()).isEmpty
         assertThat(unwrapWebhookEvent.disputeCancelled()).isEmpty
         assertThat(unwrapWebhookEvent.disputeChallenged()).isEmpty
@@ -3146,6 +4771,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.payoutInProgress()).isEmpty
         assertThat(unwrapWebhookEvent.payoutOnHold()).isEmpty
         assertThat(unwrapWebhookEvent.payoutSuccess()).isEmpty
+        assertThat(unwrapWebhookEvent.productCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.productUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.refundFailed()).isEmpty
         assertThat(unwrapWebhookEvent.refundSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionActive()).isEmpty
@@ -3157,8 +4784,10 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.subscriptionPaused()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPaymentMethodInactive()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPlanChanged()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionReactivated()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionRenewed()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUnpaused()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpcomingResume()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdatePaymentMethod()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdated()).isEmpty
     }
@@ -3317,6 +4946,9 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
         assertThat(unwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.creditAdded()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
@@ -3328,6 +4960,11 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.creditOverageReset()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolledOver()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolloverForfeited()).isEmpty
+        assertThat(unwrapWebhookEvent.customerCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.customerUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountDeleted()).isEmpty
+        assertThat(unwrapWebhookEvent.discountUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.disputeAccepted()).isEmpty
         assertThat(unwrapWebhookEvent.disputeCancelled()).isEmpty
         assertThat(unwrapWebhookEvent.disputeChallenged()).isEmpty
@@ -3360,6 +4997,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.payoutInProgress()).isEmpty
         assertThat(unwrapWebhookEvent.payoutOnHold()).isEmpty
         assertThat(unwrapWebhookEvent.payoutSuccess()).isEmpty
+        assertThat(unwrapWebhookEvent.productCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.productUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.refundFailed()).isEmpty
         assertThat(unwrapWebhookEvent.refundSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionActive()).isEmpty
@@ -3371,8 +5010,10 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.subscriptionPaused()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPaymentMethodInactive()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPlanChanged()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionReactivated()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionRenewed()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUnpaused()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpcomingResume()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdatePaymentMethod()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdated()).isEmpty
     }
@@ -3530,6 +5171,9 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
         assertThat(unwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.creditAdded()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
@@ -3541,6 +5185,11 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.creditOverageReset()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolledOver()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolloverForfeited()).isEmpty
+        assertThat(unwrapWebhookEvent.customerCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.customerUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountDeleted()).isEmpty
+        assertThat(unwrapWebhookEvent.discountUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.disputeAccepted()).isEmpty
         assertThat(unwrapWebhookEvent.disputeCancelled()).isEmpty
         assertThat(unwrapWebhookEvent.disputeChallenged()).isEmpty
@@ -3572,6 +5221,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.payoutInProgress()).isEmpty
         assertThat(unwrapWebhookEvent.payoutOnHold()).isEmpty
         assertThat(unwrapWebhookEvent.payoutSuccess()).isEmpty
+        assertThat(unwrapWebhookEvent.productCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.productUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.refundFailed()).isEmpty
         assertThat(unwrapWebhookEvent.refundSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionActive()).isEmpty
@@ -3583,8 +5234,10 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.subscriptionPaused()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPaymentMethodInactive()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPlanChanged()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionReactivated()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionRenewed()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUnpaused()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpcomingResume()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdatePaymentMethod()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdated()).isEmpty
     }
@@ -3743,6 +5396,9 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
         assertThat(unwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.creditAdded()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
@@ -3754,6 +5410,11 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.creditOverageReset()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolledOver()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolloverForfeited()).isEmpty
+        assertThat(unwrapWebhookEvent.customerCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.customerUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountDeleted()).isEmpty
+        assertThat(unwrapWebhookEvent.discountUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.disputeAccepted()).isEmpty
         assertThat(unwrapWebhookEvent.disputeCancelled()).isEmpty
         assertThat(unwrapWebhookEvent.disputeChallenged()).isEmpty
@@ -3785,6 +5446,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.payoutInProgress()).isEmpty
         assertThat(unwrapWebhookEvent.payoutOnHold()).isEmpty
         assertThat(unwrapWebhookEvent.payoutSuccess()).isEmpty
+        assertThat(unwrapWebhookEvent.productCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.productUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.refundFailed()).isEmpty
         assertThat(unwrapWebhookEvent.refundSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionActive()).isEmpty
@@ -3796,8 +5459,10 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.subscriptionPaused()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPaymentMethodInactive()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPlanChanged()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionReactivated()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionRenewed()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUnpaused()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpcomingResume()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdatePaymentMethod()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdated()).isEmpty
     }
@@ -3988,6 +5653,9 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
         assertThat(unwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.creditAdded()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
@@ -3999,6 +5667,11 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.creditOverageReset()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolledOver()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolloverForfeited()).isEmpty
+        assertThat(unwrapWebhookEvent.customerCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.customerUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountDeleted()).isEmpty
+        assertThat(unwrapWebhookEvent.discountUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.disputeAccepted()).isEmpty
         assertThat(unwrapWebhookEvent.disputeCancelled()).isEmpty
         assertThat(unwrapWebhookEvent.disputeChallenged()).isEmpty
@@ -4030,6 +5703,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.payoutInProgress()).isEmpty
         assertThat(unwrapWebhookEvent.payoutOnHold()).isEmpty
         assertThat(unwrapWebhookEvent.payoutSuccess()).isEmpty
+        assertThat(unwrapWebhookEvent.productCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.productUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.refundFailed()).isEmpty
         assertThat(unwrapWebhookEvent.refundSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionActive()).isEmpty
@@ -4041,8 +5716,10 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.subscriptionPaused()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPaymentMethodInactive()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPlanChanged()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionReactivated()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionRenewed()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUnpaused()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpcomingResume()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdatePaymentMethod()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdated()).isEmpty
     }
@@ -4267,6 +5944,9 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
         assertThat(unwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.creditAdded()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
@@ -4278,6 +5958,11 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.creditOverageReset()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolledOver()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolloverForfeited()).isEmpty
+        assertThat(unwrapWebhookEvent.customerCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.customerUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountDeleted()).isEmpty
+        assertThat(unwrapWebhookEvent.discountUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.disputeAccepted()).isEmpty
         assertThat(unwrapWebhookEvent.disputeCancelled()).isEmpty
         assertThat(unwrapWebhookEvent.disputeChallenged()).isEmpty
@@ -4310,6 +5995,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.payoutInProgress()).isEmpty
         assertThat(unwrapWebhookEvent.payoutOnHold()).isEmpty
         assertThat(unwrapWebhookEvent.payoutSuccess()).isEmpty
+        assertThat(unwrapWebhookEvent.productCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.productUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.refundFailed()).isEmpty
         assertThat(unwrapWebhookEvent.refundSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionActive()).isEmpty
@@ -4321,8 +6008,10 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.subscriptionPaused()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPaymentMethodInactive()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPlanChanged()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionReactivated()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionRenewed()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUnpaused()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpcomingResume()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdatePaymentMethod()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdated()).isEmpty
     }
@@ -4546,6 +6235,9 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
         assertThat(unwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.creditAdded()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
@@ -4557,6 +6249,11 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.creditOverageReset()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolledOver()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolloverForfeited()).isEmpty
+        assertThat(unwrapWebhookEvent.customerCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.customerUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountDeleted()).isEmpty
+        assertThat(unwrapWebhookEvent.discountUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.disputeAccepted()).isEmpty
         assertThat(unwrapWebhookEvent.disputeCancelled()).isEmpty
         assertThat(unwrapWebhookEvent.disputeChallenged()).isEmpty
@@ -4588,6 +6285,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.payoutInProgress()).isEmpty
         assertThat(unwrapWebhookEvent.payoutOnHold()).isEmpty
         assertThat(unwrapWebhookEvent.payoutSuccess()).isEmpty
+        assertThat(unwrapWebhookEvent.productCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.productUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.refundFailed()).isEmpty
         assertThat(unwrapWebhookEvent.refundSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionActive()).isEmpty
@@ -4599,8 +6298,10 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.subscriptionPaused()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPaymentMethodInactive()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPlanChanged()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionReactivated()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionRenewed()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUnpaused()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpcomingResume()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdatePaymentMethod()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdated()).isEmpty
     }
@@ -4824,6 +6525,9 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
         assertThat(unwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.creditAdded()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
@@ -4835,6 +6539,11 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.creditOverageReset()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolledOver()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolloverForfeited()).isEmpty
+        assertThat(unwrapWebhookEvent.customerCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.customerUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountDeleted()).isEmpty
+        assertThat(unwrapWebhookEvent.discountUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.disputeAccepted()).isEmpty
         assertThat(unwrapWebhookEvent.disputeCancelled()).isEmpty
         assertThat(unwrapWebhookEvent.disputeChallenged()).isEmpty
@@ -4866,6 +6575,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.payoutInProgress()).isEmpty
         assertThat(unwrapWebhookEvent.payoutOnHold()).isEmpty
         assertThat(unwrapWebhookEvent.payoutSuccess()).isEmpty
+        assertThat(unwrapWebhookEvent.productCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.productUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.refundFailed()).isEmpty
         assertThat(unwrapWebhookEvent.refundSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionActive()).isEmpty
@@ -4877,8 +6588,10 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.subscriptionPaused()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPaymentMethodInactive()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPlanChanged()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionReactivated()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionRenewed()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUnpaused()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpcomingResume()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdatePaymentMethod()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdated()).isEmpty
     }
@@ -5102,6 +6815,9 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
         assertThat(unwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.creditAdded()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
@@ -5113,6 +6829,11 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.creditOverageReset()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolledOver()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolloverForfeited()).isEmpty
+        assertThat(unwrapWebhookEvent.customerCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.customerUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountDeleted()).isEmpty
+        assertThat(unwrapWebhookEvent.discountUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.disputeAccepted()).isEmpty
         assertThat(unwrapWebhookEvent.disputeCancelled()).isEmpty
         assertThat(unwrapWebhookEvent.disputeChallenged()).isEmpty
@@ -5144,6 +6865,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.payoutInProgress()).isEmpty
         assertThat(unwrapWebhookEvent.payoutOnHold()).isEmpty
         assertThat(unwrapWebhookEvent.payoutSuccess()).isEmpty
+        assertThat(unwrapWebhookEvent.productCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.productUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.refundFailed()).isEmpty
         assertThat(unwrapWebhookEvent.refundSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionActive()).isEmpty
@@ -5155,8 +6878,10 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.subscriptionPaused()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPaymentMethodInactive()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPlanChanged()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionReactivated()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionRenewed()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUnpaused()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpcomingResume()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdatePaymentMethod()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdated()).isEmpty
     }
@@ -5380,6 +7105,9 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
         assertThat(unwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.creditAdded()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
@@ -5391,6 +7119,11 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.creditOverageReset()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolledOver()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolloverForfeited()).isEmpty
+        assertThat(unwrapWebhookEvent.customerCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.customerUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountDeleted()).isEmpty
+        assertThat(unwrapWebhookEvent.discountUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.disputeAccepted()).isEmpty
         assertThat(unwrapWebhookEvent.disputeCancelled()).isEmpty
         assertThat(unwrapWebhookEvent.disputeChallenged()).isEmpty
@@ -5422,6 +7155,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.payoutInProgress()).isEmpty
         assertThat(unwrapWebhookEvent.payoutOnHold()).isEmpty
         assertThat(unwrapWebhookEvent.payoutSuccess()).isEmpty
+        assertThat(unwrapWebhookEvent.productCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.productUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.refundFailed()).isEmpty
         assertThat(unwrapWebhookEvent.refundSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionActive()).isEmpty
@@ -5433,8 +7168,10 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.subscriptionPaused()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPaymentMethodInactive()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPlanChanged()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionReactivated()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionRenewed()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUnpaused()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpcomingResume()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdatePaymentMethod()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdated()).isEmpty
     }
@@ -5658,6 +7395,9 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
         assertThat(unwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.creditAdded()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
@@ -5669,6 +7409,11 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.creditOverageReset()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolledOver()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolloverForfeited()).isEmpty
+        assertThat(unwrapWebhookEvent.customerCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.customerUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountDeleted()).isEmpty
+        assertThat(unwrapWebhookEvent.discountUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.disputeAccepted()).isEmpty
         assertThat(unwrapWebhookEvent.disputeCancelled()).isEmpty
         assertThat(unwrapWebhookEvent.disputeChallenged()).isEmpty
@@ -5700,6 +7445,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.payoutInProgress()).isEmpty
         assertThat(unwrapWebhookEvent.payoutOnHold()).isEmpty
         assertThat(unwrapWebhookEvent.payoutSuccess()).isEmpty
+        assertThat(unwrapWebhookEvent.productCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.productUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.refundFailed()).isEmpty
         assertThat(unwrapWebhookEvent.refundSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionActive()).isEmpty
@@ -5711,8 +7458,10 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.subscriptionPaused()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPaymentMethodInactive()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPlanChanged()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionReactivated()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionRenewed()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUnpaused()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpcomingResume()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdatePaymentMethod()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdated()).isEmpty
     }
@@ -5936,6 +7685,9 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
         assertThat(unwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.creditAdded()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
@@ -5947,6 +7699,11 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.creditOverageReset()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolledOver()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolloverForfeited()).isEmpty
+        assertThat(unwrapWebhookEvent.customerCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.customerUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountDeleted()).isEmpty
+        assertThat(unwrapWebhookEvent.discountUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.disputeAccepted()).isEmpty
         assertThat(unwrapWebhookEvent.disputeCancelled()).isEmpty
         assertThat(unwrapWebhookEvent.disputeChallenged()).isEmpty
@@ -5978,6 +7735,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.payoutInProgress()).isEmpty
         assertThat(unwrapWebhookEvent.payoutOnHold()).isEmpty
         assertThat(unwrapWebhookEvent.payoutSuccess()).isEmpty
+        assertThat(unwrapWebhookEvent.productCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.productUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.refundFailed()).isEmpty
         assertThat(unwrapWebhookEvent.refundSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionActive()).isEmpty
@@ -5989,8 +7748,10 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.subscriptionPaused()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPaymentMethodInactive()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPlanChanged()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionReactivated()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionRenewed()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUnpaused()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpcomingResume()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdatePaymentMethod()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdated()).isEmpty
     }
@@ -6140,6 +7901,9 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
         assertThat(unwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.creditAdded()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
@@ -6151,6 +7915,11 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.creditOverageReset()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolledOver()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolloverForfeited()).isEmpty
+        assertThat(unwrapWebhookEvent.customerCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.customerUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountDeleted()).isEmpty
+        assertThat(unwrapWebhookEvent.discountUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.disputeAccepted()).isEmpty
         assertThat(unwrapWebhookEvent.disputeCancelled()).isEmpty
         assertThat(unwrapWebhookEvent.disputeChallenged()).isEmpty
@@ -6182,6 +7951,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.payoutInProgress()).isEmpty
         assertThat(unwrapWebhookEvent.payoutOnHold()).isEmpty
         assertThat(unwrapWebhookEvent.payoutSuccess()).isEmpty
+        assertThat(unwrapWebhookEvent.productCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.productUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.refundFailed()).isEmpty
         assertThat(unwrapWebhookEvent.refundSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionActive()).isEmpty
@@ -6193,8 +7964,10 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.subscriptionPaused()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPaymentMethodInactive()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPlanChanged()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionReactivated()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionRenewed()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUnpaused()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpcomingResume()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdatePaymentMethod()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdated()).isEmpty
     }
@@ -6419,6 +8192,9 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
         assertThat(unwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.creditAdded()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
@@ -6430,6 +8206,11 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.creditOverageReset()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolledOver()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolloverForfeited()).isEmpty
+        assertThat(unwrapWebhookEvent.customerCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.customerUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountDeleted()).isEmpty
+        assertThat(unwrapWebhookEvent.discountUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.disputeAccepted()).isEmpty
         assertThat(unwrapWebhookEvent.disputeCancelled()).isEmpty
         assertThat(unwrapWebhookEvent.disputeChallenged()).isEmpty
@@ -6461,6 +8242,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.payoutInProgress()).isEmpty
         assertThat(unwrapWebhookEvent.payoutOnHold()).isEmpty
         assertThat(unwrapWebhookEvent.payoutSuccess()).isEmpty
+        assertThat(unwrapWebhookEvent.productCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.productUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.refundFailed()).isEmpty
         assertThat(unwrapWebhookEvent.refundSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionActive()).isEmpty
@@ -6472,8 +8255,10 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.subscriptionPaused()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPaymentMethodInactive()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPlanChanged()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionReactivated()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionRenewed()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUnpaused()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpcomingResume()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdatePaymentMethod()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdated()).isEmpty
     }
@@ -6852,6 +8637,9 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
         assertThat(unwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.creditAdded()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
@@ -6863,6 +8651,11 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.creditOverageReset()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolledOver()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolloverForfeited()).isEmpty
+        assertThat(unwrapWebhookEvent.customerCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.customerUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountDeleted()).isEmpty
+        assertThat(unwrapWebhookEvent.discountUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.disputeAccepted()).isEmpty
         assertThat(unwrapWebhookEvent.disputeCancelled()).isEmpty
         assertThat(unwrapWebhookEvent.disputeChallenged()).isEmpty
@@ -6894,6 +8687,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.payoutInProgress()).isEmpty
         assertThat(unwrapWebhookEvent.payoutOnHold()).isEmpty
         assertThat(unwrapWebhookEvent.payoutSuccess()).isEmpty
+        assertThat(unwrapWebhookEvent.productCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.productUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.refundFailed()).isEmpty
         assertThat(unwrapWebhookEvent.refundSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionActive()).isEmpty
@@ -6905,8 +8700,10 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.subscriptionPaused()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPaymentMethodInactive()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPlanChanged()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionReactivated()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionRenewed()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUnpaused()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpcomingResume()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdatePaymentMethod()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdated()).isEmpty
     }
@@ -7285,6 +9082,9 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
         assertThat(unwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.creditAdded()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
@@ -7296,6 +9096,11 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.creditOverageReset()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolledOver()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolloverForfeited()).isEmpty
+        assertThat(unwrapWebhookEvent.customerCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.customerUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountDeleted()).isEmpty
+        assertThat(unwrapWebhookEvent.discountUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.disputeAccepted()).isEmpty
         assertThat(unwrapWebhookEvent.disputeCancelled()).isEmpty
         assertThat(unwrapWebhookEvent.disputeChallenged()).isEmpty
@@ -7327,6 +9132,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.payoutInProgress()).isEmpty
         assertThat(unwrapWebhookEvent.payoutOnHold()).isEmpty
         assertThat(unwrapWebhookEvent.payoutSuccess()).isEmpty
+        assertThat(unwrapWebhookEvent.productCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.productUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.refundFailed()).isEmpty
         assertThat(unwrapWebhookEvent.refundSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionActive()).isEmpty
@@ -7338,8 +9145,10 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.subscriptionPaused()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPaymentMethodInactive()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPlanChanged()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionReactivated()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionRenewed()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUnpaused()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpcomingResume()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdatePaymentMethod()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdated()).isEmpty
     }
@@ -7718,6 +9527,9 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
         assertThat(unwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.creditAdded()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
@@ -7729,6 +9541,11 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.creditOverageReset()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolledOver()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolloverForfeited()).isEmpty
+        assertThat(unwrapWebhookEvent.customerCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.customerUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountDeleted()).isEmpty
+        assertThat(unwrapWebhookEvent.discountUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.disputeAccepted()).isEmpty
         assertThat(unwrapWebhookEvent.disputeCancelled()).isEmpty
         assertThat(unwrapWebhookEvent.disputeChallenged()).isEmpty
@@ -7760,6 +9577,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.payoutInProgress()).isEmpty
         assertThat(unwrapWebhookEvent.payoutOnHold()).isEmpty
         assertThat(unwrapWebhookEvent.payoutSuccess()).isEmpty
+        assertThat(unwrapWebhookEvent.productCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.productUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.refundFailed()).isEmpty
         assertThat(unwrapWebhookEvent.refundSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionActive()).isEmpty
@@ -7771,8 +9590,10 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.subscriptionPaused()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPaymentMethodInactive()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPlanChanged()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionReactivated()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionRenewed()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUnpaused()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpcomingResume()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdatePaymentMethod()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdated()).isEmpty
     }
@@ -8002,6 +9823,9 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
         assertThat(unwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.creditAdded()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
@@ -8013,6 +9837,11 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.creditOverageReset()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolledOver()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolloverForfeited()).isEmpty
+        assertThat(unwrapWebhookEvent.customerCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.customerUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountDeleted()).isEmpty
+        assertThat(unwrapWebhookEvent.discountUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.disputeAccepted()).isEmpty
         assertThat(unwrapWebhookEvent.disputeCancelled()).isEmpty
         assertThat(unwrapWebhookEvent.disputeChallenged()).isEmpty
@@ -8044,6 +9873,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.payoutInProgress()).isEmpty
         assertThat(unwrapWebhookEvent.payoutOnHold()).isEmpty
         assertThat(unwrapWebhookEvent.payoutSuccess()).isEmpty
+        assertThat(unwrapWebhookEvent.productCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.productUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.refundFailed()).isEmpty
         assertThat(unwrapWebhookEvent.refundSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionActive()).isEmpty
@@ -8055,8 +9886,10 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.subscriptionPaused()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPaymentMethodInactive()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPlanChanged()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionReactivated()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionRenewed()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUnpaused()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpcomingResume()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdatePaymentMethod()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdated()).isEmpty
     }
@@ -8132,6 +9965,9 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
         assertThat(unwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.creditAdded()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
@@ -8143,6 +9979,11 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.creditOverageReset()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolledOver()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolloverForfeited()).isEmpty
+        assertThat(unwrapWebhookEvent.customerCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.customerUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountDeleted()).isEmpty
+        assertThat(unwrapWebhookEvent.discountUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.disputeAccepted()).isEmpty
         assertThat(unwrapWebhookEvent.disputeCancelled()).isEmpty
         assertThat(unwrapWebhookEvent.disputeChallenged()).isEmpty
@@ -8174,6 +10015,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.payoutInProgress()).isEmpty
         assertThat(unwrapWebhookEvent.payoutOnHold()).isEmpty
         assertThat(unwrapWebhookEvent.payoutSuccess()).isEmpty
+        assertThat(unwrapWebhookEvent.productCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.productUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.refundFailed()).isEmpty
         assertThat(unwrapWebhookEvent.refundSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionActive()).isEmpty
@@ -8185,8 +10028,10 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.subscriptionPaused()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPaymentMethodInactive()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPlanChanged()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionReactivated()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionRenewed()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUnpaused()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpcomingResume()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdatePaymentMethod()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdated()).isEmpty
     }
@@ -8262,6 +10107,9 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
         assertThat(unwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.creditAdded()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
@@ -8273,6 +10121,11 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.creditOverageReset()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolledOver()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolloverForfeited()).isEmpty
+        assertThat(unwrapWebhookEvent.customerCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.customerUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountDeleted()).isEmpty
+        assertThat(unwrapWebhookEvent.discountUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.disputeAccepted()).isEmpty
         assertThat(unwrapWebhookEvent.disputeCancelled()).isEmpty
         assertThat(unwrapWebhookEvent.disputeChallenged()).isEmpty
@@ -8304,6 +10157,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.payoutInProgress()).contains(payoutInProgress)
         assertThat(unwrapWebhookEvent.payoutOnHold()).isEmpty
         assertThat(unwrapWebhookEvent.payoutSuccess()).isEmpty
+        assertThat(unwrapWebhookEvent.productCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.productUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.refundFailed()).isEmpty
         assertThat(unwrapWebhookEvent.refundSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionActive()).isEmpty
@@ -8315,8 +10170,10 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.subscriptionPaused()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPaymentMethodInactive()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPlanChanged()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionReactivated()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionRenewed()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUnpaused()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpcomingResume()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdatePaymentMethod()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdated()).isEmpty
     }
@@ -8392,6 +10249,9 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
         assertThat(unwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.creditAdded()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
@@ -8403,6 +10263,11 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.creditOverageReset()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolledOver()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolloverForfeited()).isEmpty
+        assertThat(unwrapWebhookEvent.customerCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.customerUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountDeleted()).isEmpty
+        assertThat(unwrapWebhookEvent.discountUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.disputeAccepted()).isEmpty
         assertThat(unwrapWebhookEvent.disputeCancelled()).isEmpty
         assertThat(unwrapWebhookEvent.disputeChallenged()).isEmpty
@@ -8434,6 +10299,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.payoutInProgress()).isEmpty
         assertThat(unwrapWebhookEvent.payoutOnHold()).contains(payoutOnHold)
         assertThat(unwrapWebhookEvent.payoutSuccess()).isEmpty
+        assertThat(unwrapWebhookEvent.productCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.productUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.refundFailed()).isEmpty
         assertThat(unwrapWebhookEvent.refundSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionActive()).isEmpty
@@ -8445,8 +10312,10 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.subscriptionPaused()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPaymentMethodInactive()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPlanChanged()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionReactivated()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionRenewed()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUnpaused()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpcomingResume()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdatePaymentMethod()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdated()).isEmpty
     }
@@ -8522,6 +10391,9 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
         assertThat(unwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.creditAdded()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
@@ -8533,6 +10405,11 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.creditOverageReset()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolledOver()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolloverForfeited()).isEmpty
+        assertThat(unwrapWebhookEvent.customerCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.customerUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountDeleted()).isEmpty
+        assertThat(unwrapWebhookEvent.discountUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.disputeAccepted()).isEmpty
         assertThat(unwrapWebhookEvent.disputeCancelled()).isEmpty
         assertThat(unwrapWebhookEvent.disputeChallenged()).isEmpty
@@ -8564,6 +10441,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.payoutInProgress()).isEmpty
         assertThat(unwrapWebhookEvent.payoutOnHold()).isEmpty
         assertThat(unwrapWebhookEvent.payoutSuccess()).contains(payoutSuccess)
+        assertThat(unwrapWebhookEvent.productCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.productUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.refundFailed()).isEmpty
         assertThat(unwrapWebhookEvent.refundSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionActive()).isEmpty
@@ -8575,8 +10454,10 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.subscriptionPaused()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPaymentMethodInactive()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPlanChanged()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionReactivated()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionRenewed()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUnpaused()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpcomingResume()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdatePaymentMethod()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdated()).isEmpty
     }
@@ -8605,6 +10486,640 @@ internal class UnwrapWebhookEventTest {
                             .name("name")
                             .payoutDocumentUrl("payout_document_url")
                             .remarks("remarks")
+                            .build()
+                    )
+                    .timestamp(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                    .build()
+            )
+
+        val roundtrippedUnwrapWebhookEvent =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(unwrapWebhookEvent),
+                jacksonTypeRef<UnwrapWebhookEvent>(),
+            )
+
+        assertThat(roundtrippedUnwrapWebhookEvent).isEqualTo(unwrapWebhookEvent)
+    }
+
+    @Test
+    fun ofProductCreated() {
+        val productCreated =
+            ProductCreatedWebhookEvent.builder()
+                .businessId("business_id")
+                .data(
+                    ProductCreatedWebhookEvent.Data.builder()
+                        .brandId("brand_id")
+                        .businessId("business_id")
+                        .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                        .addCreditEntitlement(
+                            CreditEntitlementMappingResponse.builder()
+                                .id("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+                                .autoTopUp(
+                                    AutoTopUpResponse.builder()
+                                        .enabled(true)
+                                        .credits("credits")
+                                        .maxRefillsPerPeriod(0)
+                                        .threshold("threshold")
+                                        .build()
+                                )
+                                .creditEntitlementId("credit_entitlement_id")
+                                .creditEntitlementName("credit_entitlement_name")
+                                .creditEntitlementUnit("credit_entitlement_unit")
+                                .creditsAmount("credits_amount")
+                                .expiresAtRenewal(true)
+                                .overageBehavior(CbbOverageBehavior.FORGIVE_AT_RESET)
+                                .overageEnabled(true)
+                                .prorationBehavior(CbbProrationBehavior.PRORATE)
+                                .rolloverEnabled(true)
+                                .trialCreditsExpireAfterTrial(true)
+                                .currency(Currency.AED)
+                                .expiresAfterDays(0)
+                                .lowBalanceThresholdPercent(0)
+                                .maxRolloverCount(0)
+                                .overageLimit("overage_limit")
+                                .pricePerUnit("price_per_unit")
+                                .rolloverPercentage(0)
+                                .rolloverTimeframeCount(0)
+                                .rolloverTimeframeInterval(TimeInterval.DAY)
+                                .trialCredits("trial_credits")
+                                .build()
+                        )
+                        .addEntitlement(
+                            ProductEntitlementSummary.builder()
+                                .id("id")
+                                .integrationConfig(
+                                    IntegrationConfigResponse.FeatureFlagConfig.builder()
+                                        .featureId("feature_id")
+                                        .featureType(FeatureType.BOOLEAN)
+                                        .build()
+                                )
+                                .integrationType(EntitlementIntegrationType.DISCORD)
+                                .name("name")
+                                .description("description")
+                                .build()
+                        )
+                        .isRecurring(true)
+                        .licenseKeyEnabled(true)
+                        .metadata(
+                            Metadata.builder()
+                                .putAdditionalProperty("foo", JsonValue.from("string"))
+                                .build()
+                        )
+                        .price(
+                            Price.OneTimePrice.builder()
+                                .currency(Currency.AED)
+                                .price(0)
+                                .discount(0L)
+                                .discountBps(0)
+                                .payWhatYouWant(true)
+                                .purchasingPowerParity(true)
+                                .suggestedPrice(0)
+                                .taxInclusive(true)
+                                .build()
+                        )
+                        .productId("product_id")
+                        .taxCategory(TaxCategory.DIGITAL_PRODUCTS)
+                        .updatedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                        .addAddon("string")
+                        .description("description")
+                        .digitalProductDelivery(
+                            DigitalProductDelivery.builder()
+                                .addFile(
+                                    DigitalProductDeliveryFile.builder()
+                                        .downloadUrl("download_url")
+                                        .expiresIn(0L)
+                                        .fileId("file_id")
+                                        .filename("filename")
+                                        .contentType("content_type")
+                                        .fileSize(0L)
+                                        .build()
+                                )
+                                .externalUrl("external_url")
+                                .instructions("instructions")
+                                .build()
+                        )
+                        .image("image")
+                        .licenseKeyActivationMessage("license_key_activation_message")
+                        .licenseKeyActivationsLimit(0)
+                        .licenseKeyDuration(
+                            LicenseKeyDuration.builder().count(0).interval(TimeInterval.DAY).build()
+                        )
+                        .name("name")
+                        .pricingMode(PricingMode.BY_CURRENCY)
+                        .productCollectionId("product_collection_id")
+                        .receiptNote("receipt_note")
+                        .isArchived(true)
+                        .build()
+                )
+                .timestamp(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                .build()
+
+        val unwrapWebhookEvent = UnwrapWebhookEvent.ofProductCreated(productCreated)
+
+        assertThat(unwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
+        assertThat(unwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.creditAdded()).isEmpty
+        assertThat(unwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
+        assertThat(unwrapWebhookEvent.creditBalanceLow()).isEmpty
+        assertThat(unwrapWebhookEvent.creditDeducted()).isEmpty
+        assertThat(unwrapWebhookEvent.creditExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.creditManualAdjustment()).isEmpty
+        assertThat(unwrapWebhookEvent.creditOverageCharged()).isEmpty
+        assertThat(unwrapWebhookEvent.creditOverageReset()).isEmpty
+        assertThat(unwrapWebhookEvent.creditRolledOver()).isEmpty
+        assertThat(unwrapWebhookEvent.creditRolloverForfeited()).isEmpty
+        assertThat(unwrapWebhookEvent.customerCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.customerUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountDeleted()).isEmpty
+        assertThat(unwrapWebhookEvent.discountUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.disputeAccepted()).isEmpty
+        assertThat(unwrapWebhookEvent.disputeCancelled()).isEmpty
+        assertThat(unwrapWebhookEvent.disputeChallenged()).isEmpty
+        assertThat(unwrapWebhookEvent.disputeExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.disputeLost()).isEmpty
+        assertThat(unwrapWebhookEvent.disputeOpened()).isEmpty
+        assertThat(unwrapWebhookEvent.disputeWon()).isEmpty
+        assertThat(unwrapWebhookEvent.dunningRecovered()).isEmpty
+        assertThat(unwrapWebhookEvent.dunningStarted()).isEmpty
+        assertThat(unwrapWebhookEvent.entitlementGrantCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.entitlementGrantDelivered()).isEmpty
+        assertThat(unwrapWebhookEvent.entitlementGrantFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.entitlementGrantRevoked()).isEmpty
+        assertThat(unwrapWebhookEvent.invoiceFinalized()).isEmpty
+        assertThat(unwrapWebhookEvent.invoiceMarkedUncollectable()).isEmpty
+        assertThat(unwrapWebhookEvent.invoicePaid()).isEmpty
+        assertThat(unwrapWebhookEvent.invoicePastDue()).isEmpty
+        assertThat(unwrapWebhookEvent.invoicePaymentFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.invoiceReopened()).isEmpty
+        assertThat(unwrapWebhookEvent.invoiceSent()).isEmpty
+        assertThat(unwrapWebhookEvent.invoiceVoided()).isEmpty
+        assertThat(unwrapWebhookEvent.licenseKeyCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.paymentCancelled()).isEmpty
+        assertThat(unwrapWebhookEvent.paymentFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.paymentProcessing()).isEmpty
+        assertThat(unwrapWebhookEvent.paymentSucceeded()).isEmpty
+        assertThat(unwrapWebhookEvent.payoutCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.payoutFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.payoutInProgress()).isEmpty
+        assertThat(unwrapWebhookEvent.payoutOnHold()).isEmpty
+        assertThat(unwrapWebhookEvent.payoutSuccess()).isEmpty
+        assertThat(unwrapWebhookEvent.productCreated()).contains(productCreated)
+        assertThat(unwrapWebhookEvent.productUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.refundFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.refundSucceeded()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionActive()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionCancelled()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionOnHold()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionPastDue()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionPaused()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionPaymentMethodInactive()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionPlanChanged()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionReactivated()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionRenewed()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUnpaused()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpcomingResume()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpdatePaymentMethod()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpdated()).isEmpty
+    }
+
+    @Test
+    fun ofProductCreatedRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val unwrapWebhookEvent =
+            UnwrapWebhookEvent.ofProductCreated(
+                ProductCreatedWebhookEvent.builder()
+                    .businessId("business_id")
+                    .data(
+                        ProductCreatedWebhookEvent.Data.builder()
+                            .brandId("brand_id")
+                            .businessId("business_id")
+                            .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                            .addCreditEntitlement(
+                                CreditEntitlementMappingResponse.builder()
+                                    .id("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+                                    .autoTopUp(
+                                        AutoTopUpResponse.builder()
+                                            .enabled(true)
+                                            .credits("credits")
+                                            .maxRefillsPerPeriod(0)
+                                            .threshold("threshold")
+                                            .build()
+                                    )
+                                    .creditEntitlementId("credit_entitlement_id")
+                                    .creditEntitlementName("credit_entitlement_name")
+                                    .creditEntitlementUnit("credit_entitlement_unit")
+                                    .creditsAmount("credits_amount")
+                                    .expiresAtRenewal(true)
+                                    .overageBehavior(CbbOverageBehavior.FORGIVE_AT_RESET)
+                                    .overageEnabled(true)
+                                    .prorationBehavior(CbbProrationBehavior.PRORATE)
+                                    .rolloverEnabled(true)
+                                    .trialCreditsExpireAfterTrial(true)
+                                    .currency(Currency.AED)
+                                    .expiresAfterDays(0)
+                                    .lowBalanceThresholdPercent(0)
+                                    .maxRolloverCount(0)
+                                    .overageLimit("overage_limit")
+                                    .pricePerUnit("price_per_unit")
+                                    .rolloverPercentage(0)
+                                    .rolloverTimeframeCount(0)
+                                    .rolloverTimeframeInterval(TimeInterval.DAY)
+                                    .trialCredits("trial_credits")
+                                    .build()
+                            )
+                            .addEntitlement(
+                                ProductEntitlementSummary.builder()
+                                    .id("id")
+                                    .integrationConfig(
+                                        IntegrationConfigResponse.FeatureFlagConfig.builder()
+                                            .featureId("feature_id")
+                                            .featureType(FeatureType.BOOLEAN)
+                                            .build()
+                                    )
+                                    .integrationType(EntitlementIntegrationType.DISCORD)
+                                    .name("name")
+                                    .description("description")
+                                    .build()
+                            )
+                            .isRecurring(true)
+                            .licenseKeyEnabled(true)
+                            .metadata(
+                                Metadata.builder()
+                                    .putAdditionalProperty("foo", JsonValue.from("string"))
+                                    .build()
+                            )
+                            .price(
+                                Price.OneTimePrice.builder()
+                                    .currency(Currency.AED)
+                                    .price(0)
+                                    .discount(0L)
+                                    .discountBps(0)
+                                    .payWhatYouWant(true)
+                                    .purchasingPowerParity(true)
+                                    .suggestedPrice(0)
+                                    .taxInclusive(true)
+                                    .build()
+                            )
+                            .productId("product_id")
+                            .taxCategory(TaxCategory.DIGITAL_PRODUCTS)
+                            .updatedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                            .addAddon("string")
+                            .description("description")
+                            .digitalProductDelivery(
+                                DigitalProductDelivery.builder()
+                                    .addFile(
+                                        DigitalProductDeliveryFile.builder()
+                                            .downloadUrl("download_url")
+                                            .expiresIn(0L)
+                                            .fileId("file_id")
+                                            .filename("filename")
+                                            .contentType("content_type")
+                                            .fileSize(0L)
+                                            .build()
+                                    )
+                                    .externalUrl("external_url")
+                                    .instructions("instructions")
+                                    .build()
+                            )
+                            .image("image")
+                            .licenseKeyActivationMessage("license_key_activation_message")
+                            .licenseKeyActivationsLimit(0)
+                            .licenseKeyDuration(
+                                LicenseKeyDuration.builder()
+                                    .count(0)
+                                    .interval(TimeInterval.DAY)
+                                    .build()
+                            )
+                            .name("name")
+                            .pricingMode(PricingMode.BY_CURRENCY)
+                            .productCollectionId("product_collection_id")
+                            .receiptNote("receipt_note")
+                            .isArchived(true)
+                            .build()
+                    )
+                    .timestamp(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                    .build()
+            )
+
+        val roundtrippedUnwrapWebhookEvent =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(unwrapWebhookEvent),
+                jacksonTypeRef<UnwrapWebhookEvent>(),
+            )
+
+        assertThat(roundtrippedUnwrapWebhookEvent).isEqualTo(unwrapWebhookEvent)
+    }
+
+    @Test
+    fun ofProductUpdated() {
+        val productUpdated =
+            ProductUpdatedWebhookEvent.builder()
+                .businessId("business_id")
+                .data(
+                    ProductUpdatedWebhookEvent.Data.builder()
+                        .brandId("brand_id")
+                        .businessId("business_id")
+                        .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                        .addCreditEntitlement(
+                            CreditEntitlementMappingResponse.builder()
+                                .id("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+                                .autoTopUp(
+                                    AutoTopUpResponse.builder()
+                                        .enabled(true)
+                                        .credits("credits")
+                                        .maxRefillsPerPeriod(0)
+                                        .threshold("threshold")
+                                        .build()
+                                )
+                                .creditEntitlementId("credit_entitlement_id")
+                                .creditEntitlementName("credit_entitlement_name")
+                                .creditEntitlementUnit("credit_entitlement_unit")
+                                .creditsAmount("credits_amount")
+                                .expiresAtRenewal(true)
+                                .overageBehavior(CbbOverageBehavior.FORGIVE_AT_RESET)
+                                .overageEnabled(true)
+                                .prorationBehavior(CbbProrationBehavior.PRORATE)
+                                .rolloverEnabled(true)
+                                .trialCreditsExpireAfterTrial(true)
+                                .currency(Currency.AED)
+                                .expiresAfterDays(0)
+                                .lowBalanceThresholdPercent(0)
+                                .maxRolloverCount(0)
+                                .overageLimit("overage_limit")
+                                .pricePerUnit("price_per_unit")
+                                .rolloverPercentage(0)
+                                .rolloverTimeframeCount(0)
+                                .rolloverTimeframeInterval(TimeInterval.DAY)
+                                .trialCredits("trial_credits")
+                                .build()
+                        )
+                        .addEntitlement(
+                            ProductEntitlementSummary.builder()
+                                .id("id")
+                                .integrationConfig(
+                                    IntegrationConfigResponse.FeatureFlagConfig.builder()
+                                        .featureId("feature_id")
+                                        .featureType(FeatureType.BOOLEAN)
+                                        .build()
+                                )
+                                .integrationType(EntitlementIntegrationType.DISCORD)
+                                .name("name")
+                                .description("description")
+                                .build()
+                        )
+                        .isRecurring(true)
+                        .licenseKeyEnabled(true)
+                        .metadata(
+                            Metadata.builder()
+                                .putAdditionalProperty("foo", JsonValue.from("string"))
+                                .build()
+                        )
+                        .price(
+                            Price.OneTimePrice.builder()
+                                .currency(Currency.AED)
+                                .price(0)
+                                .discount(0L)
+                                .discountBps(0)
+                                .payWhatYouWant(true)
+                                .purchasingPowerParity(true)
+                                .suggestedPrice(0)
+                                .taxInclusive(true)
+                                .build()
+                        )
+                        .productId("product_id")
+                        .taxCategory(TaxCategory.DIGITAL_PRODUCTS)
+                        .updatedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                        .addAddon("string")
+                        .description("description")
+                        .digitalProductDelivery(
+                            DigitalProductDelivery.builder()
+                                .addFile(
+                                    DigitalProductDeliveryFile.builder()
+                                        .downloadUrl("download_url")
+                                        .expiresIn(0L)
+                                        .fileId("file_id")
+                                        .filename("filename")
+                                        .contentType("content_type")
+                                        .fileSize(0L)
+                                        .build()
+                                )
+                                .externalUrl("external_url")
+                                .instructions("instructions")
+                                .build()
+                        )
+                        .image("image")
+                        .licenseKeyActivationMessage("license_key_activation_message")
+                        .licenseKeyActivationsLimit(0)
+                        .licenseKeyDuration(
+                            LicenseKeyDuration.builder().count(0).interval(TimeInterval.DAY).build()
+                        )
+                        .name("name")
+                        .pricingMode(PricingMode.BY_CURRENCY)
+                        .productCollectionId("product_collection_id")
+                        .receiptNote("receipt_note")
+                        .isArchived(true)
+                        .build()
+                )
+                .timestamp(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                .build()
+
+        val unwrapWebhookEvent = UnwrapWebhookEvent.ofProductUpdated(productUpdated)
+
+        assertThat(unwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
+        assertThat(unwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.creditAdded()).isEmpty
+        assertThat(unwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
+        assertThat(unwrapWebhookEvent.creditBalanceLow()).isEmpty
+        assertThat(unwrapWebhookEvent.creditDeducted()).isEmpty
+        assertThat(unwrapWebhookEvent.creditExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.creditManualAdjustment()).isEmpty
+        assertThat(unwrapWebhookEvent.creditOverageCharged()).isEmpty
+        assertThat(unwrapWebhookEvent.creditOverageReset()).isEmpty
+        assertThat(unwrapWebhookEvent.creditRolledOver()).isEmpty
+        assertThat(unwrapWebhookEvent.creditRolloverForfeited()).isEmpty
+        assertThat(unwrapWebhookEvent.customerCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.customerUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountDeleted()).isEmpty
+        assertThat(unwrapWebhookEvent.discountUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.disputeAccepted()).isEmpty
+        assertThat(unwrapWebhookEvent.disputeCancelled()).isEmpty
+        assertThat(unwrapWebhookEvent.disputeChallenged()).isEmpty
+        assertThat(unwrapWebhookEvent.disputeExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.disputeLost()).isEmpty
+        assertThat(unwrapWebhookEvent.disputeOpened()).isEmpty
+        assertThat(unwrapWebhookEvent.disputeWon()).isEmpty
+        assertThat(unwrapWebhookEvent.dunningRecovered()).isEmpty
+        assertThat(unwrapWebhookEvent.dunningStarted()).isEmpty
+        assertThat(unwrapWebhookEvent.entitlementGrantCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.entitlementGrantDelivered()).isEmpty
+        assertThat(unwrapWebhookEvent.entitlementGrantFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.entitlementGrantRevoked()).isEmpty
+        assertThat(unwrapWebhookEvent.invoiceFinalized()).isEmpty
+        assertThat(unwrapWebhookEvent.invoiceMarkedUncollectable()).isEmpty
+        assertThat(unwrapWebhookEvent.invoicePaid()).isEmpty
+        assertThat(unwrapWebhookEvent.invoicePastDue()).isEmpty
+        assertThat(unwrapWebhookEvent.invoicePaymentFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.invoiceReopened()).isEmpty
+        assertThat(unwrapWebhookEvent.invoiceSent()).isEmpty
+        assertThat(unwrapWebhookEvent.invoiceVoided()).isEmpty
+        assertThat(unwrapWebhookEvent.licenseKeyCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.paymentCancelled()).isEmpty
+        assertThat(unwrapWebhookEvent.paymentFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.paymentProcessing()).isEmpty
+        assertThat(unwrapWebhookEvent.paymentSucceeded()).isEmpty
+        assertThat(unwrapWebhookEvent.payoutCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.payoutFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.payoutInProgress()).isEmpty
+        assertThat(unwrapWebhookEvent.payoutOnHold()).isEmpty
+        assertThat(unwrapWebhookEvent.payoutSuccess()).isEmpty
+        assertThat(unwrapWebhookEvent.productCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.productUpdated()).contains(productUpdated)
+        assertThat(unwrapWebhookEvent.refundFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.refundSucceeded()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionActive()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionCancelled()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionOnHold()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionPastDue()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionPaused()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionPaymentMethodInactive()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionPlanChanged()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionReactivated()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionRenewed()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUnpaused()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpcomingResume()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpdatePaymentMethod()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpdated()).isEmpty
+    }
+
+    @Test
+    fun ofProductUpdatedRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val unwrapWebhookEvent =
+            UnwrapWebhookEvent.ofProductUpdated(
+                ProductUpdatedWebhookEvent.builder()
+                    .businessId("business_id")
+                    .data(
+                        ProductUpdatedWebhookEvent.Data.builder()
+                            .brandId("brand_id")
+                            .businessId("business_id")
+                            .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                            .addCreditEntitlement(
+                                CreditEntitlementMappingResponse.builder()
+                                    .id("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+                                    .autoTopUp(
+                                        AutoTopUpResponse.builder()
+                                            .enabled(true)
+                                            .credits("credits")
+                                            .maxRefillsPerPeriod(0)
+                                            .threshold("threshold")
+                                            .build()
+                                    )
+                                    .creditEntitlementId("credit_entitlement_id")
+                                    .creditEntitlementName("credit_entitlement_name")
+                                    .creditEntitlementUnit("credit_entitlement_unit")
+                                    .creditsAmount("credits_amount")
+                                    .expiresAtRenewal(true)
+                                    .overageBehavior(CbbOverageBehavior.FORGIVE_AT_RESET)
+                                    .overageEnabled(true)
+                                    .prorationBehavior(CbbProrationBehavior.PRORATE)
+                                    .rolloverEnabled(true)
+                                    .trialCreditsExpireAfterTrial(true)
+                                    .currency(Currency.AED)
+                                    .expiresAfterDays(0)
+                                    .lowBalanceThresholdPercent(0)
+                                    .maxRolloverCount(0)
+                                    .overageLimit("overage_limit")
+                                    .pricePerUnit("price_per_unit")
+                                    .rolloverPercentage(0)
+                                    .rolloverTimeframeCount(0)
+                                    .rolloverTimeframeInterval(TimeInterval.DAY)
+                                    .trialCredits("trial_credits")
+                                    .build()
+                            )
+                            .addEntitlement(
+                                ProductEntitlementSummary.builder()
+                                    .id("id")
+                                    .integrationConfig(
+                                        IntegrationConfigResponse.FeatureFlagConfig.builder()
+                                            .featureId("feature_id")
+                                            .featureType(FeatureType.BOOLEAN)
+                                            .build()
+                                    )
+                                    .integrationType(EntitlementIntegrationType.DISCORD)
+                                    .name("name")
+                                    .description("description")
+                                    .build()
+                            )
+                            .isRecurring(true)
+                            .licenseKeyEnabled(true)
+                            .metadata(
+                                Metadata.builder()
+                                    .putAdditionalProperty("foo", JsonValue.from("string"))
+                                    .build()
+                            )
+                            .price(
+                                Price.OneTimePrice.builder()
+                                    .currency(Currency.AED)
+                                    .price(0)
+                                    .discount(0L)
+                                    .discountBps(0)
+                                    .payWhatYouWant(true)
+                                    .purchasingPowerParity(true)
+                                    .suggestedPrice(0)
+                                    .taxInclusive(true)
+                                    .build()
+                            )
+                            .productId("product_id")
+                            .taxCategory(TaxCategory.DIGITAL_PRODUCTS)
+                            .updatedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                            .addAddon("string")
+                            .description("description")
+                            .digitalProductDelivery(
+                                DigitalProductDelivery.builder()
+                                    .addFile(
+                                        DigitalProductDeliveryFile.builder()
+                                            .downloadUrl("download_url")
+                                            .expiresIn(0L)
+                                            .fileId("file_id")
+                                            .filename("filename")
+                                            .contentType("content_type")
+                                            .fileSize(0L)
+                                            .build()
+                                    )
+                                    .externalUrl("external_url")
+                                    .instructions("instructions")
+                                    .build()
+                            )
+                            .image("image")
+                            .licenseKeyActivationMessage("license_key_activation_message")
+                            .licenseKeyActivationsLimit(0)
+                            .licenseKeyDuration(
+                                LicenseKeyDuration.builder()
+                                    .count(0)
+                                    .interval(TimeInterval.DAY)
+                                    .build()
+                            )
+                            .name("name")
+                            .pricingMode(PricingMode.BY_CURRENCY)
+                            .productCollectionId("product_collection_id")
+                            .receiptNote("receipt_note")
+                            .isArchived(true)
                             .build()
                     )
                     .timestamp(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
@@ -8670,6 +11185,9 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
         assertThat(unwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.creditAdded()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
@@ -8681,6 +11199,11 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.creditOverageReset()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolledOver()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolloverForfeited()).isEmpty
+        assertThat(unwrapWebhookEvent.customerCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.customerUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountDeleted()).isEmpty
+        assertThat(unwrapWebhookEvent.discountUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.disputeAccepted()).isEmpty
         assertThat(unwrapWebhookEvent.disputeCancelled()).isEmpty
         assertThat(unwrapWebhookEvent.disputeChallenged()).isEmpty
@@ -8712,6 +11235,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.payoutInProgress()).isEmpty
         assertThat(unwrapWebhookEvent.payoutOnHold()).isEmpty
         assertThat(unwrapWebhookEvent.payoutSuccess()).isEmpty
+        assertThat(unwrapWebhookEvent.productCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.productUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.refundFailed()).contains(refundFailed)
         assertThat(unwrapWebhookEvent.refundSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionActive()).isEmpty
@@ -8723,8 +11248,10 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.subscriptionPaused()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPaymentMethodInactive()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPlanChanged()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionReactivated()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionRenewed()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUnpaused()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpcomingResume()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdatePaymentMethod()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdated()).isEmpty
     }
@@ -8840,6 +11367,9 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
         assertThat(unwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.creditAdded()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
@@ -8851,6 +11381,11 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.creditOverageReset()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolledOver()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolloverForfeited()).isEmpty
+        assertThat(unwrapWebhookEvent.customerCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.customerUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountDeleted()).isEmpty
+        assertThat(unwrapWebhookEvent.discountUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.disputeAccepted()).isEmpty
         assertThat(unwrapWebhookEvent.disputeCancelled()).isEmpty
         assertThat(unwrapWebhookEvent.disputeChallenged()).isEmpty
@@ -8882,6 +11417,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.payoutInProgress()).isEmpty
         assertThat(unwrapWebhookEvent.payoutOnHold()).isEmpty
         assertThat(unwrapWebhookEvent.payoutSuccess()).isEmpty
+        assertThat(unwrapWebhookEvent.productCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.productUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.refundFailed()).isEmpty
         assertThat(unwrapWebhookEvent.refundSucceeded()).contains(refundSucceeded)
         assertThat(unwrapWebhookEvent.subscriptionActive()).isEmpty
@@ -8893,8 +11430,10 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.subscriptionPaused()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPaymentMethodInactive()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPlanChanged()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionReactivated()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionRenewed()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUnpaused()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpcomingResume()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdatePaymentMethod()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdated()).isEmpty
     }
@@ -9057,6 +11596,7 @@ internal class UnwrapWebhookEventTest {
                         )
                         .nextBillingDate(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .onDemand(true)
+                        .pauseAtNextBillingDate(true)
                         .paymentFrequencyCount(0)
                         .paymentFrequencyInterval(TimeInterval.DAY)
                         .previousBillingDate(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
@@ -9114,6 +11654,7 @@ internal class UnwrapWebhookEventTest {
                         .pausedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .paymentMethodId("payment_method_id")
                         .paymentTermsDays(0)
+                        .resumesAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .scheduledChange(
                             ScheduledPlanChange.builder()
                                 .id("id")
@@ -9152,6 +11693,9 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
         assertThat(unwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.creditAdded()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
@@ -9163,6 +11707,11 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.creditOverageReset()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolledOver()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolloverForfeited()).isEmpty
+        assertThat(unwrapWebhookEvent.customerCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.customerUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountDeleted()).isEmpty
+        assertThat(unwrapWebhookEvent.discountUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.disputeAccepted()).isEmpty
         assertThat(unwrapWebhookEvent.disputeCancelled()).isEmpty
         assertThat(unwrapWebhookEvent.disputeChallenged()).isEmpty
@@ -9194,6 +11743,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.payoutInProgress()).isEmpty
         assertThat(unwrapWebhookEvent.payoutOnHold()).isEmpty
         assertThat(unwrapWebhookEvent.payoutSuccess()).isEmpty
+        assertThat(unwrapWebhookEvent.productCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.productUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.refundFailed()).isEmpty
         assertThat(unwrapWebhookEvent.refundSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionActive()).contains(subscriptionActive)
@@ -9205,8 +11756,10 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.subscriptionPaused()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPaymentMethodInactive()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPlanChanged()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionReactivated()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionRenewed()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUnpaused()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpcomingResume()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdatePaymentMethod()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdated()).isEmpty
     }
@@ -9313,6 +11866,7 @@ internal class UnwrapWebhookEventTest {
                             )
                             .nextBillingDate(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                             .onDemand(true)
+                            .pauseAtNextBillingDate(true)
                             .paymentFrequencyCount(0)
                             .paymentFrequencyInterval(TimeInterval.DAY)
                             .previousBillingDate(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
@@ -9370,6 +11924,7 @@ internal class UnwrapWebhookEventTest {
                             .pausedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                             .paymentMethodId("payment_method_id")
                             .paymentTermsDays(0)
+                            .resumesAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                             .scheduledChange(
                                 ScheduledPlanChange.builder()
                                     .id("id")
@@ -9510,6 +12065,7 @@ internal class UnwrapWebhookEventTest {
                         )
                         .nextBillingDate(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .onDemand(true)
+                        .pauseAtNextBillingDate(true)
                         .paymentFrequencyCount(0)
                         .paymentFrequencyInterval(TimeInterval.DAY)
                         .previousBillingDate(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
@@ -9567,6 +12123,7 @@ internal class UnwrapWebhookEventTest {
                         .pausedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .paymentMethodId("payment_method_id")
                         .paymentTermsDays(0)
+                        .resumesAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .scheduledChange(
                             ScheduledPlanChange.builder()
                                 .id("id")
@@ -9605,6 +12162,9 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
         assertThat(unwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.creditAdded()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
@@ -9616,6 +12176,11 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.creditOverageReset()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolledOver()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolloverForfeited()).isEmpty
+        assertThat(unwrapWebhookEvent.customerCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.customerUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountDeleted()).isEmpty
+        assertThat(unwrapWebhookEvent.discountUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.disputeAccepted()).isEmpty
         assertThat(unwrapWebhookEvent.disputeCancelled()).isEmpty
         assertThat(unwrapWebhookEvent.disputeChallenged()).isEmpty
@@ -9647,6 +12212,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.payoutInProgress()).isEmpty
         assertThat(unwrapWebhookEvent.payoutOnHold()).isEmpty
         assertThat(unwrapWebhookEvent.payoutSuccess()).isEmpty
+        assertThat(unwrapWebhookEvent.productCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.productUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.refundFailed()).isEmpty
         assertThat(unwrapWebhookEvent.refundSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionActive()).isEmpty
@@ -9658,8 +12225,10 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.subscriptionPaused()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPaymentMethodInactive()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPlanChanged()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionReactivated()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionRenewed()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUnpaused()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpcomingResume()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdatePaymentMethod()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdated()).isEmpty
     }
@@ -9766,6 +12335,7 @@ internal class UnwrapWebhookEventTest {
                             )
                             .nextBillingDate(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                             .onDemand(true)
+                            .pauseAtNextBillingDate(true)
                             .paymentFrequencyCount(0)
                             .paymentFrequencyInterval(TimeInterval.DAY)
                             .previousBillingDate(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
@@ -9823,6 +12393,7 @@ internal class UnwrapWebhookEventTest {
                             .pausedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                             .paymentMethodId("payment_method_id")
                             .paymentTermsDays(0)
+                            .resumesAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                             .scheduledChange(
                                 ScheduledPlanChange.builder()
                                     .id("id")
@@ -9963,6 +12534,7 @@ internal class UnwrapWebhookEventTest {
                         )
                         .nextBillingDate(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .onDemand(true)
+                        .pauseAtNextBillingDate(true)
                         .paymentFrequencyCount(0)
                         .paymentFrequencyInterval(TimeInterval.DAY)
                         .previousBillingDate(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
@@ -10020,6 +12592,7 @@ internal class UnwrapWebhookEventTest {
                         .pausedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .paymentMethodId("payment_method_id")
                         .paymentTermsDays(0)
+                        .resumesAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .scheduledChange(
                             ScheduledPlanChange.builder()
                                 .id("id")
@@ -10058,6 +12631,9 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
         assertThat(unwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.creditAdded()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
@@ -10069,6 +12645,11 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.creditOverageReset()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolledOver()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolloverForfeited()).isEmpty
+        assertThat(unwrapWebhookEvent.customerCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.customerUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountDeleted()).isEmpty
+        assertThat(unwrapWebhookEvent.discountUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.disputeAccepted()).isEmpty
         assertThat(unwrapWebhookEvent.disputeCancelled()).isEmpty
         assertThat(unwrapWebhookEvent.disputeChallenged()).isEmpty
@@ -10100,6 +12681,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.payoutInProgress()).isEmpty
         assertThat(unwrapWebhookEvent.payoutOnHold()).isEmpty
         assertThat(unwrapWebhookEvent.payoutSuccess()).isEmpty
+        assertThat(unwrapWebhookEvent.productCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.productUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.refundFailed()).isEmpty
         assertThat(unwrapWebhookEvent.refundSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionActive()).isEmpty
@@ -10111,8 +12694,10 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.subscriptionPaused()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPaymentMethodInactive()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPlanChanged()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionReactivated()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionRenewed()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUnpaused()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpcomingResume()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdatePaymentMethod()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdated()).isEmpty
     }
@@ -10219,6 +12804,7 @@ internal class UnwrapWebhookEventTest {
                             )
                             .nextBillingDate(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                             .onDemand(true)
+                            .pauseAtNextBillingDate(true)
                             .paymentFrequencyCount(0)
                             .paymentFrequencyInterval(TimeInterval.DAY)
                             .previousBillingDate(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
@@ -10276,6 +12862,7 @@ internal class UnwrapWebhookEventTest {
                             .pausedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                             .paymentMethodId("payment_method_id")
                             .paymentTermsDays(0)
+                            .resumesAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                             .scheduledChange(
                                 ScheduledPlanChange.builder()
                                     .id("id")
@@ -10416,6 +13003,7 @@ internal class UnwrapWebhookEventTest {
                         )
                         .nextBillingDate(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .onDemand(true)
+                        .pauseAtNextBillingDate(true)
                         .paymentFrequencyCount(0)
                         .paymentFrequencyInterval(TimeInterval.DAY)
                         .previousBillingDate(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
@@ -10473,6 +13061,7 @@ internal class UnwrapWebhookEventTest {
                         .pausedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .paymentMethodId("payment_method_id")
                         .paymentTermsDays(0)
+                        .resumesAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .scheduledChange(
                             ScheduledPlanChange.builder()
                                 .id("id")
@@ -10511,6 +13100,9 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
         assertThat(unwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.creditAdded()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
@@ -10522,6 +13114,11 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.creditOverageReset()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolledOver()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolloverForfeited()).isEmpty
+        assertThat(unwrapWebhookEvent.customerCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.customerUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountDeleted()).isEmpty
+        assertThat(unwrapWebhookEvent.discountUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.disputeAccepted()).isEmpty
         assertThat(unwrapWebhookEvent.disputeCancelled()).isEmpty
         assertThat(unwrapWebhookEvent.disputeChallenged()).isEmpty
@@ -10553,6 +13150,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.payoutInProgress()).isEmpty
         assertThat(unwrapWebhookEvent.payoutOnHold()).isEmpty
         assertThat(unwrapWebhookEvent.payoutSuccess()).isEmpty
+        assertThat(unwrapWebhookEvent.productCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.productUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.refundFailed()).isEmpty
         assertThat(unwrapWebhookEvent.refundSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionActive()).isEmpty
@@ -10564,8 +13163,10 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.subscriptionPaused()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPaymentMethodInactive()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPlanChanged()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionReactivated()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionRenewed()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUnpaused()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpcomingResume()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdatePaymentMethod()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdated()).isEmpty
     }
@@ -10672,6 +13273,7 @@ internal class UnwrapWebhookEventTest {
                             )
                             .nextBillingDate(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                             .onDemand(true)
+                            .pauseAtNextBillingDate(true)
                             .paymentFrequencyCount(0)
                             .paymentFrequencyInterval(TimeInterval.DAY)
                             .previousBillingDate(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
@@ -10729,6 +13331,7 @@ internal class UnwrapWebhookEventTest {
                             .pausedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                             .paymentMethodId("payment_method_id")
                             .paymentTermsDays(0)
+                            .resumesAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                             .scheduledChange(
                                 ScheduledPlanChange.builder()
                                     .id("id")
@@ -10869,6 +13472,7 @@ internal class UnwrapWebhookEventTest {
                         )
                         .nextBillingDate(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .onDemand(true)
+                        .pauseAtNextBillingDate(true)
                         .paymentFrequencyCount(0)
                         .paymentFrequencyInterval(TimeInterval.DAY)
                         .previousBillingDate(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
@@ -10926,6 +13530,7 @@ internal class UnwrapWebhookEventTest {
                         .pausedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .paymentMethodId("payment_method_id")
                         .paymentTermsDays(0)
+                        .resumesAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .scheduledChange(
                             ScheduledPlanChange.builder()
                                 .id("id")
@@ -10964,6 +13569,9 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
         assertThat(unwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.creditAdded()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
@@ -10975,6 +13583,11 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.creditOverageReset()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolledOver()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolloverForfeited()).isEmpty
+        assertThat(unwrapWebhookEvent.customerCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.customerUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountDeleted()).isEmpty
+        assertThat(unwrapWebhookEvent.discountUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.disputeAccepted()).isEmpty
         assertThat(unwrapWebhookEvent.disputeCancelled()).isEmpty
         assertThat(unwrapWebhookEvent.disputeChallenged()).isEmpty
@@ -11006,6 +13619,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.payoutInProgress()).isEmpty
         assertThat(unwrapWebhookEvent.payoutOnHold()).isEmpty
         assertThat(unwrapWebhookEvent.payoutSuccess()).isEmpty
+        assertThat(unwrapWebhookEvent.productCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.productUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.refundFailed()).isEmpty
         assertThat(unwrapWebhookEvent.refundSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionActive()).isEmpty
@@ -11017,8 +13632,10 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.subscriptionPaused()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPaymentMethodInactive()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPlanChanged()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionReactivated()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionRenewed()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUnpaused()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpcomingResume()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdatePaymentMethod()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdated()).isEmpty
     }
@@ -11125,6 +13742,7 @@ internal class UnwrapWebhookEventTest {
                             )
                             .nextBillingDate(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                             .onDemand(true)
+                            .pauseAtNextBillingDate(true)
                             .paymentFrequencyCount(0)
                             .paymentFrequencyInterval(TimeInterval.DAY)
                             .previousBillingDate(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
@@ -11182,6 +13800,7 @@ internal class UnwrapWebhookEventTest {
                             .pausedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                             .paymentMethodId("payment_method_id")
                             .paymentTermsDays(0)
+                            .resumesAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                             .scheduledChange(
                                 ScheduledPlanChange.builder()
                                     .id("id")
@@ -11322,6 +13941,7 @@ internal class UnwrapWebhookEventTest {
                         )
                         .nextBillingDate(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .onDemand(true)
+                        .pauseAtNextBillingDate(true)
                         .paymentFrequencyCount(0)
                         .paymentFrequencyInterval(TimeInterval.DAY)
                         .previousBillingDate(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
@@ -11379,6 +13999,7 @@ internal class UnwrapWebhookEventTest {
                         .pausedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .paymentMethodId("payment_method_id")
                         .paymentTermsDays(0)
+                        .resumesAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .scheduledChange(
                             ScheduledPlanChange.builder()
                                 .id("id")
@@ -11417,6 +14038,9 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
         assertThat(unwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.creditAdded()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
@@ -11428,6 +14052,11 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.creditOverageReset()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolledOver()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolloverForfeited()).isEmpty
+        assertThat(unwrapWebhookEvent.customerCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.customerUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountDeleted()).isEmpty
+        assertThat(unwrapWebhookEvent.discountUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.disputeAccepted()).isEmpty
         assertThat(unwrapWebhookEvent.disputeCancelled()).isEmpty
         assertThat(unwrapWebhookEvent.disputeChallenged()).isEmpty
@@ -11459,6 +14088,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.payoutInProgress()).isEmpty
         assertThat(unwrapWebhookEvent.payoutOnHold()).isEmpty
         assertThat(unwrapWebhookEvent.payoutSuccess()).isEmpty
+        assertThat(unwrapWebhookEvent.productCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.productUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.refundFailed()).isEmpty
         assertThat(unwrapWebhookEvent.refundSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionActive()).isEmpty
@@ -11470,8 +14101,10 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.subscriptionPaused()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPaymentMethodInactive()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPlanChanged()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionReactivated()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionRenewed()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUnpaused()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpcomingResume()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdatePaymentMethod()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdated()).isEmpty
     }
@@ -11578,6 +14211,7 @@ internal class UnwrapWebhookEventTest {
                             )
                             .nextBillingDate(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                             .onDemand(true)
+                            .pauseAtNextBillingDate(true)
                             .paymentFrequencyCount(0)
                             .paymentFrequencyInterval(TimeInterval.DAY)
                             .previousBillingDate(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
@@ -11635,6 +14269,7 @@ internal class UnwrapWebhookEventTest {
                             .pausedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                             .paymentMethodId("payment_method_id")
                             .paymentTermsDays(0)
+                            .resumesAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                             .scheduledChange(
                                 ScheduledPlanChange.builder()
                                     .id("id")
@@ -11775,6 +14410,7 @@ internal class UnwrapWebhookEventTest {
                         )
                         .nextBillingDate(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .onDemand(true)
+                        .pauseAtNextBillingDate(true)
                         .paymentFrequencyCount(0)
                         .paymentFrequencyInterval(TimeInterval.DAY)
                         .previousBillingDate(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
@@ -11832,6 +14468,7 @@ internal class UnwrapWebhookEventTest {
                         .pausedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .paymentMethodId("payment_method_id")
                         .paymentTermsDays(0)
+                        .resumesAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .scheduledChange(
                             ScheduledPlanChange.builder()
                                 .id("id")
@@ -11870,6 +14507,9 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
         assertThat(unwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.creditAdded()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
@@ -11881,6 +14521,11 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.creditOverageReset()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolledOver()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolloverForfeited()).isEmpty
+        assertThat(unwrapWebhookEvent.customerCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.customerUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountDeleted()).isEmpty
+        assertThat(unwrapWebhookEvent.discountUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.disputeAccepted()).isEmpty
         assertThat(unwrapWebhookEvent.disputeCancelled()).isEmpty
         assertThat(unwrapWebhookEvent.disputeChallenged()).isEmpty
@@ -11912,6 +14557,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.payoutInProgress()).isEmpty
         assertThat(unwrapWebhookEvent.payoutOnHold()).isEmpty
         assertThat(unwrapWebhookEvent.payoutSuccess()).isEmpty
+        assertThat(unwrapWebhookEvent.productCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.productUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.refundFailed()).isEmpty
         assertThat(unwrapWebhookEvent.refundSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionActive()).isEmpty
@@ -11923,8 +14570,10 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.subscriptionPaused()).contains(subscriptionPaused)
         assertThat(unwrapWebhookEvent.subscriptionPaymentMethodInactive()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPlanChanged()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionReactivated()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionRenewed()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUnpaused()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpcomingResume()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdatePaymentMethod()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdated()).isEmpty
     }
@@ -12031,6 +14680,7 @@ internal class UnwrapWebhookEventTest {
                             )
                             .nextBillingDate(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                             .onDemand(true)
+                            .pauseAtNextBillingDate(true)
                             .paymentFrequencyCount(0)
                             .paymentFrequencyInterval(TimeInterval.DAY)
                             .previousBillingDate(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
@@ -12088,6 +14738,7 @@ internal class UnwrapWebhookEventTest {
                             .pausedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                             .paymentMethodId("payment_method_id")
                             .paymentTermsDays(0)
+                            .resumesAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                             .scheduledChange(
                                 ScheduledPlanChange.builder()
                                     .id("id")
@@ -12228,6 +14879,7 @@ internal class UnwrapWebhookEventTest {
                         )
                         .nextBillingDate(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .onDemand(true)
+                        .pauseAtNextBillingDate(true)
                         .paymentFrequencyCount(0)
                         .paymentFrequencyInterval(TimeInterval.DAY)
                         .previousBillingDate(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
@@ -12285,6 +14937,7 @@ internal class UnwrapWebhookEventTest {
                         .pausedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .paymentMethodId("payment_method_id")
                         .paymentTermsDays(0)
+                        .resumesAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .scheduledChange(
                             ScheduledPlanChange.builder()
                                 .id("id")
@@ -12326,6 +14979,9 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
         assertThat(unwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.creditAdded()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
@@ -12337,6 +14993,11 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.creditOverageReset()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolledOver()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolloverForfeited()).isEmpty
+        assertThat(unwrapWebhookEvent.customerCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.customerUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountDeleted()).isEmpty
+        assertThat(unwrapWebhookEvent.discountUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.disputeAccepted()).isEmpty
         assertThat(unwrapWebhookEvent.disputeCancelled()).isEmpty
         assertThat(unwrapWebhookEvent.disputeChallenged()).isEmpty
@@ -12368,6 +15029,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.payoutInProgress()).isEmpty
         assertThat(unwrapWebhookEvent.payoutOnHold()).isEmpty
         assertThat(unwrapWebhookEvent.payoutSuccess()).isEmpty
+        assertThat(unwrapWebhookEvent.productCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.productUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.refundFailed()).isEmpty
         assertThat(unwrapWebhookEvent.refundSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionActive()).isEmpty
@@ -12380,8 +15043,10 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.subscriptionPaymentMethodInactive())
             .contains(subscriptionPaymentMethodInactive)
         assertThat(unwrapWebhookEvent.subscriptionPlanChanged()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionReactivated()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionRenewed()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUnpaused()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpcomingResume()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdatePaymentMethod()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdated()).isEmpty
     }
@@ -12488,6 +15153,7 @@ internal class UnwrapWebhookEventTest {
                             )
                             .nextBillingDate(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                             .onDemand(true)
+                            .pauseAtNextBillingDate(true)
                             .paymentFrequencyCount(0)
                             .paymentFrequencyInterval(TimeInterval.DAY)
                             .previousBillingDate(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
@@ -12545,6 +15211,7 @@ internal class UnwrapWebhookEventTest {
                             .pausedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                             .paymentMethodId("payment_method_id")
                             .paymentTermsDays(0)
+                            .resumesAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                             .scheduledChange(
                                 ScheduledPlanChange.builder()
                                     .id("id")
@@ -12685,6 +15352,7 @@ internal class UnwrapWebhookEventTest {
                         )
                         .nextBillingDate(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .onDemand(true)
+                        .pauseAtNextBillingDate(true)
                         .paymentFrequencyCount(0)
                         .paymentFrequencyInterval(TimeInterval.DAY)
                         .previousBillingDate(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
@@ -12742,6 +15410,7 @@ internal class UnwrapWebhookEventTest {
                         .pausedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .paymentMethodId("payment_method_id")
                         .paymentTermsDays(0)
+                        .resumesAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .scheduledChange(
                             ScheduledPlanChange.builder()
                                 .id("id")
@@ -12781,6 +15450,9 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
         assertThat(unwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.creditAdded()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
@@ -12792,6 +15464,11 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.creditOverageReset()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolledOver()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolloverForfeited()).isEmpty
+        assertThat(unwrapWebhookEvent.customerCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.customerUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountDeleted()).isEmpty
+        assertThat(unwrapWebhookEvent.discountUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.disputeAccepted()).isEmpty
         assertThat(unwrapWebhookEvent.disputeCancelled()).isEmpty
         assertThat(unwrapWebhookEvent.disputeChallenged()).isEmpty
@@ -12823,6 +15500,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.payoutInProgress()).isEmpty
         assertThat(unwrapWebhookEvent.payoutOnHold()).isEmpty
         assertThat(unwrapWebhookEvent.payoutSuccess()).isEmpty
+        assertThat(unwrapWebhookEvent.productCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.productUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.refundFailed()).isEmpty
         assertThat(unwrapWebhookEvent.refundSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionActive()).isEmpty
@@ -12834,8 +15513,10 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.subscriptionPaused()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPaymentMethodInactive()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPlanChanged()).contains(subscriptionPlanChanged)
+        assertThat(unwrapWebhookEvent.subscriptionReactivated()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionRenewed()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUnpaused()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpcomingResume()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdatePaymentMethod()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdated()).isEmpty
     }
@@ -12942,6 +15623,7 @@ internal class UnwrapWebhookEventTest {
                             )
                             .nextBillingDate(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                             .onDemand(true)
+                            .pauseAtNextBillingDate(true)
                             .paymentFrequencyCount(0)
                             .paymentFrequencyInterval(TimeInterval.DAY)
                             .previousBillingDate(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
@@ -12999,6 +15681,477 @@ internal class UnwrapWebhookEventTest {
                             .pausedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                             .paymentMethodId("payment_method_id")
                             .paymentTermsDays(0)
+                            .resumesAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                            .scheduledChange(
+                                ScheduledPlanChange.builder()
+                                    .id("id")
+                                    .addAddon(
+                                        ScheduledPlanChange.Addon.builder()
+                                            .addonId("addon_id")
+                                            .name("name")
+                                            .quantity(0)
+                                            .build()
+                                    )
+                                    .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                                    .effectiveAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                                    .paymentFrequencyCount(1)
+                                    .paymentFrequencyInterval(TimeInterval.DAY)
+                                    .productId("product_id")
+                                    .quantity(0)
+                                    .recurringPreTaxAmount(70797)
+                                    .taxInclusive(false)
+                                    .productDescription("product_description")
+                                    .productName("product_name")
+                                    .build()
+                            )
+                            .taxId("tax_id")
+                            .trialAmount(0)
+                            .usageThresholdAmount(0L)
+                            .usageThresholdFailureAction(UsageThresholdFailureAction.HOLD)
+                            .pastDueEndsAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                            .paymentId("payment_id")
+                            .build()
+                    )
+                    .timestamp(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                    .build()
+            )
+
+        val roundtrippedUnwrapWebhookEvent =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(unwrapWebhookEvent),
+                jacksonTypeRef<UnwrapWebhookEvent>(),
+            )
+
+        assertThat(roundtrippedUnwrapWebhookEvent).isEqualTo(unwrapWebhookEvent)
+    }
+
+    @Test
+    fun ofSubscriptionReactivated() {
+        val subscriptionReactivated =
+            SubscriptionReactivatedWebhookEvent.builder()
+                .businessId("business_id")
+                .data(
+                    SubscriptionReactivatedWebhookEvent.Data.builder()
+                        .addAddon(
+                            AddonCartResponseItem.builder().addonId("addon_id").quantity(0).build()
+                        )
+                        .billing(
+                            BillingAddress.builder()
+                                .country(CountryCode.AF)
+                                .city("city")
+                                .state("state")
+                                .street("street")
+                                .zipcode("zipcode")
+                                .build()
+                        )
+                        .billingMode(Subscription.BillingMode.NORMAL)
+                        .brandId("brand_id")
+                        .cancelAtNextBillingDate(true)
+                        .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                        .addCreditEntitlementCart(
+                            CreditEntitlementCartResponse.builder()
+                                .autoTopUp(
+                                    AutoTopUpResponse.builder()
+                                        .enabled(true)
+                                        .credits("credits")
+                                        .maxRefillsPerPeriod(0)
+                                        .threshold("threshold")
+                                        .build()
+                                )
+                                .creditEntitlementId("credit_entitlement_id")
+                                .creditEntitlementName("credit_entitlement_name")
+                                .creditsAmount("credits_amount")
+                                .expiresAtRenewal(true)
+                                .overageBalance("overage_balance")
+                                .overageBehavior(CbbOverageBehavior.FORGIVE_AT_RESET)
+                                .overageEnabled(true)
+                                .productId("product_id")
+                                .remainingBalance("remaining_balance")
+                                .rolloverEnabled(true)
+                                .unit("unit")
+                                .autoTopUpPaused(true)
+                                .autoTopUpRefillsThisPeriod(0L)
+                                .expiresAfterDays(0)
+                                .lowBalanceThresholdPercent(0)
+                                .maxRolloverCount(0)
+                                .overageLimit("overage_limit")
+                                .rolloverPercentage(0)
+                                .rolloverTimeframeCount(0)
+                                .rolloverTimeframeInterval(TimeInterval.DAY)
+                                .build()
+                        )
+                        .currency(Currency.AED)
+                        .customer(
+                            CustomerLimitedDetails.builder()
+                                .customerId("customer_id")
+                                .email("email")
+                                .name("name")
+                                .metadata(
+                                    Metadata.builder()
+                                        .putAdditionalProperty("foo", JsonValue.from("string"))
+                                        .build()
+                                )
+                                .phoneNumber("phone_number")
+                                .build()
+                        )
+                        .hasPaymentMethod(true)
+                        .metadata(
+                            Metadata.builder()
+                                .putAdditionalProperty("foo", JsonValue.from("string"))
+                                .build()
+                        )
+                        .addMeterCreditEntitlementCart(
+                            MeterCreditEntitlementCartResponse.builder()
+                                .creditEntitlementId("credit_entitlement_id")
+                                .meterId("meter_id")
+                                .meterName("meter_name")
+                                .meterUnitsPerCredit("meter_units_per_credit")
+                                .productId("product_id")
+                                .build()
+                        )
+                        .addMeter(
+                            MeterCartResponseItem.builder()
+                                .currency(Currency.AED)
+                                .freeThreshold(0L)
+                                .measurementUnit("measurement_unit")
+                                .meterId("meter_id")
+                                .name("name")
+                                .description("description")
+                                .pricePerUnit("10.50")
+                                .build()
+                        )
+                        .nextBillingDate(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                        .onDemand(true)
+                        .pauseAtNextBillingDate(true)
+                        .paymentFrequencyCount(0)
+                        .paymentFrequencyInterval(TimeInterval.DAY)
+                        .previousBillingDate(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                        .productId("product_id")
+                        .quantity(0)
+                        .recurringPreTaxAmount(0)
+                        .status(SubscriptionStatus.PENDING)
+                        .subscriptionId("subscription_id")
+                        .subscriptionPeriodCount(0)
+                        .subscriptionPeriodInterval(TimeInterval.DAY)
+                        .taxInclusive(true)
+                        .trialPeriodDays(0)
+                        .cancellationComment("cancellation_comment")
+                        .cancellationFeedback(CancellationFeedback.TOO_EXPENSIVE)
+                        .cancelledAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                        .cancelledBy(
+                            SubscriptionCancelledBy.builder()
+                                .actorType(SubscriptionCancelledBy.ActorType.CUSTOMER)
+                                .email("email")
+                                .name("name")
+                                .build()
+                        )
+                        .collectionMethod(CollectionMethod.AUTO_CHARGE)
+                        .addCustomFieldResponse(
+                            CustomFieldResponse.builder().key("key").value("value").build()
+                        )
+                        .customerBusinessName("customer_business_name")
+                        .discountCyclesRemaining(0)
+                        .discountId("discount_id")
+                        .addDiscount(
+                            DiscountDetail.builder()
+                                .amount(0)
+                                .businessId("business_id")
+                                .code("code")
+                                .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                                .discountId("discount_id")
+                                .metadata(
+                                    Metadata.builder()
+                                        .putAdditionalProperty("foo", JsonValue.from("string"))
+                                        .build()
+                                )
+                                .position(0)
+                                .preserveOnPlanChange(true)
+                                .addRestrictedTo("string")
+                                .timesUsed(0)
+                                .type(DiscountType.FLAT)
+                                .cyclesRemaining(0)
+                                .expiresAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                                .name("name")
+                                .subscriptionCycles(0)
+                                .usageLimit(0)
+                                .build()
+                        )
+                        .expiresAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                        .pausedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                        .paymentMethodId("payment_method_id")
+                        .paymentTermsDays(0)
+                        .resumesAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                        .scheduledChange(
+                            ScheduledPlanChange.builder()
+                                .id("id")
+                                .addAddon(
+                                    ScheduledPlanChange.Addon.builder()
+                                        .addonId("addon_id")
+                                        .name("name")
+                                        .quantity(0)
+                                        .build()
+                                )
+                                .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                                .effectiveAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                                .paymentFrequencyCount(1)
+                                .paymentFrequencyInterval(TimeInterval.DAY)
+                                .productId("product_id")
+                                .quantity(0)
+                                .recurringPreTaxAmount(70797)
+                                .taxInclusive(false)
+                                .productDescription("product_description")
+                                .productName("product_name")
+                                .build()
+                        )
+                        .taxId("tax_id")
+                        .trialAmount(0)
+                        .usageThresholdAmount(0L)
+                        .usageThresholdFailureAction(UsageThresholdFailureAction.HOLD)
+                        .pastDueEndsAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                        .paymentId("payment_id")
+                        .build()
+                )
+                .timestamp(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                .build()
+
+        val unwrapWebhookEvent =
+            UnwrapWebhookEvent.ofSubscriptionReactivated(subscriptionReactivated)
+
+        assertThat(unwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
+        assertThat(unwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.creditAdded()).isEmpty
+        assertThat(unwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
+        assertThat(unwrapWebhookEvent.creditBalanceLow()).isEmpty
+        assertThat(unwrapWebhookEvent.creditDeducted()).isEmpty
+        assertThat(unwrapWebhookEvent.creditExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.creditManualAdjustment()).isEmpty
+        assertThat(unwrapWebhookEvent.creditOverageCharged()).isEmpty
+        assertThat(unwrapWebhookEvent.creditOverageReset()).isEmpty
+        assertThat(unwrapWebhookEvent.creditRolledOver()).isEmpty
+        assertThat(unwrapWebhookEvent.creditRolloverForfeited()).isEmpty
+        assertThat(unwrapWebhookEvent.customerCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.customerUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountDeleted()).isEmpty
+        assertThat(unwrapWebhookEvent.discountUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.disputeAccepted()).isEmpty
+        assertThat(unwrapWebhookEvent.disputeCancelled()).isEmpty
+        assertThat(unwrapWebhookEvent.disputeChallenged()).isEmpty
+        assertThat(unwrapWebhookEvent.disputeExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.disputeLost()).isEmpty
+        assertThat(unwrapWebhookEvent.disputeOpened()).isEmpty
+        assertThat(unwrapWebhookEvent.disputeWon()).isEmpty
+        assertThat(unwrapWebhookEvent.dunningRecovered()).isEmpty
+        assertThat(unwrapWebhookEvent.dunningStarted()).isEmpty
+        assertThat(unwrapWebhookEvent.entitlementGrantCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.entitlementGrantDelivered()).isEmpty
+        assertThat(unwrapWebhookEvent.entitlementGrantFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.entitlementGrantRevoked()).isEmpty
+        assertThat(unwrapWebhookEvent.invoiceFinalized()).isEmpty
+        assertThat(unwrapWebhookEvent.invoiceMarkedUncollectable()).isEmpty
+        assertThat(unwrapWebhookEvent.invoicePaid()).isEmpty
+        assertThat(unwrapWebhookEvent.invoicePastDue()).isEmpty
+        assertThat(unwrapWebhookEvent.invoicePaymentFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.invoiceReopened()).isEmpty
+        assertThat(unwrapWebhookEvent.invoiceSent()).isEmpty
+        assertThat(unwrapWebhookEvent.invoiceVoided()).isEmpty
+        assertThat(unwrapWebhookEvent.licenseKeyCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.paymentCancelled()).isEmpty
+        assertThat(unwrapWebhookEvent.paymentFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.paymentProcessing()).isEmpty
+        assertThat(unwrapWebhookEvent.paymentSucceeded()).isEmpty
+        assertThat(unwrapWebhookEvent.payoutCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.payoutFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.payoutInProgress()).isEmpty
+        assertThat(unwrapWebhookEvent.payoutOnHold()).isEmpty
+        assertThat(unwrapWebhookEvent.payoutSuccess()).isEmpty
+        assertThat(unwrapWebhookEvent.productCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.productUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.refundFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.refundSucceeded()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionActive()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionCancelled()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionOnHold()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionPastDue()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionPaused()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionPaymentMethodInactive()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionPlanChanged()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionReactivated()).contains(subscriptionReactivated)
+        assertThat(unwrapWebhookEvent.subscriptionRenewed()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUnpaused()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpcomingResume()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpdatePaymentMethod()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpdated()).isEmpty
+    }
+
+    @Test
+    fun ofSubscriptionReactivatedRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val unwrapWebhookEvent =
+            UnwrapWebhookEvent.ofSubscriptionReactivated(
+                SubscriptionReactivatedWebhookEvent.builder()
+                    .businessId("business_id")
+                    .data(
+                        SubscriptionReactivatedWebhookEvent.Data.builder()
+                            .addAddon(
+                                AddonCartResponseItem.builder()
+                                    .addonId("addon_id")
+                                    .quantity(0)
+                                    .build()
+                            )
+                            .billing(
+                                BillingAddress.builder()
+                                    .country(CountryCode.AF)
+                                    .city("city")
+                                    .state("state")
+                                    .street("street")
+                                    .zipcode("zipcode")
+                                    .build()
+                            )
+                            .billingMode(Subscription.BillingMode.NORMAL)
+                            .brandId("brand_id")
+                            .cancelAtNextBillingDate(true)
+                            .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                            .addCreditEntitlementCart(
+                                CreditEntitlementCartResponse.builder()
+                                    .autoTopUp(
+                                        AutoTopUpResponse.builder()
+                                            .enabled(true)
+                                            .credits("credits")
+                                            .maxRefillsPerPeriod(0)
+                                            .threshold("threshold")
+                                            .build()
+                                    )
+                                    .creditEntitlementId("credit_entitlement_id")
+                                    .creditEntitlementName("credit_entitlement_name")
+                                    .creditsAmount("credits_amount")
+                                    .expiresAtRenewal(true)
+                                    .overageBalance("overage_balance")
+                                    .overageBehavior(CbbOverageBehavior.FORGIVE_AT_RESET)
+                                    .overageEnabled(true)
+                                    .productId("product_id")
+                                    .remainingBalance("remaining_balance")
+                                    .rolloverEnabled(true)
+                                    .unit("unit")
+                                    .autoTopUpPaused(true)
+                                    .autoTopUpRefillsThisPeriod(0L)
+                                    .expiresAfterDays(0)
+                                    .lowBalanceThresholdPercent(0)
+                                    .maxRolloverCount(0)
+                                    .overageLimit("overage_limit")
+                                    .rolloverPercentage(0)
+                                    .rolloverTimeframeCount(0)
+                                    .rolloverTimeframeInterval(TimeInterval.DAY)
+                                    .build()
+                            )
+                            .currency(Currency.AED)
+                            .customer(
+                                CustomerLimitedDetails.builder()
+                                    .customerId("customer_id")
+                                    .email("email")
+                                    .name("name")
+                                    .metadata(
+                                        Metadata.builder()
+                                            .putAdditionalProperty("foo", JsonValue.from("string"))
+                                            .build()
+                                    )
+                                    .phoneNumber("phone_number")
+                                    .build()
+                            )
+                            .hasPaymentMethod(true)
+                            .metadata(
+                                Metadata.builder()
+                                    .putAdditionalProperty("foo", JsonValue.from("string"))
+                                    .build()
+                            )
+                            .addMeterCreditEntitlementCart(
+                                MeterCreditEntitlementCartResponse.builder()
+                                    .creditEntitlementId("credit_entitlement_id")
+                                    .meterId("meter_id")
+                                    .meterName("meter_name")
+                                    .meterUnitsPerCredit("meter_units_per_credit")
+                                    .productId("product_id")
+                                    .build()
+                            )
+                            .addMeter(
+                                MeterCartResponseItem.builder()
+                                    .currency(Currency.AED)
+                                    .freeThreshold(0L)
+                                    .measurementUnit("measurement_unit")
+                                    .meterId("meter_id")
+                                    .name("name")
+                                    .description("description")
+                                    .pricePerUnit("10.50")
+                                    .build()
+                            )
+                            .nextBillingDate(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                            .onDemand(true)
+                            .pauseAtNextBillingDate(true)
+                            .paymentFrequencyCount(0)
+                            .paymentFrequencyInterval(TimeInterval.DAY)
+                            .previousBillingDate(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                            .productId("product_id")
+                            .quantity(0)
+                            .recurringPreTaxAmount(0)
+                            .status(SubscriptionStatus.PENDING)
+                            .subscriptionId("subscription_id")
+                            .subscriptionPeriodCount(0)
+                            .subscriptionPeriodInterval(TimeInterval.DAY)
+                            .taxInclusive(true)
+                            .trialPeriodDays(0)
+                            .cancellationComment("cancellation_comment")
+                            .cancellationFeedback(CancellationFeedback.TOO_EXPENSIVE)
+                            .cancelledAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                            .cancelledBy(
+                                SubscriptionCancelledBy.builder()
+                                    .actorType(SubscriptionCancelledBy.ActorType.CUSTOMER)
+                                    .email("email")
+                                    .name("name")
+                                    .build()
+                            )
+                            .collectionMethod(CollectionMethod.AUTO_CHARGE)
+                            .addCustomFieldResponse(
+                                CustomFieldResponse.builder().key("key").value("value").build()
+                            )
+                            .customerBusinessName("customer_business_name")
+                            .discountCyclesRemaining(0)
+                            .discountId("discount_id")
+                            .addDiscount(
+                                DiscountDetail.builder()
+                                    .amount(0)
+                                    .businessId("business_id")
+                                    .code("code")
+                                    .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                                    .discountId("discount_id")
+                                    .metadata(
+                                        Metadata.builder()
+                                            .putAdditionalProperty("foo", JsonValue.from("string"))
+                                            .build()
+                                    )
+                                    .position(0)
+                                    .preserveOnPlanChange(true)
+                                    .addRestrictedTo("string")
+                                    .timesUsed(0)
+                                    .type(DiscountType.FLAT)
+                                    .cyclesRemaining(0)
+                                    .expiresAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                                    .name("name")
+                                    .subscriptionCycles(0)
+                                    .usageLimit(0)
+                                    .build()
+                            )
+                            .expiresAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                            .pausedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                            .paymentMethodId("payment_method_id")
+                            .paymentTermsDays(0)
+                            .resumesAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                             .scheduledChange(
                                 ScheduledPlanChange.builder()
                                     .id("id")
@@ -13139,6 +16292,7 @@ internal class UnwrapWebhookEventTest {
                         )
                         .nextBillingDate(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .onDemand(true)
+                        .pauseAtNextBillingDate(true)
                         .paymentFrequencyCount(0)
                         .paymentFrequencyInterval(TimeInterval.DAY)
                         .previousBillingDate(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
@@ -13196,6 +16350,7 @@ internal class UnwrapWebhookEventTest {
                         .pausedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .paymentMethodId("payment_method_id")
                         .paymentTermsDays(0)
+                        .resumesAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .scheduledChange(
                             ScheduledPlanChange.builder()
                                 .id("id")
@@ -13234,6 +16389,9 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
         assertThat(unwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.creditAdded()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
@@ -13245,6 +16403,11 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.creditOverageReset()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolledOver()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolloverForfeited()).isEmpty
+        assertThat(unwrapWebhookEvent.customerCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.customerUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountDeleted()).isEmpty
+        assertThat(unwrapWebhookEvent.discountUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.disputeAccepted()).isEmpty
         assertThat(unwrapWebhookEvent.disputeCancelled()).isEmpty
         assertThat(unwrapWebhookEvent.disputeChallenged()).isEmpty
@@ -13276,6 +16439,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.payoutInProgress()).isEmpty
         assertThat(unwrapWebhookEvent.payoutOnHold()).isEmpty
         assertThat(unwrapWebhookEvent.payoutSuccess()).isEmpty
+        assertThat(unwrapWebhookEvent.productCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.productUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.refundFailed()).isEmpty
         assertThat(unwrapWebhookEvent.refundSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionActive()).isEmpty
@@ -13287,8 +16452,10 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.subscriptionPaused()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPaymentMethodInactive()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPlanChanged()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionReactivated()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionRenewed()).contains(subscriptionRenewed)
         assertThat(unwrapWebhookEvent.subscriptionUnpaused()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpcomingResume()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdatePaymentMethod()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdated()).isEmpty
     }
@@ -13395,6 +16562,7 @@ internal class UnwrapWebhookEventTest {
                             )
                             .nextBillingDate(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                             .onDemand(true)
+                            .pauseAtNextBillingDate(true)
                             .paymentFrequencyCount(0)
                             .paymentFrequencyInterval(TimeInterval.DAY)
                             .previousBillingDate(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
@@ -13452,6 +16620,7 @@ internal class UnwrapWebhookEventTest {
                             .pausedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                             .paymentMethodId("payment_method_id")
                             .paymentTermsDays(0)
+                            .resumesAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                             .scheduledChange(
                                 ScheduledPlanChange.builder()
                                     .id("id")
@@ -13592,6 +16761,7 @@ internal class UnwrapWebhookEventTest {
                         )
                         .nextBillingDate(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .onDemand(true)
+                        .pauseAtNextBillingDate(true)
                         .paymentFrequencyCount(0)
                         .paymentFrequencyInterval(TimeInterval.DAY)
                         .previousBillingDate(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
@@ -13649,6 +16819,7 @@ internal class UnwrapWebhookEventTest {
                         .pausedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .paymentMethodId("payment_method_id")
                         .paymentTermsDays(0)
+                        .resumesAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .scheduledChange(
                             ScheduledPlanChange.builder()
                                 .id("id")
@@ -13687,6 +16858,9 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
         assertThat(unwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.creditAdded()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
@@ -13698,6 +16872,11 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.creditOverageReset()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolledOver()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolloverForfeited()).isEmpty
+        assertThat(unwrapWebhookEvent.customerCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.customerUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountDeleted()).isEmpty
+        assertThat(unwrapWebhookEvent.discountUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.disputeAccepted()).isEmpty
         assertThat(unwrapWebhookEvent.disputeCancelled()).isEmpty
         assertThat(unwrapWebhookEvent.disputeChallenged()).isEmpty
@@ -13729,6 +16908,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.payoutInProgress()).isEmpty
         assertThat(unwrapWebhookEvent.payoutOnHold()).isEmpty
         assertThat(unwrapWebhookEvent.payoutSuccess()).isEmpty
+        assertThat(unwrapWebhookEvent.productCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.productUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.refundFailed()).isEmpty
         assertThat(unwrapWebhookEvent.refundSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionActive()).isEmpty
@@ -13740,8 +16921,10 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.subscriptionPaused()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPaymentMethodInactive()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPlanChanged()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionReactivated()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionRenewed()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUnpaused()).contains(subscriptionUnpaused)
+        assertThat(unwrapWebhookEvent.subscriptionUpcomingResume()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdatePaymentMethod()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdated()).isEmpty
     }
@@ -13848,6 +17031,7 @@ internal class UnwrapWebhookEventTest {
                             )
                             .nextBillingDate(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                             .onDemand(true)
+                            .pauseAtNextBillingDate(true)
                             .paymentFrequencyCount(0)
                             .paymentFrequencyInterval(TimeInterval.DAY)
                             .previousBillingDate(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
@@ -13905,6 +17089,478 @@ internal class UnwrapWebhookEventTest {
                             .pausedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                             .paymentMethodId("payment_method_id")
                             .paymentTermsDays(0)
+                            .resumesAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                            .scheduledChange(
+                                ScheduledPlanChange.builder()
+                                    .id("id")
+                                    .addAddon(
+                                        ScheduledPlanChange.Addon.builder()
+                                            .addonId("addon_id")
+                                            .name("name")
+                                            .quantity(0)
+                                            .build()
+                                    )
+                                    .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                                    .effectiveAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                                    .paymentFrequencyCount(1)
+                                    .paymentFrequencyInterval(TimeInterval.DAY)
+                                    .productId("product_id")
+                                    .quantity(0)
+                                    .recurringPreTaxAmount(70797)
+                                    .taxInclusive(false)
+                                    .productDescription("product_description")
+                                    .productName("product_name")
+                                    .build()
+                            )
+                            .taxId("tax_id")
+                            .trialAmount(0)
+                            .usageThresholdAmount(0L)
+                            .usageThresholdFailureAction(UsageThresholdFailureAction.HOLD)
+                            .pastDueEndsAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                            .paymentId("payment_id")
+                            .build()
+                    )
+                    .timestamp(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                    .build()
+            )
+
+        val roundtrippedUnwrapWebhookEvent =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(unwrapWebhookEvent),
+                jacksonTypeRef<UnwrapWebhookEvent>(),
+            )
+
+        assertThat(roundtrippedUnwrapWebhookEvent).isEqualTo(unwrapWebhookEvent)
+    }
+
+    @Test
+    fun ofSubscriptionUpcomingResume() {
+        val subscriptionUpcomingResume =
+            SubscriptionUpcomingResumeWebhookEvent.builder()
+                .businessId("business_id")
+                .data(
+                    SubscriptionUpcomingResumeWebhookEvent.Data.builder()
+                        .addAddon(
+                            AddonCartResponseItem.builder().addonId("addon_id").quantity(0).build()
+                        )
+                        .billing(
+                            BillingAddress.builder()
+                                .country(CountryCode.AF)
+                                .city("city")
+                                .state("state")
+                                .street("street")
+                                .zipcode("zipcode")
+                                .build()
+                        )
+                        .billingMode(Subscription.BillingMode.NORMAL)
+                        .brandId("brand_id")
+                        .cancelAtNextBillingDate(true)
+                        .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                        .addCreditEntitlementCart(
+                            CreditEntitlementCartResponse.builder()
+                                .autoTopUp(
+                                    AutoTopUpResponse.builder()
+                                        .enabled(true)
+                                        .credits("credits")
+                                        .maxRefillsPerPeriod(0)
+                                        .threshold("threshold")
+                                        .build()
+                                )
+                                .creditEntitlementId("credit_entitlement_id")
+                                .creditEntitlementName("credit_entitlement_name")
+                                .creditsAmount("credits_amount")
+                                .expiresAtRenewal(true)
+                                .overageBalance("overage_balance")
+                                .overageBehavior(CbbOverageBehavior.FORGIVE_AT_RESET)
+                                .overageEnabled(true)
+                                .productId("product_id")
+                                .remainingBalance("remaining_balance")
+                                .rolloverEnabled(true)
+                                .unit("unit")
+                                .autoTopUpPaused(true)
+                                .autoTopUpRefillsThisPeriod(0L)
+                                .expiresAfterDays(0)
+                                .lowBalanceThresholdPercent(0)
+                                .maxRolloverCount(0)
+                                .overageLimit("overage_limit")
+                                .rolloverPercentage(0)
+                                .rolloverTimeframeCount(0)
+                                .rolloverTimeframeInterval(TimeInterval.DAY)
+                                .build()
+                        )
+                        .currency(Currency.AED)
+                        .customer(
+                            CustomerLimitedDetails.builder()
+                                .customerId("customer_id")
+                                .email("email")
+                                .name("name")
+                                .metadata(
+                                    Metadata.builder()
+                                        .putAdditionalProperty("foo", JsonValue.from("string"))
+                                        .build()
+                                )
+                                .phoneNumber("phone_number")
+                                .build()
+                        )
+                        .hasPaymentMethod(true)
+                        .metadata(
+                            Metadata.builder()
+                                .putAdditionalProperty("foo", JsonValue.from("string"))
+                                .build()
+                        )
+                        .addMeterCreditEntitlementCart(
+                            MeterCreditEntitlementCartResponse.builder()
+                                .creditEntitlementId("credit_entitlement_id")
+                                .meterId("meter_id")
+                                .meterName("meter_name")
+                                .meterUnitsPerCredit("meter_units_per_credit")
+                                .productId("product_id")
+                                .build()
+                        )
+                        .addMeter(
+                            MeterCartResponseItem.builder()
+                                .currency(Currency.AED)
+                                .freeThreshold(0L)
+                                .measurementUnit("measurement_unit")
+                                .meterId("meter_id")
+                                .name("name")
+                                .description("description")
+                                .pricePerUnit("10.50")
+                                .build()
+                        )
+                        .nextBillingDate(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                        .onDemand(true)
+                        .pauseAtNextBillingDate(true)
+                        .paymentFrequencyCount(0)
+                        .paymentFrequencyInterval(TimeInterval.DAY)
+                        .previousBillingDate(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                        .productId("product_id")
+                        .quantity(0)
+                        .recurringPreTaxAmount(0)
+                        .status(SubscriptionStatus.PENDING)
+                        .subscriptionId("subscription_id")
+                        .subscriptionPeriodCount(0)
+                        .subscriptionPeriodInterval(TimeInterval.DAY)
+                        .taxInclusive(true)
+                        .trialPeriodDays(0)
+                        .cancellationComment("cancellation_comment")
+                        .cancellationFeedback(CancellationFeedback.TOO_EXPENSIVE)
+                        .cancelledAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                        .cancelledBy(
+                            SubscriptionCancelledBy.builder()
+                                .actorType(SubscriptionCancelledBy.ActorType.CUSTOMER)
+                                .email("email")
+                                .name("name")
+                                .build()
+                        )
+                        .collectionMethod(CollectionMethod.AUTO_CHARGE)
+                        .addCustomFieldResponse(
+                            CustomFieldResponse.builder().key("key").value("value").build()
+                        )
+                        .customerBusinessName("customer_business_name")
+                        .discountCyclesRemaining(0)
+                        .discountId("discount_id")
+                        .addDiscount(
+                            DiscountDetail.builder()
+                                .amount(0)
+                                .businessId("business_id")
+                                .code("code")
+                                .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                                .discountId("discount_id")
+                                .metadata(
+                                    Metadata.builder()
+                                        .putAdditionalProperty("foo", JsonValue.from("string"))
+                                        .build()
+                                )
+                                .position(0)
+                                .preserveOnPlanChange(true)
+                                .addRestrictedTo("string")
+                                .timesUsed(0)
+                                .type(DiscountType.FLAT)
+                                .cyclesRemaining(0)
+                                .expiresAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                                .name("name")
+                                .subscriptionCycles(0)
+                                .usageLimit(0)
+                                .build()
+                        )
+                        .expiresAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                        .pausedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                        .paymentMethodId("payment_method_id")
+                        .paymentTermsDays(0)
+                        .resumesAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                        .scheduledChange(
+                            ScheduledPlanChange.builder()
+                                .id("id")
+                                .addAddon(
+                                    ScheduledPlanChange.Addon.builder()
+                                        .addonId("addon_id")
+                                        .name("name")
+                                        .quantity(0)
+                                        .build()
+                                )
+                                .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                                .effectiveAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                                .paymentFrequencyCount(1)
+                                .paymentFrequencyInterval(TimeInterval.DAY)
+                                .productId("product_id")
+                                .quantity(0)
+                                .recurringPreTaxAmount(70797)
+                                .taxInclusive(false)
+                                .productDescription("product_description")
+                                .productName("product_name")
+                                .build()
+                        )
+                        .taxId("tax_id")
+                        .trialAmount(0)
+                        .usageThresholdAmount(0L)
+                        .usageThresholdFailureAction(UsageThresholdFailureAction.HOLD)
+                        .pastDueEndsAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                        .paymentId("payment_id")
+                        .build()
+                )
+                .timestamp(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                .build()
+
+        val unwrapWebhookEvent =
+            UnwrapWebhookEvent.ofSubscriptionUpcomingResume(subscriptionUpcomingResume)
+
+        assertThat(unwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
+        assertThat(unwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.creditAdded()).isEmpty
+        assertThat(unwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
+        assertThat(unwrapWebhookEvent.creditBalanceLow()).isEmpty
+        assertThat(unwrapWebhookEvent.creditDeducted()).isEmpty
+        assertThat(unwrapWebhookEvent.creditExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.creditManualAdjustment()).isEmpty
+        assertThat(unwrapWebhookEvent.creditOverageCharged()).isEmpty
+        assertThat(unwrapWebhookEvent.creditOverageReset()).isEmpty
+        assertThat(unwrapWebhookEvent.creditRolledOver()).isEmpty
+        assertThat(unwrapWebhookEvent.creditRolloverForfeited()).isEmpty
+        assertThat(unwrapWebhookEvent.customerCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.customerUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountDeleted()).isEmpty
+        assertThat(unwrapWebhookEvent.discountUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.disputeAccepted()).isEmpty
+        assertThat(unwrapWebhookEvent.disputeCancelled()).isEmpty
+        assertThat(unwrapWebhookEvent.disputeChallenged()).isEmpty
+        assertThat(unwrapWebhookEvent.disputeExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.disputeLost()).isEmpty
+        assertThat(unwrapWebhookEvent.disputeOpened()).isEmpty
+        assertThat(unwrapWebhookEvent.disputeWon()).isEmpty
+        assertThat(unwrapWebhookEvent.dunningRecovered()).isEmpty
+        assertThat(unwrapWebhookEvent.dunningStarted()).isEmpty
+        assertThat(unwrapWebhookEvent.entitlementGrantCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.entitlementGrantDelivered()).isEmpty
+        assertThat(unwrapWebhookEvent.entitlementGrantFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.entitlementGrantRevoked()).isEmpty
+        assertThat(unwrapWebhookEvent.invoiceFinalized()).isEmpty
+        assertThat(unwrapWebhookEvent.invoiceMarkedUncollectable()).isEmpty
+        assertThat(unwrapWebhookEvent.invoicePaid()).isEmpty
+        assertThat(unwrapWebhookEvent.invoicePastDue()).isEmpty
+        assertThat(unwrapWebhookEvent.invoicePaymentFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.invoiceReopened()).isEmpty
+        assertThat(unwrapWebhookEvent.invoiceSent()).isEmpty
+        assertThat(unwrapWebhookEvent.invoiceVoided()).isEmpty
+        assertThat(unwrapWebhookEvent.licenseKeyCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.paymentCancelled()).isEmpty
+        assertThat(unwrapWebhookEvent.paymentFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.paymentProcessing()).isEmpty
+        assertThat(unwrapWebhookEvent.paymentSucceeded()).isEmpty
+        assertThat(unwrapWebhookEvent.payoutCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.payoutFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.payoutInProgress()).isEmpty
+        assertThat(unwrapWebhookEvent.payoutOnHold()).isEmpty
+        assertThat(unwrapWebhookEvent.payoutSuccess()).isEmpty
+        assertThat(unwrapWebhookEvent.productCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.productUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.refundFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.refundSucceeded()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionActive()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionCancelled()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionOnHold()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionPastDue()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionPaused()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionPaymentMethodInactive()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionPlanChanged()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionReactivated()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionRenewed()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUnpaused()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpcomingResume())
+            .contains(subscriptionUpcomingResume)
+        assertThat(unwrapWebhookEvent.subscriptionUpdatePaymentMethod()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpdated()).isEmpty
+    }
+
+    @Test
+    fun ofSubscriptionUpcomingResumeRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val unwrapWebhookEvent =
+            UnwrapWebhookEvent.ofSubscriptionUpcomingResume(
+                SubscriptionUpcomingResumeWebhookEvent.builder()
+                    .businessId("business_id")
+                    .data(
+                        SubscriptionUpcomingResumeWebhookEvent.Data.builder()
+                            .addAddon(
+                                AddonCartResponseItem.builder()
+                                    .addonId("addon_id")
+                                    .quantity(0)
+                                    .build()
+                            )
+                            .billing(
+                                BillingAddress.builder()
+                                    .country(CountryCode.AF)
+                                    .city("city")
+                                    .state("state")
+                                    .street("street")
+                                    .zipcode("zipcode")
+                                    .build()
+                            )
+                            .billingMode(Subscription.BillingMode.NORMAL)
+                            .brandId("brand_id")
+                            .cancelAtNextBillingDate(true)
+                            .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                            .addCreditEntitlementCart(
+                                CreditEntitlementCartResponse.builder()
+                                    .autoTopUp(
+                                        AutoTopUpResponse.builder()
+                                            .enabled(true)
+                                            .credits("credits")
+                                            .maxRefillsPerPeriod(0)
+                                            .threshold("threshold")
+                                            .build()
+                                    )
+                                    .creditEntitlementId("credit_entitlement_id")
+                                    .creditEntitlementName("credit_entitlement_name")
+                                    .creditsAmount("credits_amount")
+                                    .expiresAtRenewal(true)
+                                    .overageBalance("overage_balance")
+                                    .overageBehavior(CbbOverageBehavior.FORGIVE_AT_RESET)
+                                    .overageEnabled(true)
+                                    .productId("product_id")
+                                    .remainingBalance("remaining_balance")
+                                    .rolloverEnabled(true)
+                                    .unit("unit")
+                                    .autoTopUpPaused(true)
+                                    .autoTopUpRefillsThisPeriod(0L)
+                                    .expiresAfterDays(0)
+                                    .lowBalanceThresholdPercent(0)
+                                    .maxRolloverCount(0)
+                                    .overageLimit("overage_limit")
+                                    .rolloverPercentage(0)
+                                    .rolloverTimeframeCount(0)
+                                    .rolloverTimeframeInterval(TimeInterval.DAY)
+                                    .build()
+                            )
+                            .currency(Currency.AED)
+                            .customer(
+                                CustomerLimitedDetails.builder()
+                                    .customerId("customer_id")
+                                    .email("email")
+                                    .name("name")
+                                    .metadata(
+                                        Metadata.builder()
+                                            .putAdditionalProperty("foo", JsonValue.from("string"))
+                                            .build()
+                                    )
+                                    .phoneNumber("phone_number")
+                                    .build()
+                            )
+                            .hasPaymentMethod(true)
+                            .metadata(
+                                Metadata.builder()
+                                    .putAdditionalProperty("foo", JsonValue.from("string"))
+                                    .build()
+                            )
+                            .addMeterCreditEntitlementCart(
+                                MeterCreditEntitlementCartResponse.builder()
+                                    .creditEntitlementId("credit_entitlement_id")
+                                    .meterId("meter_id")
+                                    .meterName("meter_name")
+                                    .meterUnitsPerCredit("meter_units_per_credit")
+                                    .productId("product_id")
+                                    .build()
+                            )
+                            .addMeter(
+                                MeterCartResponseItem.builder()
+                                    .currency(Currency.AED)
+                                    .freeThreshold(0L)
+                                    .measurementUnit("measurement_unit")
+                                    .meterId("meter_id")
+                                    .name("name")
+                                    .description("description")
+                                    .pricePerUnit("10.50")
+                                    .build()
+                            )
+                            .nextBillingDate(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                            .onDemand(true)
+                            .pauseAtNextBillingDate(true)
+                            .paymentFrequencyCount(0)
+                            .paymentFrequencyInterval(TimeInterval.DAY)
+                            .previousBillingDate(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                            .productId("product_id")
+                            .quantity(0)
+                            .recurringPreTaxAmount(0)
+                            .status(SubscriptionStatus.PENDING)
+                            .subscriptionId("subscription_id")
+                            .subscriptionPeriodCount(0)
+                            .subscriptionPeriodInterval(TimeInterval.DAY)
+                            .taxInclusive(true)
+                            .trialPeriodDays(0)
+                            .cancellationComment("cancellation_comment")
+                            .cancellationFeedback(CancellationFeedback.TOO_EXPENSIVE)
+                            .cancelledAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                            .cancelledBy(
+                                SubscriptionCancelledBy.builder()
+                                    .actorType(SubscriptionCancelledBy.ActorType.CUSTOMER)
+                                    .email("email")
+                                    .name("name")
+                                    .build()
+                            )
+                            .collectionMethod(CollectionMethod.AUTO_CHARGE)
+                            .addCustomFieldResponse(
+                                CustomFieldResponse.builder().key("key").value("value").build()
+                            )
+                            .customerBusinessName("customer_business_name")
+                            .discountCyclesRemaining(0)
+                            .discountId("discount_id")
+                            .addDiscount(
+                                DiscountDetail.builder()
+                                    .amount(0)
+                                    .businessId("business_id")
+                                    .code("code")
+                                    .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                                    .discountId("discount_id")
+                                    .metadata(
+                                        Metadata.builder()
+                                            .putAdditionalProperty("foo", JsonValue.from("string"))
+                                            .build()
+                                    )
+                                    .position(0)
+                                    .preserveOnPlanChange(true)
+                                    .addRestrictedTo("string")
+                                    .timesUsed(0)
+                                    .type(DiscountType.FLAT)
+                                    .cyclesRemaining(0)
+                                    .expiresAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                                    .name("name")
+                                    .subscriptionCycles(0)
+                                    .usageLimit(0)
+                                    .build()
+                            )
+                            .expiresAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                            .pausedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                            .paymentMethodId("payment_method_id")
+                            .paymentTermsDays(0)
+                            .resumesAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                             .scheduledChange(
                                 ScheduledPlanChange.builder()
                                     .id("id")
@@ -14045,6 +17701,7 @@ internal class UnwrapWebhookEventTest {
                         )
                         .nextBillingDate(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .onDemand(true)
+                        .pauseAtNextBillingDate(true)
                         .paymentFrequencyCount(0)
                         .paymentFrequencyInterval(TimeInterval.DAY)
                         .previousBillingDate(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
@@ -14102,6 +17759,7 @@ internal class UnwrapWebhookEventTest {
                         .pausedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .paymentMethodId("payment_method_id")
                         .paymentTermsDays(0)
+                        .resumesAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .scheduledChange(
                             ScheduledPlanChange.builder()
                                 .id("id")
@@ -14141,6 +17799,9 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
         assertThat(unwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.creditAdded()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
@@ -14152,6 +17813,11 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.creditOverageReset()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolledOver()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolloverForfeited()).isEmpty
+        assertThat(unwrapWebhookEvent.customerCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.customerUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountDeleted()).isEmpty
+        assertThat(unwrapWebhookEvent.discountUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.disputeAccepted()).isEmpty
         assertThat(unwrapWebhookEvent.disputeCancelled()).isEmpty
         assertThat(unwrapWebhookEvent.disputeChallenged()).isEmpty
@@ -14183,6 +17849,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.payoutInProgress()).isEmpty
         assertThat(unwrapWebhookEvent.payoutOnHold()).isEmpty
         assertThat(unwrapWebhookEvent.payoutSuccess()).isEmpty
+        assertThat(unwrapWebhookEvent.productCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.productUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.refundFailed()).isEmpty
         assertThat(unwrapWebhookEvent.refundSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionActive()).isEmpty
@@ -14194,8 +17862,10 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.subscriptionPaused()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPaymentMethodInactive()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPlanChanged()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionReactivated()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionRenewed()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUnpaused()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpcomingResume()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdatePaymentMethod())
             .contains(subscriptionUpdatePaymentMethod)
         assertThat(unwrapWebhookEvent.subscriptionUpdated()).isEmpty
@@ -14303,6 +17973,7 @@ internal class UnwrapWebhookEventTest {
                             )
                             .nextBillingDate(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                             .onDemand(true)
+                            .pauseAtNextBillingDate(true)
                             .paymentFrequencyCount(0)
                             .paymentFrequencyInterval(TimeInterval.DAY)
                             .previousBillingDate(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
@@ -14360,6 +18031,7 @@ internal class UnwrapWebhookEventTest {
                             .pausedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                             .paymentMethodId("payment_method_id")
                             .paymentTermsDays(0)
+                            .resumesAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                             .scheduledChange(
                                 ScheduledPlanChange.builder()
                                     .id("id")
@@ -14500,6 +18172,7 @@ internal class UnwrapWebhookEventTest {
                         )
                         .nextBillingDate(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .onDemand(true)
+                        .pauseAtNextBillingDate(true)
                         .paymentFrequencyCount(0)
                         .paymentFrequencyInterval(TimeInterval.DAY)
                         .previousBillingDate(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
@@ -14557,6 +18230,7 @@ internal class UnwrapWebhookEventTest {
                         .pausedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .paymentMethodId("payment_method_id")
                         .paymentTermsDays(0)
+                        .resumesAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .scheduledChange(
                             ScheduledPlanChange.builder()
                                 .id("id")
@@ -14595,6 +18269,9 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.abandonedCheckoutDetected()).isEmpty
         assertThat(unwrapWebhookEvent.abandonedCheckoutRecovered()).isEmpty
         assertThat(unwrapWebhookEvent.checkoutSessionBlocked()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.checkoutSessionUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.creditAdded()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpFailed()).isEmpty
         assertThat(unwrapWebhookEvent.creditAutoTopUpSucceeded()).isEmpty
@@ -14606,6 +18283,11 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.creditOverageReset()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolledOver()).isEmpty
         assertThat(unwrapWebhookEvent.creditRolloverForfeited()).isEmpty
+        assertThat(unwrapWebhookEvent.customerCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.customerUpdated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.discountDeleted()).isEmpty
+        assertThat(unwrapWebhookEvent.discountUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.disputeAccepted()).isEmpty
         assertThat(unwrapWebhookEvent.disputeCancelled()).isEmpty
         assertThat(unwrapWebhookEvent.disputeChallenged()).isEmpty
@@ -14637,6 +18319,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.payoutInProgress()).isEmpty
         assertThat(unwrapWebhookEvent.payoutOnHold()).isEmpty
         assertThat(unwrapWebhookEvent.payoutSuccess()).isEmpty
+        assertThat(unwrapWebhookEvent.productCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.productUpdated()).isEmpty
         assertThat(unwrapWebhookEvent.refundFailed()).isEmpty
         assertThat(unwrapWebhookEvent.refundSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionActive()).isEmpty
@@ -14648,8 +18332,10 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.subscriptionPaused()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPaymentMethodInactive()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionPlanChanged()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionReactivated()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionRenewed()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUnpaused()).isEmpty
+        assertThat(unwrapWebhookEvent.subscriptionUpcomingResume()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdatePaymentMethod()).isEmpty
         assertThat(unwrapWebhookEvent.subscriptionUpdated()).contains(subscriptionUpdated)
     }
@@ -14756,6 +18442,7 @@ internal class UnwrapWebhookEventTest {
                             )
                             .nextBillingDate(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                             .onDemand(true)
+                            .pauseAtNextBillingDate(true)
                             .paymentFrequencyCount(0)
                             .paymentFrequencyInterval(TimeInterval.DAY)
                             .previousBillingDate(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
@@ -14813,6 +18500,7 @@ internal class UnwrapWebhookEventTest {
                             .pausedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                             .paymentMethodId("payment_method_id")
                             .paymentTermsDays(0)
+                            .resumesAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                             .scheduledChange(
                                 ScheduledPlanChange.builder()
                                     .id("id")
