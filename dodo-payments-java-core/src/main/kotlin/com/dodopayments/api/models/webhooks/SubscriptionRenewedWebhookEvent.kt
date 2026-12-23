@@ -332,6 +332,7 @@ private constructor(
         private val meters: JsonField<List<MeterCartResponseItem>>,
         private val nextBillingDate: JsonField<OffsetDateTime>,
         private val onDemand: JsonField<Boolean>,
+        private val pauseAtNextBillingDate: JsonField<Boolean>,
         private val paymentFrequencyCount: JsonField<Int>,
         private val paymentFrequencyInterval: JsonField<TimeInterval>,
         private val previousBillingDate: JsonField<OffsetDateTime>,
@@ -358,6 +359,7 @@ private constructor(
         private val pausedAt: JsonField<OffsetDateTime>,
         private val paymentMethodId: JsonField<String>,
         private val paymentTermsDays: JsonField<Int>,
+        private val resumesAt: JsonField<OffsetDateTime>,
         private val scheduledChange: JsonField<ScheduledPlanChange>,
         private val taxId: JsonField<String>,
         private val trialAmount: JsonField<Int>,
@@ -415,6 +417,9 @@ private constructor(
             @JsonProperty("on_demand")
             @ExcludeMissing
             onDemand: JsonField<Boolean> = JsonMissing.of(),
+            @JsonProperty("pause_at_next_billing_date")
+            @ExcludeMissing
+            pauseAtNextBillingDate: JsonField<Boolean> = JsonMissing.of(),
             @JsonProperty("payment_frequency_count")
             @ExcludeMissing
             paymentFrequencyCount: JsonField<Int> = JsonMissing.of(),
@@ -491,6 +496,9 @@ private constructor(
             @JsonProperty("payment_terms_days")
             @ExcludeMissing
             paymentTermsDays: JsonField<Int> = JsonMissing.of(),
+            @JsonProperty("resumes_at")
+            @ExcludeMissing
+            resumesAt: JsonField<OffsetDateTime> = JsonMissing.of(),
             @JsonProperty("scheduled_change")
             @ExcludeMissing
             scheduledChange: JsonField<ScheduledPlanChange> = JsonMissing.of(),
@@ -526,6 +534,7 @@ private constructor(
             meters,
             nextBillingDate,
             onDemand,
+            pauseAtNextBillingDate,
             paymentFrequencyCount,
             paymentFrequencyInterval,
             previousBillingDate,
@@ -552,6 +561,7 @@ private constructor(
             pausedAt,
             paymentMethodId,
             paymentTermsDays,
+            resumesAt,
             scheduledChange,
             taxId,
             trialAmount,
@@ -579,6 +589,7 @@ private constructor(
                 .meters(meters)
                 .nextBillingDate(nextBillingDate)
                 .onDemand(onDemand)
+                .pauseAtNextBillingDate(pauseAtNextBillingDate)
                 .paymentFrequencyCount(paymentFrequencyCount)
                 .paymentFrequencyInterval(paymentFrequencyInterval)
                 .previousBillingDate(previousBillingDate)
@@ -605,6 +616,7 @@ private constructor(
                 .pausedAt(pausedAt)
                 .paymentMethodId(paymentMethodId)
                 .paymentTermsDays(paymentTermsDays)
+                .resumesAt(resumesAt)
                 .scheduledChange(scheduledChange)
                 .taxId(taxId)
                 .trialAmount(trialAmount)
@@ -735,6 +747,15 @@ private constructor(
          *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
          */
         fun onDemand(): Boolean = onDemand.getRequired("on_demand")
+
+        /**
+         * Indicates if the subscription will pause at the next billing date
+         *
+         * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or is
+         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         */
+        fun pauseAtNextBillingDate(): Boolean =
+            pauseAtNextBillingDate.getRequired("pause_at_next_billing_date")
 
         /**
          * Number of payment frequency intervals
@@ -962,6 +983,15 @@ private constructor(
         fun paymentTermsDays(): Optional<Int> = paymentTermsDays.getOptional("payment_terms_days")
 
         /**
+         * The date of the automatic resume of a paused subscription, or of a scheduled pause.
+         * `null` when the subscription has no resume date.
+         *
+         * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g.
+         *   if the server responded with an unexpected value).
+         */
+        fun resumesAt(): Optional<OffsetDateTime> = resumesAt.getOptional("resumes_at")
+
+        /**
          * Scheduled plan change details, if any
          *
          * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g.
@@ -1163,6 +1193,16 @@ private constructor(
          * Unlike [onDemand], this method doesn't throw if the JSON field has an unexpected type.
          */
         @JsonProperty("on_demand") @ExcludeMissing fun _onDemand(): JsonField<Boolean> = onDemand
+
+        /**
+         * Returns the raw JSON value of [pauseAtNextBillingDate].
+         *
+         * Unlike [pauseAtNextBillingDate], this method doesn't throw if the JSON field has an
+         * unexpected type.
+         */
+        @JsonProperty("pause_at_next_billing_date")
+        @ExcludeMissing
+        fun _pauseAtNextBillingDate(): JsonField<Boolean> = pauseAtNextBillingDate
 
         /**
          * Returns the raw JSON value of [paymentFrequencyCount].
@@ -1412,6 +1452,15 @@ private constructor(
         fun _paymentTermsDays(): JsonField<Int> = paymentTermsDays
 
         /**
+         * Returns the raw JSON value of [resumesAt].
+         *
+         * Unlike [resumesAt], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("resumes_at")
+        @ExcludeMissing
+        fun _resumesAt(): JsonField<OffsetDateTime> = resumesAt
+
+        /**
          * Returns the raw JSON value of [scheduledChange].
          *
          * Unlike [scheduledChange], this method doesn't throw if the JSON field has an unexpected
@@ -1509,6 +1558,7 @@ private constructor(
              * .meters()
              * .nextBillingDate()
              * .onDemand()
+             * .pauseAtNextBillingDate()
              * .paymentFrequencyCount()
              * .paymentFrequencyInterval()
              * .previousBillingDate()
@@ -1548,6 +1598,7 @@ private constructor(
             private var meters: JsonField<MutableList<MeterCartResponseItem>>? = null
             private var nextBillingDate: JsonField<OffsetDateTime>? = null
             private var onDemand: JsonField<Boolean>? = null
+            private var pauseAtNextBillingDate: JsonField<Boolean>? = null
             private var paymentFrequencyCount: JsonField<Int>? = null
             private var paymentFrequencyInterval: JsonField<TimeInterval>? = null
             private var previousBillingDate: JsonField<OffsetDateTime>? = null
@@ -1574,6 +1625,7 @@ private constructor(
             private var pausedAt: JsonField<OffsetDateTime> = JsonMissing.of()
             private var paymentMethodId: JsonField<String> = JsonMissing.of()
             private var paymentTermsDays: JsonField<Int> = JsonMissing.of()
+            private var resumesAt: JsonField<OffsetDateTime> = JsonMissing.of()
             private var scheduledChange: JsonField<ScheduledPlanChange> = JsonMissing.of()
             private var taxId: JsonField<String> = JsonMissing.of()
             private var trialAmount: JsonField<Int> = JsonMissing.of()
@@ -1602,6 +1654,7 @@ private constructor(
                 meters = data.meters.map { it.toMutableList() }
                 nextBillingDate = data.nextBillingDate
                 onDemand = data.onDemand
+                pauseAtNextBillingDate = data.pauseAtNextBillingDate
                 paymentFrequencyCount = data.paymentFrequencyCount
                 paymentFrequencyInterval = data.paymentFrequencyInterval
                 previousBillingDate = data.previousBillingDate
@@ -1628,6 +1681,7 @@ private constructor(
                 pausedAt = data.pausedAt
                 paymentMethodId = data.paymentMethodId
                 paymentTermsDays = data.paymentTermsDays
+                resumesAt = data.resumesAt
                 scheduledChange = data.scheduledChange
                 taxId = data.taxId
                 trialAmount = data.trialAmount
@@ -1906,6 +1960,21 @@ private constructor(
              * supported value.
              */
             fun onDemand(onDemand: JsonField<Boolean>) = apply { this.onDemand = onDemand }
+
+            /** Indicates if the subscription will pause at the next billing date */
+            fun pauseAtNextBillingDate(pauseAtNextBillingDate: Boolean) =
+                pauseAtNextBillingDate(JsonField.of(pauseAtNextBillingDate))
+
+            /**
+             * Sets [Builder.pauseAtNextBillingDate] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.pauseAtNextBillingDate] with a well-typed [Boolean]
+             * value instead. This method is primarily for setting the field to an undocumented or
+             * not yet supported value.
+             */
+            fun pauseAtNextBillingDate(pauseAtNextBillingDate: JsonField<Boolean>) = apply {
+                this.pauseAtNextBillingDate = pauseAtNextBillingDate
+            }
 
             /** Number of payment frequency intervals */
             fun paymentFrequencyCount(paymentFrequencyCount: Int) =
@@ -2407,6 +2476,26 @@ private constructor(
                 this.paymentTermsDays = paymentTermsDays
             }
 
+            /**
+             * The date of the automatic resume of a paused subscription, or of a scheduled pause.
+             * `null` when the subscription has no resume date.
+             */
+            fun resumesAt(resumesAt: OffsetDateTime?) = resumesAt(JsonField.ofNullable(resumesAt))
+
+            /** Alias for calling [Builder.resumesAt] with `resumesAt.orElse(null)`. */
+            fun resumesAt(resumesAt: Optional<OffsetDateTime>) = resumesAt(resumesAt.getOrNull())
+
+            /**
+             * Sets [Builder.resumesAt] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.resumesAt] with a well-typed [OffsetDateTime] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun resumesAt(resumesAt: JsonField<OffsetDateTime>) = apply {
+                this.resumesAt = resumesAt
+            }
+
             /** Scheduled plan change details, if any */
             fun scheduledChange(scheduledChange: ScheduledPlanChange?) =
                 scheduledChange(JsonField.ofNullable(scheduledChange))
@@ -2613,6 +2702,7 @@ private constructor(
              * .meters()
              * .nextBillingDate()
              * .onDemand()
+             * .pauseAtNextBillingDate()
              * .paymentFrequencyCount()
              * .paymentFrequencyInterval()
              * .previousBillingDate()
@@ -2650,6 +2740,7 @@ private constructor(
                     checkRequired("meters", meters).map { it.toImmutable() },
                     checkRequired("nextBillingDate", nextBillingDate),
                     checkRequired("onDemand", onDemand),
+                    checkRequired("pauseAtNextBillingDate", pauseAtNextBillingDate),
                     checkRequired("paymentFrequencyCount", paymentFrequencyCount),
                     checkRequired("paymentFrequencyInterval", paymentFrequencyInterval),
                     checkRequired("previousBillingDate", previousBillingDate),
@@ -2676,6 +2767,7 @@ private constructor(
                     pausedAt,
                     paymentMethodId,
                     paymentTermsDays,
+                    resumesAt,
                     scheduledChange,
                     taxId,
                     trialAmount,
@@ -2718,6 +2810,7 @@ private constructor(
             meters().forEach { it.validate() }
             nextBillingDate()
             onDemand()
+            pauseAtNextBillingDate()
             paymentFrequencyCount()
             paymentFrequencyInterval().validate()
             previousBillingDate()
@@ -2744,6 +2837,7 @@ private constructor(
             pausedAt()
             paymentMethodId()
             paymentTermsDays()
+            resumesAt()
             scheduledChange().ifPresent { it.validate() }
             taxId()
             trialAmount()
@@ -2787,6 +2881,7 @@ private constructor(
                 (meters.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) +
                 (if (nextBillingDate.asKnown().isPresent) 1 else 0) +
                 (if (onDemand.asKnown().isPresent) 1 else 0) +
+                (if (pauseAtNextBillingDate.asKnown().isPresent) 1 else 0) +
                 (if (paymentFrequencyCount.asKnown().isPresent) 1 else 0) +
                 (paymentFrequencyInterval.asKnown().getOrNull()?.validity() ?: 0) +
                 (if (previousBillingDate.asKnown().isPresent) 1 else 0) +
@@ -2813,6 +2908,7 @@ private constructor(
                 (if (pausedAt.asKnown().isPresent) 1 else 0) +
                 (if (paymentMethodId.asKnown().isPresent) 1 else 0) +
                 (if (paymentTermsDays.asKnown().isPresent) 1 else 0) +
+                (if (resumesAt.asKnown().isPresent) 1 else 0) +
                 (scheduledChange.asKnown().getOrNull()?.validity() ?: 0) +
                 (if (taxId.asKnown().isPresent) 1 else 0) +
                 (if (trialAmount.asKnown().isPresent) 1 else 0) +
@@ -2842,6 +2938,7 @@ private constructor(
                 meters == other.meters &&
                 nextBillingDate == other.nextBillingDate &&
                 onDemand == other.onDemand &&
+                pauseAtNextBillingDate == other.pauseAtNextBillingDate &&
                 paymentFrequencyCount == other.paymentFrequencyCount &&
                 paymentFrequencyInterval == other.paymentFrequencyInterval &&
                 previousBillingDate == other.previousBillingDate &&
@@ -2868,6 +2965,7 @@ private constructor(
                 pausedAt == other.pausedAt &&
                 paymentMethodId == other.paymentMethodId &&
                 paymentTermsDays == other.paymentTermsDays &&
+                resumesAt == other.resumesAt &&
                 scheduledChange == other.scheduledChange &&
                 taxId == other.taxId &&
                 trialAmount == other.trialAmount &&
@@ -2895,6 +2993,7 @@ private constructor(
                 meters,
                 nextBillingDate,
                 onDemand,
+                pauseAtNextBillingDate,
                 paymentFrequencyCount,
                 paymentFrequencyInterval,
                 previousBillingDate,
@@ -2921,6 +3020,7 @@ private constructor(
                 pausedAt,
                 paymentMethodId,
                 paymentTermsDays,
+                resumesAt,
                 scheduledChange,
                 taxId,
                 trialAmount,
@@ -2935,7 +3035,7 @@ private constructor(
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Data{addons=$addons, billing=$billing, billingMode=$billingMode, brandId=$brandId, cancelAtNextBillingDate=$cancelAtNextBillingDate, createdAt=$createdAt, creditEntitlementCart=$creditEntitlementCart, currency=$currency, customer=$customer, hasPaymentMethod=$hasPaymentMethod, metadata=$metadata, meterCreditEntitlementCart=$meterCreditEntitlementCart, meters=$meters, nextBillingDate=$nextBillingDate, onDemand=$onDemand, paymentFrequencyCount=$paymentFrequencyCount, paymentFrequencyInterval=$paymentFrequencyInterval, previousBillingDate=$previousBillingDate, productId=$productId, quantity=$quantity, recurringPreTaxAmount=$recurringPreTaxAmount, status=$status, subscriptionId=$subscriptionId, subscriptionPeriodCount=$subscriptionPeriodCount, subscriptionPeriodInterval=$subscriptionPeriodInterval, taxInclusive=$taxInclusive, trialPeriodDays=$trialPeriodDays, cancellationComment=$cancellationComment, cancellationFeedback=$cancellationFeedback, cancelledAt=$cancelledAt, cancelledBy=$cancelledBy, collectionMethod=$collectionMethod, customFieldResponses=$customFieldResponses, customerBusinessName=$customerBusinessName, discountCyclesRemaining=$discountCyclesRemaining, discountId=$discountId, discounts=$discounts, expiresAt=$expiresAt, pausedAt=$pausedAt, paymentMethodId=$paymentMethodId, paymentTermsDays=$paymentTermsDays, scheduledChange=$scheduledChange, taxId=$taxId, trialAmount=$trialAmount, usageThresholdAmount=$usageThresholdAmount, usageThresholdFailureAction=$usageThresholdFailureAction, pastDueEndsAt=$pastDueEndsAt, paymentId=$paymentId, additionalProperties=$additionalProperties}"
+            "Data{addons=$addons, billing=$billing, billingMode=$billingMode, brandId=$brandId, cancelAtNextBillingDate=$cancelAtNextBillingDate, createdAt=$createdAt, creditEntitlementCart=$creditEntitlementCart, currency=$currency, customer=$customer, hasPaymentMethod=$hasPaymentMethod, metadata=$metadata, meterCreditEntitlementCart=$meterCreditEntitlementCart, meters=$meters, nextBillingDate=$nextBillingDate, onDemand=$onDemand, pauseAtNextBillingDate=$pauseAtNextBillingDate, paymentFrequencyCount=$paymentFrequencyCount, paymentFrequencyInterval=$paymentFrequencyInterval, previousBillingDate=$previousBillingDate, productId=$productId, quantity=$quantity, recurringPreTaxAmount=$recurringPreTaxAmount, status=$status, subscriptionId=$subscriptionId, subscriptionPeriodCount=$subscriptionPeriodCount, subscriptionPeriodInterval=$subscriptionPeriodInterval, taxInclusive=$taxInclusive, trialPeriodDays=$trialPeriodDays, cancellationComment=$cancellationComment, cancellationFeedback=$cancellationFeedback, cancelledAt=$cancelledAt, cancelledBy=$cancelledBy, collectionMethod=$collectionMethod, customFieldResponses=$customFieldResponses, customerBusinessName=$customerBusinessName, discountCyclesRemaining=$discountCyclesRemaining, discountId=$discountId, discounts=$discounts, expiresAt=$expiresAt, pausedAt=$pausedAt, paymentMethodId=$paymentMethodId, paymentTermsDays=$paymentTermsDays, resumesAt=$resumesAt, scheduledChange=$scheduledChange, taxId=$taxId, trialAmount=$trialAmount, usageThresholdAmount=$usageThresholdAmount, usageThresholdFailureAction=$usageThresholdFailureAction, pastDueEndsAt=$pastDueEndsAt, paymentId=$paymentId, additionalProperties=$additionalProperties}"
     }
 
     override fun equals(other: Any?): Boolean {

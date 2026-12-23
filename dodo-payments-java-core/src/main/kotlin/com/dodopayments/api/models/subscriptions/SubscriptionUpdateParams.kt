@@ -128,6 +128,27 @@ private constructor(
     fun pause(): Optional<Boolean> = body.pause()
 
     /**
+     * `true` pauses the subscription at `next_billing_date`, the end of the paid period. `false`
+     * removes the scheduled pause and its resume date. Send it alone, or with `resumes_at`.
+     *
+     * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g. if
+     *   the server responded with an unexpected value).
+     */
+    fun pauseAtNextBillingDate(): Optional<Boolean> = body.pauseAtNextBillingDate()
+
+    /**
+     * The date of the automatic resume. On the resume date, the subscription becomes `active` again
+     * and starts a new period. `null` removes the date. No field keeps the current value.
+     *
+     * Send it with `pause_at_next_billing_date: true`, with `status: paused`, or alone for a
+     * subscription that is paused or has a scheduled pause.
+     *
+     * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g. if
+     *   the server responded with an unexpected value).
+     */
+    fun resumesAt(): Optional<OffsetDateTime> = body.resumesAt()
+
+    /**
      * Set to `cancelled` to cancel the subscription. See `cancel_reason`, `cancellation_feedback`,
      * `cancellation_comment`, and `cancel_at_next_billing_date` for cancellation options.
      *
@@ -277,6 +298,21 @@ private constructor(
      * Unlike [pause], this method doesn't throw if the JSON field has an unexpected type.
      */
     fun _pause(): JsonField<Boolean> = body._pause()
+
+    /**
+     * Returns the raw JSON value of [pauseAtNextBillingDate].
+     *
+     * Unlike [pauseAtNextBillingDate], this method doesn't throw if the JSON field has an
+     * unexpected type.
+     */
+    fun _pauseAtNextBillingDate(): JsonField<Boolean> = body._pauseAtNextBillingDate()
+
+    /**
+     * Returns the raw JSON value of [resumesAt].
+     *
+     * Unlike [resumesAt], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    fun _resumesAt(): JsonField<OffsetDateTime> = body._resumesAt()
 
     /**
      * Returns the raw JSON value of [status].
@@ -644,6 +680,62 @@ private constructor(
         fun pause(pause: JsonField<Boolean>) = apply { body.pause(pause) }
 
         /**
+         * `true` pauses the subscription at `next_billing_date`, the end of the paid period.
+         * `false` removes the scheduled pause and its resume date. Send it alone, or with
+         * `resumes_at`.
+         */
+        fun pauseAtNextBillingDate(pauseAtNextBillingDate: Boolean?) = apply {
+            body.pauseAtNextBillingDate(pauseAtNextBillingDate)
+        }
+
+        /**
+         * Alias for [Builder.pauseAtNextBillingDate].
+         *
+         * This unboxed primitive overload exists for backwards compatibility.
+         */
+        fun pauseAtNextBillingDate(pauseAtNextBillingDate: Boolean) =
+            pauseAtNextBillingDate(pauseAtNextBillingDate as Boolean?)
+
+        /**
+         * Alias for calling [Builder.pauseAtNextBillingDate] with
+         * `pauseAtNextBillingDate.orElse(null)`.
+         */
+        fun pauseAtNextBillingDate(pauseAtNextBillingDate: Optional<Boolean>) =
+            pauseAtNextBillingDate(pauseAtNextBillingDate.getOrNull())
+
+        /**
+         * Sets [Builder.pauseAtNextBillingDate] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.pauseAtNextBillingDate] with a well-typed [Boolean]
+         * value instead. This method is primarily for setting the field to an undocumented or not
+         * yet supported value.
+         */
+        fun pauseAtNextBillingDate(pauseAtNextBillingDate: JsonField<Boolean>) = apply {
+            body.pauseAtNextBillingDate(pauseAtNextBillingDate)
+        }
+
+        /**
+         * The date of the automatic resume. On the resume date, the subscription becomes `active`
+         * again and starts a new period. `null` removes the date. No field keeps the current value.
+         *
+         * Send it with `pause_at_next_billing_date: true`, with `status: paused`, or alone for a
+         * subscription that is paused or has a scheduled pause.
+         */
+        fun resumesAt(resumesAt: OffsetDateTime?) = apply { body.resumesAt(resumesAt) }
+
+        /** Alias for calling [Builder.resumesAt] with `resumesAt.orElse(null)`. */
+        fun resumesAt(resumesAt: Optional<OffsetDateTime>) = resumesAt(resumesAt.getOrNull())
+
+        /**
+         * Sets [Builder.resumesAt] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.resumesAt] with a well-typed [OffsetDateTime] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun resumesAt(resumesAt: JsonField<OffsetDateTime>) = apply { body.resumesAt(resumesAt) }
+
+        /**
          * Set to `cancelled` to cancel the subscription. See `cancel_reason`,
          * `cancellation_feedback`, `cancellation_comment`, and `cancel_at_next_billing_date` for
          * cancellation options.
@@ -968,6 +1060,8 @@ private constructor(
         private val metadata: JsonField<Metadata>,
         private val nextBillingDate: JsonField<OffsetDateTime>,
         private val pause: JsonField<Boolean>,
+        private val pauseAtNextBillingDate: JsonField<Boolean>,
+        private val resumesAt: JsonField<OffsetDateTime>,
         private val status: JsonField<SubscriptionStatus>,
         private val subscriptionPeriodCount: JsonField<Int>,
         private val subscriptionPeriodInterval: JsonField<TimeInterval>,
@@ -1013,6 +1107,12 @@ private constructor(
             @ExcludeMissing
             nextBillingDate: JsonField<OffsetDateTime> = JsonMissing.of(),
             @JsonProperty("pause") @ExcludeMissing pause: JsonField<Boolean> = JsonMissing.of(),
+            @JsonProperty("pause_at_next_billing_date")
+            @ExcludeMissing
+            pauseAtNextBillingDate: JsonField<Boolean> = JsonMissing.of(),
+            @JsonProperty("resumes_at")
+            @ExcludeMissing
+            resumesAt: JsonField<OffsetDateTime> = JsonMissing.of(),
             @JsonProperty("status")
             @ExcludeMissing
             status: JsonField<SubscriptionStatus> = JsonMissing.of(),
@@ -1042,6 +1142,8 @@ private constructor(
             metadata,
             nextBillingDate,
             pause,
+            pauseAtNextBillingDate,
+            resumesAt,
             status,
             subscriptionPeriodCount,
             subscriptionPeriodInterval,
@@ -1146,6 +1248,29 @@ private constructor(
          *   if the server responded with an unexpected value).
          */
         fun pause(): Optional<Boolean> = pause.getOptional("pause")
+
+        /**
+         * `true` pauses the subscription at `next_billing_date`, the end of the paid period.
+         * `false` removes the scheduled pause and its resume date. Send it alone, or with
+         * `resumes_at`.
+         *
+         * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g.
+         *   if the server responded with an unexpected value).
+         */
+        fun pauseAtNextBillingDate(): Optional<Boolean> =
+            pauseAtNextBillingDate.getOptional("pause_at_next_billing_date")
+
+        /**
+         * The date of the automatic resume. On the resume date, the subscription becomes `active`
+         * again and starts a new period. `null` removes the date. No field keeps the current value.
+         *
+         * Send it with `pause_at_next_billing_date: true`, with `status: paused`, or alone for a
+         * subscription that is paused or has a scheduled pause.
+         *
+         * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g.
+         *   if the server responded with an unexpected value).
+         */
+        fun resumesAt(): Optional<OffsetDateTime> = resumesAt.getOptional("resumes_at")
 
         /**
          * Set to `cancelled` to cancel the subscription. See `cancel_reason`,
@@ -1327,6 +1452,25 @@ private constructor(
         @JsonProperty("pause") @ExcludeMissing fun _pause(): JsonField<Boolean> = pause
 
         /**
+         * Returns the raw JSON value of [pauseAtNextBillingDate].
+         *
+         * Unlike [pauseAtNextBillingDate], this method doesn't throw if the JSON field has an
+         * unexpected type.
+         */
+        @JsonProperty("pause_at_next_billing_date")
+        @ExcludeMissing
+        fun _pauseAtNextBillingDate(): JsonField<Boolean> = pauseAtNextBillingDate
+
+        /**
+         * Returns the raw JSON value of [resumesAt].
+         *
+         * Unlike [resumesAt], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("resumes_at")
+        @ExcludeMissing
+        fun _resumesAt(): JsonField<OffsetDateTime> = resumesAt
+
+        /**
          * Returns the raw JSON value of [status].
          *
          * Unlike [status], this method doesn't throw if the JSON field has an unexpected type.
@@ -1416,6 +1560,8 @@ private constructor(
             private var metadata: JsonField<Metadata> = JsonMissing.of()
             private var nextBillingDate: JsonField<OffsetDateTime> = JsonMissing.of()
             private var pause: JsonField<Boolean> = JsonMissing.of()
+            private var pauseAtNextBillingDate: JsonField<Boolean> = JsonMissing.of()
+            private var resumesAt: JsonField<OffsetDateTime> = JsonMissing.of()
             private var status: JsonField<SubscriptionStatus> = JsonMissing.of()
             private var subscriptionPeriodCount: JsonField<Int> = JsonMissing.of()
             private var subscriptionPeriodInterval: JsonField<TimeInterval> = JsonMissing.of()
@@ -1439,6 +1585,8 @@ private constructor(
                 metadata = body.metadata
                 nextBillingDate = body.nextBillingDate
                 pause = body.pause
+                pauseAtNextBillingDate = body.pauseAtNextBillingDate
+                resumesAt = body.resumesAt
                 status = body.status
                 subscriptionPeriodCount = body.subscriptionPeriodCount
                 subscriptionPeriodInterval = body.subscriptionPeriodInterval
@@ -1721,6 +1869,64 @@ private constructor(
             fun pause(pause: JsonField<Boolean>) = apply { this.pause = pause }
 
             /**
+             * `true` pauses the subscription at `next_billing_date`, the end of the paid period.
+             * `false` removes the scheduled pause and its resume date. Send it alone, or with
+             * `resumes_at`.
+             */
+            fun pauseAtNextBillingDate(pauseAtNextBillingDate: Boolean?) =
+                pauseAtNextBillingDate(JsonField.ofNullable(pauseAtNextBillingDate))
+
+            /**
+             * Alias for [Builder.pauseAtNextBillingDate].
+             *
+             * This unboxed primitive overload exists for backwards compatibility.
+             */
+            fun pauseAtNextBillingDate(pauseAtNextBillingDate: Boolean) =
+                pauseAtNextBillingDate(pauseAtNextBillingDate as Boolean?)
+
+            /**
+             * Alias for calling [Builder.pauseAtNextBillingDate] with
+             * `pauseAtNextBillingDate.orElse(null)`.
+             */
+            fun pauseAtNextBillingDate(pauseAtNextBillingDate: Optional<Boolean>) =
+                pauseAtNextBillingDate(pauseAtNextBillingDate.getOrNull())
+
+            /**
+             * Sets [Builder.pauseAtNextBillingDate] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.pauseAtNextBillingDate] with a well-typed [Boolean]
+             * value instead. This method is primarily for setting the field to an undocumented or
+             * not yet supported value.
+             */
+            fun pauseAtNextBillingDate(pauseAtNextBillingDate: JsonField<Boolean>) = apply {
+                this.pauseAtNextBillingDate = pauseAtNextBillingDate
+            }
+
+            /**
+             * The date of the automatic resume. On the resume date, the subscription becomes
+             * `active` again and starts a new period. `null` removes the date. No field keeps the
+             * current value.
+             *
+             * Send it with `pause_at_next_billing_date: true`, with `status: paused`, or alone for
+             * a subscription that is paused or has a scheduled pause.
+             */
+            fun resumesAt(resumesAt: OffsetDateTime?) = resumesAt(JsonField.ofNullable(resumesAt))
+
+            /** Alias for calling [Builder.resumesAt] with `resumesAt.orElse(null)`. */
+            fun resumesAt(resumesAt: Optional<OffsetDateTime>) = resumesAt(resumesAt.getOrNull())
+
+            /**
+             * Sets [Builder.resumesAt] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.resumesAt] with a well-typed [OffsetDateTime] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun resumesAt(resumesAt: JsonField<OffsetDateTime>) = apply {
+                this.resumesAt = resumesAt
+            }
+
+            /**
              * Set to `cancelled` to cancel the subscription. See `cancel_reason`,
              * `cancellation_feedback`, `cancellation_comment`, and `cancel_at_next_billing_date`
              * for cancellation options.
@@ -1922,6 +2128,8 @@ private constructor(
                     metadata,
                     nextBillingDate,
                     pause,
+                    pauseAtNextBillingDate,
+                    resumesAt,
                     status,
                     subscriptionPeriodCount,
                     subscriptionPeriodInterval,
@@ -1960,6 +2168,8 @@ private constructor(
             metadata().ifPresent { it.validate() }
             nextBillingDate()
             pause()
+            pauseAtNextBillingDate()
+            resumesAt()
             status().ifPresent { it.validate() }
             subscriptionPeriodCount()
             subscriptionPeriodInterval().ifPresent { it.validate() }
@@ -1998,6 +2208,8 @@ private constructor(
                 (metadata.asKnown().getOrNull()?.validity() ?: 0) +
                 (if (nextBillingDate.asKnown().isPresent) 1 else 0) +
                 (if (pause.asKnown().isPresent) 1 else 0) +
+                (if (pauseAtNextBillingDate.asKnown().isPresent) 1 else 0) +
+                (if (resumesAt.asKnown().isPresent) 1 else 0) +
                 (status.asKnown().getOrNull()?.validity() ?: 0) +
                 (if (subscriptionPeriodCount.asKnown().isPresent) 1 else 0) +
                 (subscriptionPeriodInterval.asKnown().getOrNull()?.validity() ?: 0) +
@@ -2023,6 +2235,8 @@ private constructor(
                 metadata == other.metadata &&
                 nextBillingDate == other.nextBillingDate &&
                 pause == other.pause &&
+                pauseAtNextBillingDate == other.pauseAtNextBillingDate &&
+                resumesAt == other.resumesAt &&
                 status == other.status &&
                 subscriptionPeriodCount == other.subscriptionPeriodCount &&
                 subscriptionPeriodInterval == other.subscriptionPeriodInterval &&
@@ -2046,6 +2260,8 @@ private constructor(
                 metadata,
                 nextBillingDate,
                 pause,
+                pauseAtNextBillingDate,
+                resumesAt,
                 status,
                 subscriptionPeriodCount,
                 subscriptionPeriodInterval,
@@ -2059,7 +2275,7 @@ private constructor(
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Body{billing=$billing, cancelAtNextBillingDate=$cancelAtNextBillingDate, cancelReason=$cancelReason, cancellationComment=$cancellationComment, cancellationFeedback=$cancellationFeedback, creditEntitlementCart=$creditEntitlementCart, customerBusinessName=$customerBusinessName, customerName=$customerName, disableOnDemand=$disableOnDemand, metadata=$metadata, nextBillingDate=$nextBillingDate, pause=$pause, status=$status, subscriptionPeriodCount=$subscriptionPeriodCount, subscriptionPeriodInterval=$subscriptionPeriodInterval, taxId=$taxId, usageThresholdAmount=$usageThresholdAmount, usageThresholdFailureAction=$usageThresholdFailureAction, additionalProperties=$additionalProperties}"
+            "Body{billing=$billing, cancelAtNextBillingDate=$cancelAtNextBillingDate, cancelReason=$cancelReason, cancellationComment=$cancellationComment, cancellationFeedback=$cancellationFeedback, creditEntitlementCart=$creditEntitlementCart, customerBusinessName=$customerBusinessName, customerName=$customerName, disableOnDemand=$disableOnDemand, metadata=$metadata, nextBillingDate=$nextBillingDate, pause=$pause, pauseAtNextBillingDate=$pauseAtNextBillingDate, resumesAt=$resumesAt, status=$status, subscriptionPeriodCount=$subscriptionPeriodCount, subscriptionPeriodInterval=$subscriptionPeriodInterval, taxId=$taxId, usageThresholdAmount=$usageThresholdAmount, usageThresholdFailureAction=$usageThresholdFailureAction, additionalProperties=$additionalProperties}"
     }
 
     class CancelReason @JsonCreator private constructor(private val value: JsonField<String>) :

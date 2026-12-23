@@ -25,6 +25,8 @@ import com.dodopayments.api.models.discounts.DiscountListPageResponse
 import com.dodopayments.api.models.discounts.DiscountListParams
 import com.dodopayments.api.models.discounts.DiscountRetrieveByCodeParams
 import com.dodopayments.api.models.discounts.DiscountRetrieveParams
+import com.dodopayments.api.models.discounts.DiscountRetrieveReservationsParams
+import com.dodopayments.api.models.discounts.DiscountRetrieveReservationsResponse
 import com.dodopayments.api.models.discounts.DiscountUpdateParams
 import java.util.concurrent.CompletableFuture
 import java.util.function.Consumer
@@ -83,6 +85,13 @@ class DiscountServiceAsyncImpl internal constructor(private val clientOptions: C
     ): CompletableFuture<Discount> =
         // get /discounts/code/{code}
         withRawResponse().retrieveByCode(params, requestOptions).thenApply { it.parse() }
+
+    override fun retrieveReservations(
+        params: DiscountRetrieveReservationsParams,
+        requestOptions: RequestOptions,
+    ): CompletableFuture<DiscountRetrieveReservationsResponse> =
+        // get /discounts/{discount_id}/reservations
+        withRawResponse().retrieveReservations(params, requestOptions).thenApply { it.parse() }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         DiscountServiceAsync.WithRawResponse {
@@ -284,6 +293,39 @@ class DiscountServiceAsyncImpl internal constructor(private val clientOptions: C
                     errorHandler.handle(response).parseable {
                         response
                             .use { retrieveByCodeHandler.handle(it) }
+                            .also {
+                                if (requestOptions.responseValidation!!) {
+                                    it.validate()
+                                }
+                            }
+                    }
+                }
+        }
+
+        private val retrieveReservationsHandler: Handler<DiscountRetrieveReservationsResponse> =
+            jsonHandler<DiscountRetrieveReservationsResponse>(clientOptions.jsonMapper)
+
+        override fun retrieveReservations(
+            params: DiscountRetrieveReservationsParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<DiscountRetrieveReservationsResponse>> {
+            // We check here instead of in the params builder because this can be specified
+            // positionally or in the params class.
+            checkRequired("discountId", params.discountId().getOrNull())
+            val request =
+                HttpRequest.builder()
+                    .method(HttpMethod.GET)
+                    .baseUrl(clientOptions.baseUrl())
+                    .addPathSegments("discounts", params._pathParam(0), "reservations")
+                    .build()
+                    .prepareAsync(clientOptions, params)
+            val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
+            return request
+                .thenComposeAsync { clientOptions.httpClient.executeAsync(it, requestOptions) }
+                .thenApply { response ->
+                    errorHandler.handle(response).parseable {
+                        response
+                            .use { retrieveReservationsHandler.handle(it) }
                             .also {
                                 if (requestOptions.responseValidation!!) {
                                     it.validate()

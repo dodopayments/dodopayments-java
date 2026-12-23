@@ -8,6 +8,7 @@ import com.dodopayments.api.core.http.HttpResponseFor
 import com.dodopayments.api.models.payments.ManualRetry
 import com.dodopayments.api.models.payments.ManualRetryState
 import com.dodopayments.api.models.payments.Payment
+import com.dodopayments.api.models.payments.PaymentCancelParams
 import com.dodopayments.api.models.payments.PaymentCreateParams
 import com.dodopayments.api.models.payments.PaymentCreateResponse
 import com.dodopayments.api.models.payments.PaymentListPageAsync
@@ -92,6 +93,37 @@ interface PaymentServiceAsync {
     /** @see list */
     fun list(requestOptions: RequestOptions): CompletableFuture<PaymentListPageAsync> =
         list(PaymentListParams.none(), requestOptions)
+
+    fun cancel(paymentId: String): CompletableFuture<Payment> =
+        cancel(paymentId, PaymentCancelParams.none())
+
+    /** @see cancel */
+    fun cancel(
+        paymentId: String,
+        params: PaymentCancelParams = PaymentCancelParams.none(),
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): CompletableFuture<Payment> =
+        cancel(params.toBuilder().paymentId(paymentId).build(), requestOptions)
+
+    /** @see cancel */
+    fun cancel(
+        paymentId: String,
+        params: PaymentCancelParams = PaymentCancelParams.none(),
+    ): CompletableFuture<Payment> = cancel(paymentId, params, RequestOptions.none())
+
+    /** @see cancel */
+    fun cancel(
+        params: PaymentCancelParams,
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): CompletableFuture<Payment>
+
+    /** @see cancel */
+    fun cancel(params: PaymentCancelParams): CompletableFuture<Payment> =
+        cancel(params, RequestOptions.none())
+
+    /** @see cancel */
+    fun cancel(paymentId: String, requestOptions: RequestOptions): CompletableFuture<Payment> =
+        cancel(paymentId, PaymentCancelParams.none(), requestOptions)
 
     fun retrieveLineItems(paymentId: String): CompletableFuture<PaymentRetrieveLineItemsResponse> =
         retrieveLineItems(paymentId, PaymentRetrieveLineItemsParams.none())
@@ -291,6 +323,45 @@ interface PaymentServiceAsync {
             requestOptions: RequestOptions
         ): CompletableFuture<HttpResponseFor<PaymentListPageAsync>> =
             list(PaymentListParams.none(), requestOptions)
+
+        /**
+         * Returns a raw HTTP response for `post /payments/{payment_id}/cancel`, but is otherwise
+         * the same as [PaymentServiceAsync.cancel].
+         */
+        fun cancel(paymentId: String): CompletableFuture<HttpResponseFor<Payment>> =
+            cancel(paymentId, PaymentCancelParams.none())
+
+        /** @see cancel */
+        fun cancel(
+            paymentId: String,
+            params: PaymentCancelParams = PaymentCancelParams.none(),
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): CompletableFuture<HttpResponseFor<Payment>> =
+            cancel(params.toBuilder().paymentId(paymentId).build(), requestOptions)
+
+        /** @see cancel */
+        fun cancel(
+            paymentId: String,
+            params: PaymentCancelParams = PaymentCancelParams.none(),
+        ): CompletableFuture<HttpResponseFor<Payment>> =
+            cancel(paymentId, params, RequestOptions.none())
+
+        /** @see cancel */
+        fun cancel(
+            params: PaymentCancelParams,
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): CompletableFuture<HttpResponseFor<Payment>>
+
+        /** @see cancel */
+        fun cancel(params: PaymentCancelParams): CompletableFuture<HttpResponseFor<Payment>> =
+            cancel(params, RequestOptions.none())
+
+        /** @see cancel */
+        fun cancel(
+            paymentId: String,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<Payment>> =
+            cancel(paymentId, PaymentCancelParams.none(), requestOptions)
 
         /**
          * Returns a raw HTTP response for `get /payments/{payment_id}/line-items`, but is otherwise
