@@ -170,6 +170,7 @@ internal class CheckoutSessionRequestTest {
                 .paymentMethodId("payment_method_id")
                 .productCollectionId("product_collection_id")
                 .returnUrl("return_url")
+                .sessionExpiresInMinutes(15)
                 .shortLink(true)
                 .showSavedPaymentMethods(true)
                 .subscriptionData(
@@ -345,6 +346,7 @@ internal class CheckoutSessionRequestTest {
         assertThat(checkoutSessionRequest.paymentMethodId()).contains("payment_method_id")
         assertThat(checkoutSessionRequest.productCollectionId()).contains("product_collection_id")
         assertThat(checkoutSessionRequest.returnUrl()).contains("return_url")
+        assertThat(checkoutSessionRequest.sessionExpiresInMinutes()).contains(15)
         assertThat(checkoutSessionRequest.shortLink()).contains(true)
         assertThat(checkoutSessionRequest.showSavedPaymentMethods()).contains(true)
         assertThat(checkoutSessionRequest.subscriptionData())
@@ -518,6 +520,7 @@ internal class CheckoutSessionRequestTest {
                 .paymentMethodId("payment_method_id")
                 .productCollectionId("product_collection_id")
                 .returnUrl("return_url")
+                .sessionExpiresInMinutes(15)
                 .shortLink(true)
                 .showSavedPaymentMethods(true)
                 .subscriptionData(

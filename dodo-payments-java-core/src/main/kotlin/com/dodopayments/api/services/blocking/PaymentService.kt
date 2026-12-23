@@ -8,6 +8,7 @@ import com.dodopayments.api.core.http.HttpResponseFor
 import com.dodopayments.api.models.payments.ManualRetry
 import com.dodopayments.api.models.payments.ManualRetryState
 import com.dodopayments.api.models.payments.Payment
+import com.dodopayments.api.models.payments.PaymentCancelParams
 import com.dodopayments.api.models.payments.PaymentCreateParams
 import com.dodopayments.api.models.payments.PaymentCreateResponse
 import com.dodopayments.api.models.payments.PaymentListPage
@@ -88,6 +89,34 @@ interface PaymentService {
     /** @see list */
     fun list(requestOptions: RequestOptions): PaymentListPage =
         list(PaymentListParams.none(), requestOptions)
+
+    fun cancel(paymentId: String): Payment = cancel(paymentId, PaymentCancelParams.none())
+
+    /** @see cancel */
+    fun cancel(
+        paymentId: String,
+        params: PaymentCancelParams = PaymentCancelParams.none(),
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): Payment = cancel(params.toBuilder().paymentId(paymentId).build(), requestOptions)
+
+    /** @see cancel */
+    fun cancel(
+        paymentId: String,
+        params: PaymentCancelParams = PaymentCancelParams.none(),
+    ): Payment = cancel(paymentId, params, RequestOptions.none())
+
+    /** @see cancel */
+    fun cancel(
+        params: PaymentCancelParams,
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): Payment
+
+    /** @see cancel */
+    fun cancel(params: PaymentCancelParams): Payment = cancel(params, RequestOptions.none())
+
+    /** @see cancel */
+    fun cancel(paymentId: String, requestOptions: RequestOptions): Payment =
+        cancel(paymentId, PaymentCancelParams.none(), requestOptions)
 
     fun retrieveLineItems(paymentId: String): PaymentRetrieveLineItemsResponse =
         retrieveLineItems(paymentId, PaymentRetrieveLineItemsParams.none())
@@ -275,6 +304,47 @@ interface PaymentService {
         @MustBeClosed
         fun list(requestOptions: RequestOptions): HttpResponseFor<PaymentListPage> =
             list(PaymentListParams.none(), requestOptions)
+
+        /**
+         * Returns a raw HTTP response for `post /payments/{payment_id}/cancel`, but is otherwise
+         * the same as [PaymentService.cancel].
+         */
+        @MustBeClosed
+        fun cancel(paymentId: String): HttpResponseFor<Payment> =
+            cancel(paymentId, PaymentCancelParams.none())
+
+        /** @see cancel */
+        @MustBeClosed
+        fun cancel(
+            paymentId: String,
+            params: PaymentCancelParams = PaymentCancelParams.none(),
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): HttpResponseFor<Payment> =
+            cancel(params.toBuilder().paymentId(paymentId).build(), requestOptions)
+
+        /** @see cancel */
+        @MustBeClosed
+        fun cancel(
+            paymentId: String,
+            params: PaymentCancelParams = PaymentCancelParams.none(),
+        ): HttpResponseFor<Payment> = cancel(paymentId, params, RequestOptions.none())
+
+        /** @see cancel */
+        @MustBeClosed
+        fun cancel(
+            params: PaymentCancelParams,
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): HttpResponseFor<Payment>
+
+        /** @see cancel */
+        @MustBeClosed
+        fun cancel(params: PaymentCancelParams): HttpResponseFor<Payment> =
+            cancel(params, RequestOptions.none())
+
+        /** @see cancel */
+        @MustBeClosed
+        fun cancel(paymentId: String, requestOptions: RequestOptions): HttpResponseFor<Payment> =
+            cancel(paymentId, PaymentCancelParams.none(), requestOptions)
 
         /**
          * Returns a raw HTTP response for `get /payments/{payment_id}/line-items`, but is otherwise
