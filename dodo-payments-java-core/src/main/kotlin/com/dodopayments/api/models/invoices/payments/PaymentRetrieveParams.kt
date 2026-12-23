@@ -19,10 +19,7 @@ private constructor(
 
     fun paymentId(): Optional<String> = Optional.ofNullable(paymentId)
 
-    /**
-     * The signed link token. If the business asks for a credential on its invoice links, a valid
-     * token for this record replaces the credential.
-     */
+    /** The signed link token. A valid token for this record replaces the credential. */
     fun token(): Optional<String> = Optional.ofNullable(token)
 
     /** Additional headers to send with the request. */
@@ -62,10 +59,7 @@ private constructor(
         /** Alias for calling [Builder.paymentId] with `paymentId.orElse(null)`. */
         fun paymentId(paymentId: Optional<String>) = paymentId(paymentId.getOrNull())
 
-        /**
-         * The signed link token. If the business asks for a credential on its invoice links, a
-         * valid token for this record replaces the credential.
-         */
+        /** The signed link token. A valid token for this record replaces the credential. */
         fun token(token: String?) = apply { this.token = token }
 
         /** Alias for calling [Builder.token] with `token.orElse(null)`. */

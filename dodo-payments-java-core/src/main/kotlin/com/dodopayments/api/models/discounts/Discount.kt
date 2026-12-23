@@ -43,6 +43,7 @@ private constructor(
     private val perCustomerUsageLimit: JsonField<Int>,
     private val startsAt: JsonField<OffsetDateTime>,
     private val subscriptionCycles: JsonField<Int>,
+    private val timesReserved: JsonField<Int>,
     private val usageLimit: JsonField<Int>,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
@@ -88,6 +89,9 @@ private constructor(
         @JsonProperty("subscription_cycles")
         @ExcludeMissing
         subscriptionCycles: JsonField<Int> = JsonMissing.of(),
+        @JsonProperty("times_reserved")
+        @ExcludeMissing
+        timesReserved: JsonField<Int> = JsonMissing.of(),
         @JsonProperty("usage_limit") @ExcludeMissing usageLimit: JsonField<Int> = JsonMissing.of(),
     ) : this(
         amount,
@@ -107,6 +111,7 @@ private constructor(
         perCustomerUsageLimit,
         startsAt,
         subscriptionCycles,
+        timesReserved,
         usageLimit,
         mutableMapOf(),
     )
@@ -253,6 +258,15 @@ private constructor(
      *   the server responded with an unexpected value).
      */
     fun subscriptionCycles(): Optional<Int> = subscriptionCycles.getOptional("subscription_cycles")
+
+    /**
+     * The number of uses that unpaid payments and open invoices hold now. A held use counts against
+     * `usage_limit` until its payment closes or the hold expires. The discount routes fill it.
+     *
+     * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g. if
+     *   the server responded with an unexpected value).
+     */
+    fun timesReserved(): Optional<Int> = timesReserved.getOptional("times_reserved")
 
     /**
      * Usage limit for this discount, if any.
@@ -402,6 +416,15 @@ private constructor(
     fun _subscriptionCycles(): JsonField<Int> = subscriptionCycles
 
     /**
+     * Returns the raw JSON value of [timesReserved].
+     *
+     * Unlike [timesReserved], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("times_reserved")
+    @ExcludeMissing
+    fun _timesReserved(): JsonField<Int> = timesReserved
+
+    /**
      * Returns the raw JSON value of [usageLimit].
      *
      * Unlike [usageLimit], this method doesn't throw if the JSON field has an unexpected type.
@@ -463,6 +486,7 @@ private constructor(
         private var perCustomerUsageLimit: JsonField<Int> = JsonMissing.of()
         private var startsAt: JsonField<OffsetDateTime> = JsonMissing.of()
         private var subscriptionCycles: JsonField<Int> = JsonMissing.of()
+        private var timesReserved: JsonField<Int> = JsonMissing.of()
         private var usageLimit: JsonField<Int> = JsonMissing.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
@@ -485,6 +509,7 @@ private constructor(
             perCustomerUsageLimit = discount.perCustomerUsageLimit
             startsAt = discount.startsAt
             subscriptionCycles = discount.subscriptionCycles
+            timesReserved = discount.timesReserved
             usageLimit = discount.usageLimit
             additionalProperties = discount.additionalProperties.toMutableMap()
         }
@@ -781,6 +806,34 @@ private constructor(
             this.subscriptionCycles = subscriptionCycles
         }
 
+        /**
+         * The number of uses that unpaid payments and open invoices hold now. A held use counts
+         * against `usage_limit` until its payment closes or the hold expires. The discount routes
+         * fill it.
+         */
+        fun timesReserved(timesReserved: Int?) = timesReserved(JsonField.ofNullable(timesReserved))
+
+        /**
+         * Alias for [Builder.timesReserved].
+         *
+         * This unboxed primitive overload exists for backwards compatibility.
+         */
+        fun timesReserved(timesReserved: Int) = timesReserved(timesReserved as Int?)
+
+        /** Alias for calling [Builder.timesReserved] with `timesReserved.orElse(null)`. */
+        fun timesReserved(timesReserved: Optional<Int>) = timesReserved(timesReserved.getOrNull())
+
+        /**
+         * Sets [Builder.timesReserved] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.timesReserved] with a well-typed [Int] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
+         */
+        fun timesReserved(timesReserved: JsonField<Int>) = apply {
+            this.timesReserved = timesReserved
+        }
+
         /** Usage limit for this discount, if any. */
         fun usageLimit(usageLimit: Int?) = usageLimit(JsonField.ofNullable(usageLimit))
 
@@ -862,6 +915,7 @@ private constructor(
                 perCustomerUsageLimit,
                 startsAt,
                 subscriptionCycles,
+                timesReserved,
                 usageLimit,
                 additionalProperties.toMutableMap(),
             )
@@ -899,6 +953,7 @@ private constructor(
         perCustomerUsageLimit()
         startsAt()
         subscriptionCycles()
+        timesReserved()
         usageLimit()
         validated = true
     }
@@ -935,6 +990,7 @@ private constructor(
             (if (perCustomerUsageLimit.asKnown().isPresent) 1 else 0) +
             (if (startsAt.asKnown().isPresent) 1 else 0) +
             (if (subscriptionCycles.asKnown().isPresent) 1 else 0) +
+            (if (timesReserved.asKnown().isPresent) 1 else 0) +
             (if (usageLimit.asKnown().isPresent) 1 else 0)
 
     /** Who may redeem this discount code. */
@@ -1445,6 +1501,7 @@ private constructor(
             perCustomerUsageLimit == other.perCustomerUsageLimit &&
             startsAt == other.startsAt &&
             subscriptionCycles == other.subscriptionCycles &&
+            timesReserved == other.timesReserved &&
             usageLimit == other.usageLimit &&
             additionalProperties == other.additionalProperties
     }
@@ -1468,6 +1525,7 @@ private constructor(
             perCustomerUsageLimit,
             startsAt,
             subscriptionCycles,
+            timesReserved,
             usageLimit,
             additionalProperties,
         )
@@ -1476,5 +1534,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "Discount{amount=$amount, businessId=$businessId, code=$code, createdAt=$createdAt, customerEligibility=$customerEligibility, discountId=$discountId, metadata=$metadata, preserveOnPlanChange=$preserveOnPlanChange, restrictedTo=$restrictedTo, timesUsed=$timesUsed, type=$type, currencyOptions=$currencyOptions, expiresAt=$expiresAt, name=$name, perCustomerUsageLimit=$perCustomerUsageLimit, startsAt=$startsAt, subscriptionCycles=$subscriptionCycles, usageLimit=$usageLimit, additionalProperties=$additionalProperties}"
+        "Discount{amount=$amount, businessId=$businessId, code=$code, createdAt=$createdAt, customerEligibility=$customerEligibility, discountId=$discountId, metadata=$metadata, preserveOnPlanChange=$preserveOnPlanChange, restrictedTo=$restrictedTo, timesUsed=$timesUsed, type=$type, currencyOptions=$currencyOptions, expiresAt=$expiresAt, name=$name, perCustomerUsageLimit=$perCustomerUsageLimit, startsAt=$startsAt, subscriptionCycles=$subscriptionCycles, timesReserved=$timesReserved, usageLimit=$usageLimit, additionalProperties=$additionalProperties}"
 }

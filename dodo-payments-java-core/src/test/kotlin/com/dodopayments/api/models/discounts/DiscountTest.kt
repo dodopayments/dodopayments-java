@@ -46,6 +46,7 @@ internal class DiscountTest {
                 .perCustomerUsageLimit(0)
                 .startsAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                 .subscriptionCycles(0)
+                .timesReserved(0)
                 .usageLimit(0)
                 .build()
 
@@ -77,6 +78,7 @@ internal class DiscountTest {
         assertThat(discount.perCustomerUsageLimit()).contains(0)
         assertThat(discount.startsAt()).contains(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
         assertThat(discount.subscriptionCycles()).contains(0)
+        assertThat(discount.timesReserved()).contains(0)
         assertThat(discount.usageLimit()).contains(0)
     }
 
@@ -113,6 +115,7 @@ internal class DiscountTest {
                 .perCustomerUsageLimit(0)
                 .startsAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                 .subscriptionCycles(0)
+                .timesReserved(0)
                 .usageLimit(0)
                 .build()
 
