@@ -40,7 +40,7 @@ repositories {
 }
 
 dependencies {
-    implementation("com.github.dodopayments.dodopayments-java:dodo-payments-java:1.132.0")
+    implementation("com.github.dodopayments.dodopayments-java:dodo-payments-java:1.132.1")
 }
 ```
 
@@ -57,7 +57,7 @@ dependencies {
 <dependency>
   <groupId>com.github.dodopayments.dodopayments-java</groupId>
   <artifactId>dodo-payments-java</artifactId>
-  <version>1.132.0</version>
+  <version>1.132.1</version>
 </dependency>
 ```
 
