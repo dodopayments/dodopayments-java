@@ -24,6 +24,7 @@ class CheckoutSessionStatus
 private constructor(
     private val id: JsonField<String>,
     private val createdAt: JsonField<OffsetDateTime>,
+    private val expiresAt: JsonField<OffsetDateTime>,
     private val customerEmail: JsonField<String>,
     private val customerName: JsonField<String>,
     private val paymentId: JsonField<String>,
@@ -37,6 +38,9 @@ private constructor(
         @JsonProperty("created_at")
         @ExcludeMissing
         createdAt: JsonField<OffsetDateTime> = JsonMissing.of(),
+        @JsonProperty("expires_at")
+        @ExcludeMissing
+        expiresAt: JsonField<OffsetDateTime> = JsonMissing.of(),
         @JsonProperty("customer_email")
         @ExcludeMissing
         customerEmail: JsonField<String> = JsonMissing.of(),
@@ -47,7 +51,16 @@ private constructor(
         @JsonProperty("payment_status")
         @ExcludeMissing
         paymentStatus: JsonField<IntentStatus> = JsonMissing.of(),
-    ) : this(id, createdAt, customerEmail, customerName, paymentId, paymentStatus, mutableMapOf())
+    ) : this(
+        id,
+        createdAt,
+        expiresAt,
+        customerEmail,
+        customerName,
+        paymentId,
+        paymentStatus,
+        mutableMapOf(),
+    )
 
     /**
      * Id of the checkout session
@@ -64,6 +77,15 @@ private constructor(
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
      */
     fun createdAt(): OffsetDateTime = createdAt.getRequired("created_at")
+
+    /**
+     * The session deadline does not cancel a payment. `payment.succeeded` takes precedence over
+     * `checkout_session.expired`.
+     *
+     * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or is
+     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     */
+    fun expiresAt(): OffsetDateTime = expiresAt.getRequired("expires_at")
 
     /**
      * Customer email: prefers payment's customer, falls back to session
@@ -116,6 +138,15 @@ private constructor(
     @JsonProperty("created_at")
     @ExcludeMissing
     fun _createdAt(): JsonField<OffsetDateTime> = createdAt
+
+    /**
+     * Returns the raw JSON value of [expiresAt].
+     *
+     * Unlike [expiresAt], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("expires_at")
+    @ExcludeMissing
+    fun _expiresAt(): JsonField<OffsetDateTime> = expiresAt
 
     /**
      * Returns the raw JSON value of [customerEmail].
@@ -172,6 +203,7 @@ private constructor(
          * ```java
          * .id()
          * .createdAt()
+         * .expiresAt()
          * ```
          */
         @JvmStatic fun builder() = Builder()
@@ -182,6 +214,7 @@ private constructor(
 
         private var id: JsonField<String>? = null
         private var createdAt: JsonField<OffsetDateTime>? = null
+        private var expiresAt: JsonField<OffsetDateTime>? = null
         private var customerEmail: JsonField<String> = JsonMissing.of()
         private var customerName: JsonField<String> = JsonMissing.of()
         private var paymentId: JsonField<String> = JsonMissing.of()
@@ -192,6 +225,7 @@ private constructor(
         internal fun from(checkoutSessionStatus: CheckoutSessionStatus) = apply {
             id = checkoutSessionStatus.id
             createdAt = checkoutSessionStatus.createdAt
+            expiresAt = checkoutSessionStatus.expiresAt
             customerEmail = checkoutSessionStatus.customerEmail
             customerName = checkoutSessionStatus.customerName
             paymentId = checkoutSessionStatus.paymentId
@@ -221,6 +255,21 @@ private constructor(
          * supported value.
          */
         fun createdAt(createdAt: JsonField<OffsetDateTime>) = apply { this.createdAt = createdAt }
+
+        /**
+         * The session deadline does not cancel a payment. `payment.succeeded` takes precedence over
+         * `checkout_session.expired`.
+         */
+        fun expiresAt(expiresAt: OffsetDateTime) = expiresAt(JsonField.of(expiresAt))
+
+        /**
+         * Sets [Builder.expiresAt] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.expiresAt] with a well-typed [OffsetDateTime] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun expiresAt(expiresAt: JsonField<OffsetDateTime>) = apply { this.expiresAt = expiresAt }
 
         /** Customer email: prefers payment's customer, falls back to session */
         fun customerEmail(customerEmail: String?) =
@@ -328,6 +377,7 @@ private constructor(
          * ```java
          * .id()
          * .createdAt()
+         * .expiresAt()
          * ```
          *
          * @throws IllegalStateException if any required field is unset.
@@ -336,6 +386,7 @@ private constructor(
             CheckoutSessionStatus(
                 checkRequired("id", id),
                 checkRequired("createdAt", createdAt),
+                checkRequired("expiresAt", expiresAt),
                 customerEmail,
                 customerName,
                 paymentId,
@@ -361,6 +412,7 @@ private constructor(
 
         id()
         createdAt()
+        expiresAt()
         customerEmail()
         customerName()
         paymentId()
@@ -385,6 +437,7 @@ private constructor(
     internal fun validity(): Int =
         (if (id.asKnown().isPresent) 1 else 0) +
             (if (createdAt.asKnown().isPresent) 1 else 0) +
+            (if (expiresAt.asKnown().isPresent) 1 else 0) +
             (if (customerEmail.asKnown().isPresent) 1 else 0) +
             (if (customerName.asKnown().isPresent) 1 else 0) +
             (if (paymentId.asKnown().isPresent) 1 else 0) +
@@ -398,6 +451,7 @@ private constructor(
         return other is CheckoutSessionStatus &&
             id == other.id &&
             createdAt == other.createdAt &&
+            expiresAt == other.expiresAt &&
             customerEmail == other.customerEmail &&
             customerName == other.customerName &&
             paymentId == other.paymentId &&
@@ -409,6 +463,7 @@ private constructor(
         Objects.hash(
             id,
             createdAt,
+            expiresAt,
             customerEmail,
             customerName,
             paymentId,
@@ -420,5 +475,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "CheckoutSessionStatus{id=$id, createdAt=$createdAt, customerEmail=$customerEmail, customerName=$customerName, paymentId=$paymentId, paymentStatus=$paymentStatus, additionalProperties=$additionalProperties}"
+        "CheckoutSessionStatus{id=$id, createdAt=$createdAt, expiresAt=$expiresAt, customerEmail=$customerEmail, customerName=$customerName, paymentId=$paymentId, paymentStatus=$paymentStatus, additionalProperties=$additionalProperties}"
 }

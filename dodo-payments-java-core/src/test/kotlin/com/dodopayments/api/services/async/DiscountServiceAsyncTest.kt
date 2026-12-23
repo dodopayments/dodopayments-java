@@ -164,4 +164,19 @@ internal class DiscountServiceAsyncTest {
         val discount = discountFuture.get()
         discount.validate()
     }
+
+    @Test
+    fun retrieveReservations() {
+        val client =
+            DodoPaymentsOkHttpClientAsync.builder()
+                .baseUrl(TestServerExtension.BASE_URL)
+                .bearerToken("My Bearer Token")
+                .build()
+        val discountServiceAsync = client.discounts()
+
+        val responseFuture = discountServiceAsync.retrieveReservations("dsc_qxxEmg5PuM1uNTE0LgkP9")
+
+        val response = responseFuture.get()
+        response.validate()
+    }
 }
