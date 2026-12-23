@@ -17,6 +17,7 @@ import com.dodopayments.api.core.http.json
 import com.dodopayments.api.core.http.parseable
 import com.dodopayments.api.core.prepareAsync
 import com.dodopayments.api.models.checkoutsessions.CheckoutSessionCreateParams
+import com.dodopayments.api.models.checkoutsessions.CheckoutSessionExpireParams
 import com.dodopayments.api.models.checkoutsessions.CheckoutSessionPreviewParams
 import com.dodopayments.api.models.checkoutsessions.CheckoutSessionPreviewResponse
 import com.dodopayments.api.models.checkoutsessions.CheckoutSessionResponse
@@ -53,6 +54,13 @@ internal constructor(private val clientOptions: ClientOptions) : CheckoutSession
     ): CompletableFuture<CheckoutSessionStatus> =
         // get /checkouts/{id}
         withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+
+    override fun expire(
+        params: CheckoutSessionExpireParams,
+        requestOptions: RequestOptions,
+    ): CompletableFuture<CheckoutSessionStatus> =
+        // post /checkouts/{id}/expire
+        withRawResponse().expire(params, requestOptions).thenApply { it.parse() }
 
     override fun preview(
         params: CheckoutSessionPreviewParams,
@@ -129,6 +137,40 @@ internal constructor(private val clientOptions: ClientOptions) : CheckoutSession
                     errorHandler.handle(response).parseable {
                         response
                             .use { retrieveHandler.handle(it) }
+                            .also {
+                                if (requestOptions.responseValidation!!) {
+                                    it.validate()
+                                }
+                            }
+                    }
+                }
+        }
+
+        private val expireHandler: Handler<CheckoutSessionStatus> =
+            jsonHandler<CheckoutSessionStatus>(clientOptions.jsonMapper)
+
+        override fun expire(
+            params: CheckoutSessionExpireParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<CheckoutSessionStatus>> {
+            // We check here instead of in the params builder because this can be specified
+            // positionally or in the params class.
+            checkRequired("id", params.id().getOrNull())
+            val request =
+                HttpRequest.builder()
+                    .method(HttpMethod.POST)
+                    .baseUrl(clientOptions.baseUrl())
+                    .addPathSegments("checkouts", params._pathParam(0), "expire")
+                    .apply { params._body().ifPresent { body(json(clientOptions.jsonMapper, it)) } }
+                    .build()
+                    .prepareAsync(clientOptions, params)
+            val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
+            return request
+                .thenComposeAsync { clientOptions.httpClient.executeAsync(it, requestOptions) }
+                .thenApply { response ->
+                    errorHandler.handle(response).parseable {
+                        response
+                            .use { expireHandler.handle(it) }
                             .also {
                                 if (requestOptions.responseValidation!!) {
                                     it.validate()

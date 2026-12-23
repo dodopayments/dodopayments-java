@@ -75,6 +75,8 @@ class WebhookEventType @JsonCreator private constructor(private val value: JsonF
         @JvmField
         val SUBSCRIPTION_PAYMENT_METHOD_INACTIVE = of("subscription.payment_method_inactive")
 
+        @JvmField val SUBSCRIPTION_UPCOMING_RESUME = of("subscription.upcoming_resume")
+
         @JvmField val INVOICE_FINALIZED = of("invoice.finalized")
 
         @JvmField val INVOICE_SENT = of("invoice.sent")
@@ -131,6 +133,28 @@ class WebhookEventType @JsonCreator private constructor(private val value: JsonF
 
         @JvmField val CHECKOUT_SESSION_BLOCKED = of("checkout_session.blocked")
 
+        @JvmField val CHECKOUT_SESSION_CREATED = of("checkout_session.created")
+
+        @JvmField val CHECKOUT_SESSION_UPDATED = of("checkout_session.updated")
+
+        @JvmField val CHECKOUT_SESSION_EXPIRED = of("checkout_session.expired")
+
+        @JvmField val CUSTOMER_CREATED = of("customer.created")
+
+        @JvmField val CUSTOMER_UPDATED = of("customer.updated")
+
+        @JvmField val PRODUCT_CREATED = of("product.created")
+
+        @JvmField val PRODUCT_UPDATED = of("product.updated")
+
+        @JvmField val DISCOUNT_CREATED = of("discount.created")
+
+        @JvmField val DISCOUNT_UPDATED = of("discount.updated")
+
+        @JvmField val DISCOUNT_DELETED = of("discount.deleted")
+
+        @JvmField val SUBSCRIPTION_REACTIVATED = of("subscription.reactivated")
+
         @JvmField val DUNNING_STARTED = of("dunning.started")
 
         @JvmField val DUNNING_RECOVERED = of("dunning.recovered")
@@ -174,6 +198,7 @@ class WebhookEventType @JsonCreator private constructor(private val value: JsonF
         SUBSCRIPTION_UPDATED,
         SUBSCRIPTION_UPDATE_PAYMENT_METHOD,
         SUBSCRIPTION_PAYMENT_METHOD_INACTIVE,
+        SUBSCRIPTION_UPCOMING_RESUME,
         INVOICE_FINALIZED,
         INVOICE_SENT,
         INVOICE_PAID,
@@ -202,6 +227,17 @@ class WebhookEventType @JsonCreator private constructor(private val value: JsonF
         ABANDONED_CHECKOUT_DETECTED,
         ABANDONED_CHECKOUT_RECOVERED,
         CHECKOUT_SESSION_BLOCKED,
+        CHECKOUT_SESSION_CREATED,
+        CHECKOUT_SESSION_UPDATED,
+        CHECKOUT_SESSION_EXPIRED,
+        CUSTOMER_CREATED,
+        CUSTOMER_UPDATED,
+        PRODUCT_CREATED,
+        PRODUCT_UPDATED,
+        DISCOUNT_CREATED,
+        DISCOUNT_UPDATED,
+        DISCOUNT_DELETED,
+        SUBSCRIPTION_REACTIVATED,
         DUNNING_STARTED,
         DUNNING_RECOVERED,
         ENTITLEMENT_GRANT_CREATED,
@@ -246,6 +282,7 @@ class WebhookEventType @JsonCreator private constructor(private val value: JsonF
         SUBSCRIPTION_UPDATED,
         SUBSCRIPTION_UPDATE_PAYMENT_METHOD,
         SUBSCRIPTION_PAYMENT_METHOD_INACTIVE,
+        SUBSCRIPTION_UPCOMING_RESUME,
         INVOICE_FINALIZED,
         INVOICE_SENT,
         INVOICE_PAID,
@@ -274,6 +311,17 @@ class WebhookEventType @JsonCreator private constructor(private val value: JsonF
         ABANDONED_CHECKOUT_DETECTED,
         ABANDONED_CHECKOUT_RECOVERED,
         CHECKOUT_SESSION_BLOCKED,
+        CHECKOUT_SESSION_CREATED,
+        CHECKOUT_SESSION_UPDATED,
+        CHECKOUT_SESSION_EXPIRED,
+        CUSTOMER_CREATED,
+        CUSTOMER_UPDATED,
+        PRODUCT_CREATED,
+        PRODUCT_UPDATED,
+        DISCOUNT_CREATED,
+        DISCOUNT_UPDATED,
+        DISCOUNT_DELETED,
+        SUBSCRIPTION_REACTIVATED,
         DUNNING_STARTED,
         DUNNING_RECOVERED,
         ENTITLEMENT_GRANT_CREATED,
@@ -321,6 +369,7 @@ class WebhookEventType @JsonCreator private constructor(private val value: JsonF
             SUBSCRIPTION_UPDATED -> Value.SUBSCRIPTION_UPDATED
             SUBSCRIPTION_UPDATE_PAYMENT_METHOD -> Value.SUBSCRIPTION_UPDATE_PAYMENT_METHOD
             SUBSCRIPTION_PAYMENT_METHOD_INACTIVE -> Value.SUBSCRIPTION_PAYMENT_METHOD_INACTIVE
+            SUBSCRIPTION_UPCOMING_RESUME -> Value.SUBSCRIPTION_UPCOMING_RESUME
             INVOICE_FINALIZED -> Value.INVOICE_FINALIZED
             INVOICE_SENT -> Value.INVOICE_SENT
             INVOICE_PAID -> Value.INVOICE_PAID
@@ -349,6 +398,17 @@ class WebhookEventType @JsonCreator private constructor(private val value: JsonF
             ABANDONED_CHECKOUT_DETECTED -> Value.ABANDONED_CHECKOUT_DETECTED
             ABANDONED_CHECKOUT_RECOVERED -> Value.ABANDONED_CHECKOUT_RECOVERED
             CHECKOUT_SESSION_BLOCKED -> Value.CHECKOUT_SESSION_BLOCKED
+            CHECKOUT_SESSION_CREATED -> Value.CHECKOUT_SESSION_CREATED
+            CHECKOUT_SESSION_UPDATED -> Value.CHECKOUT_SESSION_UPDATED
+            CHECKOUT_SESSION_EXPIRED -> Value.CHECKOUT_SESSION_EXPIRED
+            CUSTOMER_CREATED -> Value.CUSTOMER_CREATED
+            CUSTOMER_UPDATED -> Value.CUSTOMER_UPDATED
+            PRODUCT_CREATED -> Value.PRODUCT_CREATED
+            PRODUCT_UPDATED -> Value.PRODUCT_UPDATED
+            DISCOUNT_CREATED -> Value.DISCOUNT_CREATED
+            DISCOUNT_UPDATED -> Value.DISCOUNT_UPDATED
+            DISCOUNT_DELETED -> Value.DISCOUNT_DELETED
+            SUBSCRIPTION_REACTIVATED -> Value.SUBSCRIPTION_REACTIVATED
             DUNNING_STARTED -> Value.DUNNING_STARTED
             DUNNING_RECOVERED -> Value.DUNNING_RECOVERED
             ENTITLEMENT_GRANT_CREATED -> Value.ENTITLEMENT_GRANT_CREATED
@@ -395,6 +455,7 @@ class WebhookEventType @JsonCreator private constructor(private val value: JsonF
             SUBSCRIPTION_UPDATED -> Known.SUBSCRIPTION_UPDATED
             SUBSCRIPTION_UPDATE_PAYMENT_METHOD -> Known.SUBSCRIPTION_UPDATE_PAYMENT_METHOD
             SUBSCRIPTION_PAYMENT_METHOD_INACTIVE -> Known.SUBSCRIPTION_PAYMENT_METHOD_INACTIVE
+            SUBSCRIPTION_UPCOMING_RESUME -> Known.SUBSCRIPTION_UPCOMING_RESUME
             INVOICE_FINALIZED -> Known.INVOICE_FINALIZED
             INVOICE_SENT -> Known.INVOICE_SENT
             INVOICE_PAID -> Known.INVOICE_PAID
@@ -423,6 +484,17 @@ class WebhookEventType @JsonCreator private constructor(private val value: JsonF
             ABANDONED_CHECKOUT_DETECTED -> Known.ABANDONED_CHECKOUT_DETECTED
             ABANDONED_CHECKOUT_RECOVERED -> Known.ABANDONED_CHECKOUT_RECOVERED
             CHECKOUT_SESSION_BLOCKED -> Known.CHECKOUT_SESSION_BLOCKED
+            CHECKOUT_SESSION_CREATED -> Known.CHECKOUT_SESSION_CREATED
+            CHECKOUT_SESSION_UPDATED -> Known.CHECKOUT_SESSION_UPDATED
+            CHECKOUT_SESSION_EXPIRED -> Known.CHECKOUT_SESSION_EXPIRED
+            CUSTOMER_CREATED -> Known.CUSTOMER_CREATED
+            CUSTOMER_UPDATED -> Known.CUSTOMER_UPDATED
+            PRODUCT_CREATED -> Known.PRODUCT_CREATED
+            PRODUCT_UPDATED -> Known.PRODUCT_UPDATED
+            DISCOUNT_CREATED -> Known.DISCOUNT_CREATED
+            DISCOUNT_UPDATED -> Known.DISCOUNT_UPDATED
+            DISCOUNT_DELETED -> Known.DISCOUNT_DELETED
+            SUBSCRIPTION_REACTIVATED -> Known.SUBSCRIPTION_REACTIVATED
             DUNNING_STARTED -> Known.DUNNING_STARTED
             DUNNING_RECOVERED -> Known.DUNNING_RECOVERED
             ENTITLEMENT_GRANT_CREATED -> Known.ENTITLEMENT_GRANT_CREATED
