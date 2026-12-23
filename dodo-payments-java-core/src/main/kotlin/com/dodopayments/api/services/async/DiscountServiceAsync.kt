@@ -13,6 +13,8 @@ import com.dodopayments.api.models.discounts.DiscountListPageAsync
 import com.dodopayments.api.models.discounts.DiscountListParams
 import com.dodopayments.api.models.discounts.DiscountRetrieveByCodeParams
 import com.dodopayments.api.models.discounts.DiscountRetrieveParams
+import com.dodopayments.api.models.discounts.DiscountRetrieveReservationsParams
+import com.dodopayments.api.models.discounts.DiscountRetrieveReservationsResponse
 import com.dodopayments.api.models.discounts.DiscountUpdateParams
 import java.util.concurrent.CompletableFuture
 import java.util.function.Consumer
@@ -192,6 +194,46 @@ interface DiscountServiceAsync {
     /** @see retrieveByCode */
     fun retrieveByCode(code: String, requestOptions: RequestOptions): CompletableFuture<Discount> =
         retrieveByCode(code, DiscountRetrieveByCodeParams.none(), requestOptions)
+
+    /** GET /discounts/{discount_id}/reservations */
+    fun retrieveReservations(
+        discountId: String
+    ): CompletableFuture<DiscountRetrieveReservationsResponse> =
+        retrieveReservations(discountId, DiscountRetrieveReservationsParams.none())
+
+    /** @see retrieveReservations */
+    fun retrieveReservations(
+        discountId: String,
+        params: DiscountRetrieveReservationsParams = DiscountRetrieveReservationsParams.none(),
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): CompletableFuture<DiscountRetrieveReservationsResponse> =
+        retrieveReservations(params.toBuilder().discountId(discountId).build(), requestOptions)
+
+    /** @see retrieveReservations */
+    fun retrieveReservations(
+        discountId: String,
+        params: DiscountRetrieveReservationsParams = DiscountRetrieveReservationsParams.none(),
+    ): CompletableFuture<DiscountRetrieveReservationsResponse> =
+        retrieveReservations(discountId, params, RequestOptions.none())
+
+    /** @see retrieveReservations */
+    fun retrieveReservations(
+        params: DiscountRetrieveReservationsParams,
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): CompletableFuture<DiscountRetrieveReservationsResponse>
+
+    /** @see retrieveReservations */
+    fun retrieveReservations(
+        params: DiscountRetrieveReservationsParams
+    ): CompletableFuture<DiscountRetrieveReservationsResponse> =
+        retrieveReservations(params, RequestOptions.none())
+
+    /** @see retrieveReservations */
+    fun retrieveReservations(
+        discountId: String,
+        requestOptions: RequestOptions,
+    ): CompletableFuture<DiscountRetrieveReservationsResponse> =
+        retrieveReservations(discountId, DiscountRetrieveReservationsParams.none(), requestOptions)
 
     /**
      * A view of [DiscountServiceAsync] that provides access to raw HTTP responses for each method.
@@ -401,5 +443,52 @@ interface DiscountServiceAsync {
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<Discount>> =
             retrieveByCode(code, DiscountRetrieveByCodeParams.none(), requestOptions)
+
+        /**
+         * Returns a raw HTTP response for `get /discounts/{discount_id}/reservations`, but is
+         * otherwise the same as [DiscountServiceAsync.retrieveReservations].
+         */
+        fun retrieveReservations(
+            discountId: String
+        ): CompletableFuture<HttpResponseFor<DiscountRetrieveReservationsResponse>> =
+            retrieveReservations(discountId, DiscountRetrieveReservationsParams.none())
+
+        /** @see retrieveReservations */
+        fun retrieveReservations(
+            discountId: String,
+            params: DiscountRetrieveReservationsParams = DiscountRetrieveReservationsParams.none(),
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): CompletableFuture<HttpResponseFor<DiscountRetrieveReservationsResponse>> =
+            retrieveReservations(params.toBuilder().discountId(discountId).build(), requestOptions)
+
+        /** @see retrieveReservations */
+        fun retrieveReservations(
+            discountId: String,
+            params: DiscountRetrieveReservationsParams = DiscountRetrieveReservationsParams.none(),
+        ): CompletableFuture<HttpResponseFor<DiscountRetrieveReservationsResponse>> =
+            retrieveReservations(discountId, params, RequestOptions.none())
+
+        /** @see retrieveReservations */
+        fun retrieveReservations(
+            params: DiscountRetrieveReservationsParams,
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): CompletableFuture<HttpResponseFor<DiscountRetrieveReservationsResponse>>
+
+        /** @see retrieveReservations */
+        fun retrieveReservations(
+            params: DiscountRetrieveReservationsParams
+        ): CompletableFuture<HttpResponseFor<DiscountRetrieveReservationsResponse>> =
+            retrieveReservations(params, RequestOptions.none())
+
+        /** @see retrieveReservations */
+        fun retrieveReservations(
+            discountId: String,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<DiscountRetrieveReservationsResponse>> =
+            retrieveReservations(
+                discountId,
+                DiscountRetrieveReservationsParams.none(),
+                requestOptions,
+            )
     }
 }
