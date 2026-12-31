@@ -90,6 +90,9 @@ internal class CheckoutSessionServiceAsyncTest {
                         CheckoutSessionCustomization.builder()
                             .checkoutVariant(CheckoutSessionCustomization.CheckoutVariant.STANDARD)
                             .forceLanguage("force_language")
+                            .googlePayButtonStyle(
+                                CheckoutSessionCustomization.GooglePayButtonStyle.STANDARD
+                            )
                             .paymentMethodLayout(
                                 CheckoutSessionCustomization.PaymentMethodLayout.ACCORDION
                             )
@@ -314,6 +317,9 @@ internal class CheckoutSessionServiceAsyncTest {
                                         CheckoutSessionCustomization.CheckoutVariant.STANDARD
                                     )
                                     .forceLanguage("force_language")
+                                    .googlePayButtonStyle(
+                                        CheckoutSessionCustomization.GooglePayButtonStyle.STANDARD
+                                    )
                                     .paymentMethodLayout(
                                         CheckoutSessionCustomization.PaymentMethodLayout.ACCORDION
                                     )

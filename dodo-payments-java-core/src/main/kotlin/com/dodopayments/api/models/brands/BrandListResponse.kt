@@ -395,7 +395,8 @@ private constructor(
         fun websiteDomainId(): String = websiteDomainId.getRequired("website_domain_id")
 
         /**
-         * The last appeal of the domain. Null when the domain has no appeal.
+         * The last appeal of the domain. Null when the domain has no appeal, and after a reviewer
+         * reopened the domain.
          *
          * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g.
          *   if the server responded with an unexpected value).
@@ -755,7 +756,10 @@ private constructor(
                 this.websiteDomainId = websiteDomainId
             }
 
-            /** The last appeal of the domain. Null when the domain has no appeal. */
+            /**
+             * The last appeal of the domain. Null when the domain has no appeal, and after a
+             * reviewer reopened the domain.
+             */
             fun appeal(appeal: Appeal?) = appeal(JsonField.ofNullable(appeal))
 
             /** Alias for calling [Builder.appeal] with `appeal.orElse(null)`. */
@@ -1085,7 +1089,10 @@ private constructor(
             override fun toString() = value.toString()
         }
 
-        /** The last appeal of the domain. Null when the domain has no appeal. */
+        /**
+         * The last appeal of the domain. Null when the domain has no appeal, and after a reviewer
+         * reopened the domain.
+         */
         class Appeal
         @JsonCreator(mode = JsonCreator.Mode.DISABLED)
         private constructor(
