@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.133.0](https://github.com/dodopayments/dodopayments-java/compare/v1.132.0...v1.133.0) (2026-12-31)
+
+
+### Features
+
+* **api:** dispute challenge, accept and evidences; stop auto-pagination from skipping the second page ([32e14e7](https://github.com/dodopayments/dodopayments-java/commit/32e14e7af291395295d21a39fa3b1818d6c5ac86))
+
+
+### Bug Fixes
+
+* **java,kotlin:** format the re-sealed WebhookPayload.kt so lintKotlin passes ([5cf235d](https://github.com/dodopayments/dodopayments-java/commit/5cf235d6e36b06c46d47811a7361ae557795c13e))
+* **java,kotlin:** format the re-sealed WebhookPayload.kt so lintKotlin passes ([e641b8d](https://github.com/dodopayments/dodopayments-java/commit/e641b8db81eecf0f5e945ef23d1c1c8c52b00722))
+
 ## [1.132.0](https://github.com/dodopayments/dodopayments-java/compare/v1.131.0...v1.132.0) (2026-12-21)
 
 
