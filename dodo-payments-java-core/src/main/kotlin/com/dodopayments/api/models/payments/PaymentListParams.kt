@@ -39,6 +39,8 @@ private constructor(
     private val subscriptionId: String?,
     private val totalAmountGte: Long?,
     private val totalAmountLte: Long?,
+    private val upsell: Boolean?,
+    private val upsellJourneyId: String?,
     private val additionalHeaders: Headers,
     private val additionalQueryParams: QueryParams,
 ) : Params {
@@ -141,6 +143,18 @@ private constructor(
      */
     fun totalAmountLte(): Optional<Long> = Optional.ofNullable(totalAmountLte)
 
+    /**
+     * With `true`, the list has only the payments of accepted upsell offers. With `false`, the list
+     * has only the other payments.
+     */
+    fun upsell(): Optional<Boolean> = Optional.ofNullable(upsell)
+
+    /**
+     * Filter by the upsell journey. The list has each payment of its offers, also a failed one. It
+     * does not have the first payment of the journey.
+     */
+    fun upsellJourneyId(): Optional<String> = Optional.ofNullable(upsellJourneyId)
+
     /** Additional headers to send with the request. */
     fun _additionalHeaders(): Headers = additionalHeaders
 
@@ -181,6 +195,8 @@ private constructor(
         private var subscriptionId: String? = null
         private var totalAmountGte: Long? = null
         private var totalAmountLte: Long? = null
+        private var upsell: Boolean? = null
+        private var upsellJourneyId: String? = null
         private var additionalHeaders: Headers.Builder = Headers.builder()
         private var additionalQueryParams: QueryParams.Builder = QueryParams.builder()
 
@@ -207,6 +223,8 @@ private constructor(
             subscriptionId = paymentListParams.subscriptionId
             totalAmountGte = paymentListParams.totalAmountGte
             totalAmountLte = paymentListParams.totalAmountLte
+            upsell = paymentListParams.upsell
+            upsellJourneyId = paymentListParams.upsellJourneyId
             additionalHeaders = paymentListParams.additionalHeaders.toBuilder()
             additionalQueryParams = paymentListParams.additionalQueryParams.toBuilder()
         }
@@ -468,6 +486,34 @@ private constructor(
         fun totalAmountLte(totalAmountLte: Optional<Long>) =
             totalAmountLte(totalAmountLte.getOrNull())
 
+        /**
+         * With `true`, the list has only the payments of accepted upsell offers. With `false`, the
+         * list has only the other payments.
+         */
+        fun upsell(upsell: Boolean?) = apply { this.upsell = upsell }
+
+        /**
+         * Alias for [Builder.upsell].
+         *
+         * This unboxed primitive overload exists for backwards compatibility.
+         */
+        fun upsell(upsell: Boolean) = upsell(upsell as Boolean?)
+
+        /** Alias for calling [Builder.upsell] with `upsell.orElse(null)`. */
+        fun upsell(upsell: Optional<Boolean>) = upsell(upsell.getOrNull())
+
+        /**
+         * Filter by the upsell journey. The list has each payment of its offers, also a failed one.
+         * It does not have the first payment of the journey.
+         */
+        fun upsellJourneyId(upsellJourneyId: String?) = apply {
+            this.upsellJourneyId = upsellJourneyId
+        }
+
+        /** Alias for calling [Builder.upsellJourneyId] with `upsellJourneyId.orElse(null)`. */
+        fun upsellJourneyId(upsellJourneyId: Optional<String>) =
+            upsellJourneyId(upsellJourneyId.getOrNull())
+
         fun additionalHeaders(additionalHeaders: Headers) = apply {
             this.additionalHeaders.clear()
             putAllAdditionalHeaders(additionalHeaders)
@@ -594,6 +640,8 @@ private constructor(
                 subscriptionId,
                 totalAmountGte,
                 totalAmountLte,
+                upsell,
+                upsellJourneyId,
                 additionalHeaders.build(),
                 additionalQueryParams.build(),
             )
@@ -629,6 +677,8 @@ private constructor(
                 subscriptionId?.let { put("subscription_id", it) }
                 totalAmountGte?.let { put("total_amount_gte", it.toString()) }
                 totalAmountLte?.let { put("total_amount_lte", it.toString()) }
+                upsell?.let { put("upsell", it.toString()) }
+                upsellJourneyId?.let { put("upsell_journey_id", it) }
                 putAll(additionalQueryParams)
             }
             .build()
@@ -3754,6 +3804,8 @@ private constructor(
             subscriptionId == other.subscriptionId &&
             totalAmountGte == other.totalAmountGte &&
             totalAmountLte == other.totalAmountLte &&
+            upsell == other.upsell &&
+            upsellJourneyId == other.upsellJourneyId &&
             additionalHeaders == other.additionalHeaders &&
             additionalQueryParams == other.additionalQueryParams
     }
@@ -3781,10 +3833,12 @@ private constructor(
             subscriptionId,
             totalAmountGte,
             totalAmountLte,
+            upsell,
+            upsellJourneyId,
             additionalHeaders,
             additionalQueryParams,
         )
 
     override fun toString() =
-        "PaymentListParams{billingCountry=$billingCountry, brandId=$brandId, cardNetwork=$cardNetwork, createdAtGte=$createdAtGte, createdAtLte=$createdAtLte, currency=$currency, customerId=$customerId, hasDispute=$hasDispute, hasRefund=$hasRefund, pageNumber=$pageNumber, pageSize=$pageSize, paymentMethodType=$paymentMethodType, productId=$productId, q=$q, sortBy=$sortBy, sortOrder=$sortOrder, status=$status, statuses=$statuses, subscriptionId=$subscriptionId, totalAmountGte=$totalAmountGte, totalAmountLte=$totalAmountLte, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
+        "PaymentListParams{billingCountry=$billingCountry, brandId=$brandId, cardNetwork=$cardNetwork, createdAtGte=$createdAtGte, createdAtLte=$createdAtLte, currency=$currency, customerId=$customerId, hasDispute=$hasDispute, hasRefund=$hasRefund, pageNumber=$pageNumber, pageSize=$pageSize, paymentMethodType=$paymentMethodType, productId=$productId, q=$q, sortBy=$sortBy, sortOrder=$sortOrder, status=$status, statuses=$statuses, subscriptionId=$subscriptionId, totalAmountGte=$totalAmountGte, totalAmountLte=$totalAmountLte, upsell=$upsell, upsellJourneyId=$upsellJourneyId, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
 }

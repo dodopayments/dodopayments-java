@@ -1186,6 +1186,7 @@ private constructor(
             private val threeDSStatus: JsonField<ThreeDSStatus>,
             private val threeDSVersion: JsonField<String>,
             private val updatedAt: JsonField<OffsetDateTime>,
+            private val upsellJourneyId: JsonField<String>,
             private val payloadType: JsonValue,
             private val additionalProperties: MutableMap<String, JsonValue>,
         ) {
@@ -1355,6 +1356,9 @@ private constructor(
                 @JsonProperty("updated_at")
                 @ExcludeMissing
                 updatedAt: JsonField<OffsetDateTime> = JsonMissing.of(),
+                @JsonProperty("upsell_journey_id")
+                @ExcludeMissing
+                upsellJourneyId: JsonField<String> = JsonMissing.of(),
                 @JsonProperty("payload_type")
                 @ExcludeMissing
                 payloadType: JsonValue = JsonMissing.of(),
@@ -1414,6 +1418,7 @@ private constructor(
                 threeDSStatus,
                 threeDSVersion,
                 updatedAt,
+                upsellJourneyId,
                 payloadType,
                 mutableMapOf(),
             )
@@ -1475,6 +1480,7 @@ private constructor(
                     .threeDSStatus(threeDSStatus)
                     .threeDSVersion(threeDSVersion)
                     .updatedAt(updatedAt)
+                    .upsellJourneyId(upsellJourneyId)
                     .build()
 
             /**
@@ -2007,6 +2013,17 @@ private constructor(
              *   (e.g. if the server responded with an unexpected value).
              */
             fun updatedAt(): Optional<OffsetDateTime> = updatedAt.getOptional("updated_at")
+
+            /**
+             * The upsell journey, when the payment is for an upsell offer. The value is null for
+             * each other payment, also for the first payment of the journey. Refer to `GET
+             * /upsell-journeys/{id}`.
+             *
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type
+             *   (e.g. if the server responded with an unexpected value).
+             */
+            fun upsellJourneyId(): Optional<String> =
+                upsellJourneyId.getOptional("upsell_journey_id")
 
             /**
              * Expected to always return the following:
@@ -2560,6 +2577,16 @@ private constructor(
             @ExcludeMissing
             fun _updatedAt(): JsonField<OffsetDateTime> = updatedAt
 
+            /**
+             * Returns the raw JSON value of [upsellJourneyId].
+             *
+             * Unlike [upsellJourneyId], this method doesn't throw if the JSON field has an
+             * unexpected type.
+             */
+            @JsonProperty("upsell_journey_id")
+            @ExcludeMissing
+            fun _upsellJourneyId(): JsonField<String> = upsellJourneyId
+
             @JsonAnySetter
             private fun putAdditionalProperty(key: String, value: JsonValue) {
                 additionalProperties.put(key, value)
@@ -2667,6 +2694,7 @@ private constructor(
                 private var threeDSStatus: JsonField<ThreeDSStatus> = JsonMissing.of()
                 private var threeDSVersion: JsonField<String> = JsonMissing.of()
                 private var updatedAt: JsonField<OffsetDateTime> = JsonMissing.of()
+                private var upsellJourneyId: JsonField<String> = JsonMissing.of()
                 private var payloadType: JsonValue = JsonValue.from("Payment")
                 private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
@@ -2727,6 +2755,7 @@ private constructor(
                     threeDSStatus = payment.threeDSStatus
                     threeDSVersion = payment.threeDSVersion
                     updatedAt = payment.updatedAt
+                    upsellJourneyId = payment.upsellJourneyId
                     payloadType = payment.payloadType
                     additionalProperties = payment.additionalProperties.toMutableMap()
                 }
@@ -3903,6 +3932,31 @@ private constructor(
                 }
 
                 /**
+                 * The upsell journey, when the payment is for an upsell offer. The value is null
+                 * for each other payment, also for the first payment of the journey. Refer to `GET
+                 * /upsell-journeys/{id}`.
+                 */
+                fun upsellJourneyId(upsellJourneyId: String?) =
+                    upsellJourneyId(JsonField.ofNullable(upsellJourneyId))
+
+                /**
+                 * Alias for calling [Builder.upsellJourneyId] with `upsellJourneyId.orElse(null)`.
+                 */
+                fun upsellJourneyId(upsellJourneyId: Optional<String>) =
+                    upsellJourneyId(upsellJourneyId.getOrNull())
+
+                /**
+                 * Sets [Builder.upsellJourneyId] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.upsellJourneyId] with a well-typed [String]
+                 * value instead. This method is primarily for setting the field to an undocumented
+                 * or not yet supported value.
+                 */
+                fun upsellJourneyId(upsellJourneyId: JsonField<String>) = apply {
+                    this.upsellJourneyId = upsellJourneyId
+                }
+
+                /**
                  * Sets the field to an arbitrary JSON value.
                  *
                  * It is usually unnecessary to call this method because the field defaults to the
@@ -4031,6 +4085,7 @@ private constructor(
                         threeDSStatus,
                         threeDSVersion,
                         updatedAt,
+                        upsellJourneyId,
                         payloadType,
                         additionalProperties.toMutableMap(),
                     )
@@ -4108,6 +4163,7 @@ private constructor(
                 threeDSStatus().ifPresent { it.validate() }
                 threeDSVersion()
                 updatedAt()
+                upsellJourneyId()
                 _payloadType().let {
                     if (it != JsonValue.from("Payment")) {
                         throw DodoPaymentsInvalidDataException(
@@ -4190,6 +4246,7 @@ private constructor(
                     (threeDSStatus.asKnown().getOrNull()?.validity() ?: 0) +
                     (if (threeDSVersion.asKnown().isPresent) 1 else 0) +
                     (if (updatedAt.asKnown().isPresent) 1 else 0) +
+                    (if (upsellJourneyId.asKnown().isPresent) 1 else 0) +
                     payloadType.let { if (it == JsonValue.from("Payment")) 1 else 0 }
 
             override fun equals(other: Any?): Boolean {
@@ -4253,6 +4310,7 @@ private constructor(
                     threeDSStatus == other.threeDSStatus &&
                     threeDSVersion == other.threeDSVersion &&
                     updatedAt == other.updatedAt &&
+                    upsellJourneyId == other.upsellJourneyId &&
                     payloadType == other.payloadType &&
                     additionalProperties == other.additionalProperties
             }
@@ -4314,6 +4372,7 @@ private constructor(
                     threeDSStatus,
                     threeDSVersion,
                     updatedAt,
+                    upsellJourneyId,
                     payloadType,
                     additionalProperties,
                 )
@@ -4322,7 +4381,7 @@ private constructor(
             override fun hashCode(): Int = hashCode
 
             override fun toString() =
-                "Payment{acceptedPolicies=$acceptedPolicies, billing=$billing, brandId=$brandId, businessId=$businessId, createdAt=$createdAt, currency=$currency, customer=$customer, digitalProductsDelivered=$digitalProductsDelivered, disputes=$disputes, includesUsage=$includesUsage, isMultiSubscription=$isMultiSubscription, isUpdatePaymentMethod=$isUpdatePaymentMethod, metadata=$metadata, paymentId=$paymentId, paymentProvider=$paymentProvider, refunds=$refunds, retryAttempt=$retryAttempt, servicePeriods=$servicePeriods, settlementAmount=$settlementAmount, settlementCurrency=$settlementCurrency, subscriptionIds=$subscriptionIds, termsAccepted=$termsAccepted, totalAmount=$totalAmount, cardExpMonth=$cardExpMonth, cardExpYear=$cardExpYear, cardHolderName=$cardHolderName, cardIssuingCountry=$cardIssuingCountry, cardLastFour=$cardLastFour, cardNetwork=$cardNetwork, cardType=$cardType, chargeType=$chargeType, checkoutSessionId=$checkoutSessionId, customFieldResponses=$customFieldResponses, discountId=$discountId, discounts=$discounts, errorCode=$errorCode, errorMessage=$errorMessage, invoiceId=$invoiceId, invoiceUrl=$invoiceUrl, paymentLink=$paymentLink, paymentMethod=$paymentMethod, paymentMethodId=$paymentMethodId, paymentMethodType=$paymentMethodType, productCart=$productCart, refundStatus=$refundStatus, settlementFee=$settlementFee, settlementTax=$settlementTax, status=$status, subscriptionId=$subscriptionId, tax=$tax, termsAcceptedAt=$termsAcceptedAt, threeDSFlow=$threeDSFlow, threeDSStatus=$threeDSStatus, threeDSVersion=$threeDSVersion, updatedAt=$updatedAt, payloadType=$payloadType, additionalProperties=$additionalProperties}"
+                "Payment{acceptedPolicies=$acceptedPolicies, billing=$billing, brandId=$brandId, businessId=$businessId, createdAt=$createdAt, currency=$currency, customer=$customer, digitalProductsDelivered=$digitalProductsDelivered, disputes=$disputes, includesUsage=$includesUsage, isMultiSubscription=$isMultiSubscription, isUpdatePaymentMethod=$isUpdatePaymentMethod, metadata=$metadata, paymentId=$paymentId, paymentProvider=$paymentProvider, refunds=$refunds, retryAttempt=$retryAttempt, servicePeriods=$servicePeriods, settlementAmount=$settlementAmount, settlementCurrency=$settlementCurrency, subscriptionIds=$subscriptionIds, termsAccepted=$termsAccepted, totalAmount=$totalAmount, cardExpMonth=$cardExpMonth, cardExpYear=$cardExpYear, cardHolderName=$cardHolderName, cardIssuingCountry=$cardIssuingCountry, cardLastFour=$cardLastFour, cardNetwork=$cardNetwork, cardType=$cardType, chargeType=$chargeType, checkoutSessionId=$checkoutSessionId, customFieldResponses=$customFieldResponses, discountId=$discountId, discounts=$discounts, errorCode=$errorCode, errorMessage=$errorMessage, invoiceId=$invoiceId, invoiceUrl=$invoiceUrl, paymentLink=$paymentLink, paymentMethod=$paymentMethod, paymentMethodId=$paymentMethodId, paymentMethodType=$paymentMethodType, productCart=$productCart, refundStatus=$refundStatus, settlementFee=$settlementFee, settlementTax=$settlementTax, status=$status, subscriptionId=$subscriptionId, tax=$tax, termsAcceptedAt=$termsAcceptedAt, threeDSFlow=$threeDSFlow, threeDSStatus=$threeDSStatus, threeDSVersion=$threeDSVersion, updatedAt=$updatedAt, upsellJourneyId=$upsellJourneyId, payloadType=$payloadType, additionalProperties=$additionalProperties}"
         }
 
         /** Response struct representing subscription details */
