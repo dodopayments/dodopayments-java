@@ -31,7 +31,7 @@ private constructor(
     override fun hasNextPage(): Boolean = items().isNotEmpty()
 
     fun nextPageParams(): CustomerListEntitlementGrantsParams {
-        val pageNumber = params.pageNumber().getOrDefault(1)
+        val pageNumber = params.pageNumber().getOrDefault(0)
         return params.toBuilder().pageNumber(pageNumber + 1).build()
     }
 
