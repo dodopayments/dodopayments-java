@@ -77,7 +77,7 @@ private constructor(
     /** Page number (0-based, default: 0) */
     fun pageNumber(): Optional<Int> = Optional.ofNullable(pageNumber)
 
-    /** Number of events to return per page (default: 10) */
+    /** Number of events to return per page (default: 10, max: 1000) */
     fun pageSize(): Optional<Int> = Optional.ofNullable(pageSize)
 
     /**
@@ -174,7 +174,7 @@ private constructor(
         /** Alias for calling [Builder.pageNumber] with `pageNumber.orElse(null)`. */
         fun pageNumber(pageNumber: Optional<Int>) = pageNumber(pageNumber.getOrNull())
 
-        /** Number of events to return per page (default: 10) */
+        /** Number of events to return per page (default: 10, max: 1000) */
         fun pageSize(pageSize: Int?) = apply { this.pageSize = pageSize }
 
         /**

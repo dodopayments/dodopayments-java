@@ -27,6 +27,7 @@ import com.dodopayments.api.models.subscriptions.Subscription
 import com.dodopayments.api.models.subscriptions.SubscriptionCancelledBy
 import com.dodopayments.api.models.subscriptions.SubscriptionStatus
 import com.dodopayments.api.models.subscriptions.TimeInterval
+import com.dodopayments.api.models.subscriptions.TrialType
 import com.dodopayments.api.models.subscriptions.UsageThresholdFailureAction
 import com.fasterxml.jackson.annotation.JsonAnyGetter
 import com.fasterxml.jackson.annotation.JsonAnySetter
@@ -346,6 +347,7 @@ private constructor(
         private val subscriptionPeriodInterval: JsonField<TimeInterval>,
         private val taxInclusive: JsonField<Boolean>,
         private val trialPeriodDays: JsonField<Int>,
+        private val trialType: JsonField<TrialType>,
         private val cancellationComment: JsonField<String>,
         private val cancellationFeedback: JsonField<CancellationFeedback>,
         private val cancelledAt: JsonField<OffsetDateTime>,
@@ -364,6 +366,8 @@ private constructor(
         private val scheduledChange: JsonField<ScheduledPlanChange>,
         private val taxId: JsonField<String>,
         private val trialAmount: JsonField<Int>,
+        private val trialEnd: JsonField<OffsetDateTime>,
+        private val trialStart: JsonField<OffsetDateTime>,
         private val usageThresholdAmount: JsonField<Long>,
         private val usageThresholdFailureAction: JsonField<UsageThresholdFailureAction>,
         private val pastDueEndsAt: JsonField<OffsetDateTime>,
@@ -455,6 +459,9 @@ private constructor(
             @JsonProperty("trial_period_days")
             @ExcludeMissing
             trialPeriodDays: JsonField<Int> = JsonMissing.of(),
+            @JsonProperty("trial_type")
+            @ExcludeMissing
+            trialType: JsonField<TrialType> = JsonMissing.of(),
             @JsonProperty("cancellation_comment")
             @ExcludeMissing
             cancellationComment: JsonField<String> = JsonMissing.of(),
@@ -507,6 +514,12 @@ private constructor(
             @JsonProperty("trial_amount")
             @ExcludeMissing
             trialAmount: JsonField<Int> = JsonMissing.of(),
+            @JsonProperty("trial_end")
+            @ExcludeMissing
+            trialEnd: JsonField<OffsetDateTime> = JsonMissing.of(),
+            @JsonProperty("trial_start")
+            @ExcludeMissing
+            trialStart: JsonField<OffsetDateTime> = JsonMissing.of(),
             @JsonProperty("usage_threshold_amount")
             @ExcludeMissing
             usageThresholdAmount: JsonField<Long> = JsonMissing.of(),
@@ -548,6 +561,7 @@ private constructor(
             subscriptionPeriodInterval,
             taxInclusive,
             trialPeriodDays,
+            trialType,
             cancellationComment,
             cancellationFeedback,
             cancelledAt,
@@ -566,6 +580,8 @@ private constructor(
             scheduledChange,
             taxId,
             trialAmount,
+            trialEnd,
+            trialStart,
             usageThresholdAmount,
             usageThresholdFailureAction,
             pastDueEndsAt,
@@ -603,6 +619,7 @@ private constructor(
                 .subscriptionPeriodInterval(subscriptionPeriodInterval)
                 .taxInclusive(taxInclusive)
                 .trialPeriodDays(trialPeriodDays)
+                .trialType(trialType)
                 .cancellationComment(cancellationComment)
                 .cancellationFeedback(cancellationFeedback)
                 .cancelledAt(cancelledAt)
@@ -621,6 +638,8 @@ private constructor(
                 .scheduledChange(scheduledChange)
                 .taxId(taxId)
                 .trialAmount(trialAmount)
+                .trialEnd(trialEnd)
+                .trialStart(trialStart)
                 .usageThresholdAmount(usageThresholdAmount)
                 .usageThresholdFailureAction(usageThresholdFailureAction)
                 .build()
@@ -862,6 +881,15 @@ private constructor(
         fun trialPeriodDays(): Int = trialPeriodDays.getRequired("trial_period_days")
 
         /**
+         * The type of the trial. `none` when the subscription has no trial. An imported
+         * subscription shows `none`.
+         *
+         * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or is
+         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         */
+        fun trialType(): TrialType = trialType.getRequired("trial_type")
+
+        /**
          * Free-text cancellation comment, if any
          *
          * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g.
@@ -1017,6 +1045,26 @@ private constructor(
          *   if the server responded with an unexpected value).
          */
         fun trialAmount(): Optional<Int> = trialAmount.getOptional("trial_amount")
+
+        /**
+         * The time when the trial ends. While the trial runs, it is equal to `next_billing_date`.
+         * After the trial, it is the start of the first paid billing period, and it does not
+         * change. `null` when the subscription has no trial. A trial runs when `status` is `active`
+         * and `trial_end` is after the current time.
+         *
+         * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g.
+         *   if the server responded with an unexpected value).
+         */
+        fun trialEnd(): Optional<OffsetDateTime> = trialEnd.getOptional("trial_end")
+
+        /**
+         * The time when the trial started. This is the activation time of the subscription. `null`
+         * when the subscription has no trial.
+         *
+         * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g.
+         *   if the server responded with an unexpected value).
+         */
+        fun trialStart(): Optional<OffsetDateTime> = trialStart.getOptional("trial_start")
 
         /**
          * When the unbilled usage reaches this amount, Dodo Payments charges the unbilled usage at
@@ -1319,6 +1367,15 @@ private constructor(
         fun _trialPeriodDays(): JsonField<Int> = trialPeriodDays
 
         /**
+         * Returns the raw JSON value of [trialType].
+         *
+         * Unlike [trialType], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("trial_type")
+        @ExcludeMissing
+        fun _trialType(): JsonField<TrialType> = trialType
+
+        /**
          * Returns the raw JSON value of [cancellationComment].
          *
          * Unlike [cancellationComment], this method doesn't throw if the JSON field has an
@@ -1488,6 +1545,24 @@ private constructor(
         fun _trialAmount(): JsonField<Int> = trialAmount
 
         /**
+         * Returns the raw JSON value of [trialEnd].
+         *
+         * Unlike [trialEnd], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("trial_end")
+        @ExcludeMissing
+        fun _trialEnd(): JsonField<OffsetDateTime> = trialEnd
+
+        /**
+         * Returns the raw JSON value of [trialStart].
+         *
+         * Unlike [trialStart], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("trial_start")
+        @ExcludeMissing
+        fun _trialStart(): JsonField<OffsetDateTime> = trialStart
+
+        /**
          * Returns the raw JSON value of [usageThresholdAmount].
          *
          * Unlike [usageThresholdAmount], this method doesn't throw if the JSON field has an
@@ -1572,6 +1647,7 @@ private constructor(
              * .subscriptionPeriodInterval()
              * .taxInclusive()
              * .trialPeriodDays()
+             * .trialType()
              * ```
              */
             @JvmStatic fun builder() = Builder()
@@ -1612,6 +1688,7 @@ private constructor(
             private var subscriptionPeriodInterval: JsonField<TimeInterval>? = null
             private var taxInclusive: JsonField<Boolean>? = null
             private var trialPeriodDays: JsonField<Int>? = null
+            private var trialType: JsonField<TrialType>? = null
             private var cancellationComment: JsonField<String> = JsonMissing.of()
             private var cancellationFeedback: JsonField<CancellationFeedback> = JsonMissing.of()
             private var cancelledAt: JsonField<OffsetDateTime> = JsonMissing.of()
@@ -1630,6 +1707,8 @@ private constructor(
             private var scheduledChange: JsonField<ScheduledPlanChange> = JsonMissing.of()
             private var taxId: JsonField<String> = JsonMissing.of()
             private var trialAmount: JsonField<Int> = JsonMissing.of()
+            private var trialEnd: JsonField<OffsetDateTime> = JsonMissing.of()
+            private var trialStart: JsonField<OffsetDateTime> = JsonMissing.of()
             private var usageThresholdAmount: JsonField<Long> = JsonMissing.of()
             private var usageThresholdFailureAction: JsonField<UsageThresholdFailureAction> =
                 JsonMissing.of()
@@ -1668,6 +1747,7 @@ private constructor(
                 subscriptionPeriodInterval = data.subscriptionPeriodInterval
                 taxInclusive = data.taxInclusive
                 trialPeriodDays = data.trialPeriodDays
+                trialType = data.trialType
                 cancellationComment = data.cancellationComment
                 cancellationFeedback = data.cancellationFeedback
                 cancelledAt = data.cancelledAt
@@ -1686,6 +1766,8 @@ private constructor(
                 scheduledChange = data.scheduledChange
                 taxId = data.taxId
                 trialAmount = data.trialAmount
+                trialEnd = data.trialEnd
+                trialStart = data.trialStart
                 usageThresholdAmount = data.usageThresholdAmount
                 usageThresholdFailureAction = data.usageThresholdFailureAction
                 pastDueEndsAt = data.pastDueEndsAt
@@ -2152,6 +2234,21 @@ private constructor(
                 this.trialPeriodDays = trialPeriodDays
             }
 
+            /**
+             * The type of the trial. `none` when the subscription has no trial. An imported
+             * subscription shows `none`.
+             */
+            fun trialType(trialType: TrialType) = trialType(JsonField.of(trialType))
+
+            /**
+             * Sets [Builder.trialType] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.trialType] with a well-typed [TrialType] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun trialType(trialType: JsonField<TrialType>) = apply { this.trialType = trialType }
+
             /** Free-text cancellation comment, if any */
             fun cancellationComment(cancellationComment: String?) =
                 cancellationComment(JsonField.ofNullable(cancellationComment))
@@ -2557,6 +2654,48 @@ private constructor(
             fun trialAmount(trialAmount: JsonField<Int>) = apply { this.trialAmount = trialAmount }
 
             /**
+             * The time when the trial ends. While the trial runs, it is equal to
+             * `next_billing_date`. After the trial, it is the start of the first paid billing
+             * period, and it does not change. `null` when the subscription has no trial. A trial
+             * runs when `status` is `active` and `trial_end` is after the current time.
+             */
+            fun trialEnd(trialEnd: OffsetDateTime?) = trialEnd(JsonField.ofNullable(trialEnd))
+
+            /** Alias for calling [Builder.trialEnd] with `trialEnd.orElse(null)`. */
+            fun trialEnd(trialEnd: Optional<OffsetDateTime>) = trialEnd(trialEnd.getOrNull())
+
+            /**
+             * Sets [Builder.trialEnd] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.trialEnd] with a well-typed [OffsetDateTime] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun trialEnd(trialEnd: JsonField<OffsetDateTime>) = apply { this.trialEnd = trialEnd }
+
+            /**
+             * The time when the trial started. This is the activation time of the subscription.
+             * `null` when the subscription has no trial.
+             */
+            fun trialStart(trialStart: OffsetDateTime?) =
+                trialStart(JsonField.ofNullable(trialStart))
+
+            /** Alias for calling [Builder.trialStart] with `trialStart.orElse(null)`. */
+            fun trialStart(trialStart: Optional<OffsetDateTime>) =
+                trialStart(trialStart.getOrNull())
+
+            /**
+             * Sets [Builder.trialStart] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.trialStart] with a well-typed [OffsetDateTime] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun trialStart(trialStart: JsonField<OffsetDateTime>) = apply {
+                this.trialStart = trialStart
+            }
+
+            /**
              * When the unbilled usage reaches this amount, Dodo Payments charges the unbilled usage
              * at once. Represented in the lowest denomination of the subscription currency. `null`
              * when the subscription has no usage threshold.
@@ -2716,6 +2855,7 @@ private constructor(
              * .subscriptionPeriodInterval()
              * .taxInclusive()
              * .trialPeriodDays()
+             * .trialType()
              * ```
              *
              * @throws IllegalStateException if any required field is unset.
@@ -2754,6 +2894,7 @@ private constructor(
                     checkRequired("subscriptionPeriodInterval", subscriptionPeriodInterval),
                     checkRequired("taxInclusive", taxInclusive),
                     checkRequired("trialPeriodDays", trialPeriodDays),
+                    checkRequired("trialType", trialType),
                     cancellationComment,
                     cancellationFeedback,
                     cancelledAt,
@@ -2772,6 +2913,8 @@ private constructor(
                     scheduledChange,
                     taxId,
                     trialAmount,
+                    trialEnd,
+                    trialStart,
                     usageThresholdAmount,
                     usageThresholdFailureAction,
                     pastDueEndsAt,
@@ -2824,6 +2967,7 @@ private constructor(
             subscriptionPeriodInterval().validate()
             taxInclusive()
             trialPeriodDays()
+            trialType().validate()
             cancellationComment()
             cancellationFeedback().ifPresent { it.validate() }
             cancelledAt()
@@ -2842,6 +2986,8 @@ private constructor(
             scheduledChange().ifPresent { it.validate() }
             taxId()
             trialAmount()
+            trialEnd()
+            trialStart()
             usageThresholdAmount()
             usageThresholdFailureAction().ifPresent { it.validate() }
             pastDueEndsAt()
@@ -2895,6 +3041,7 @@ private constructor(
                 (subscriptionPeriodInterval.asKnown().getOrNull()?.validity() ?: 0) +
                 (if (taxInclusive.asKnown().isPresent) 1 else 0) +
                 (if (trialPeriodDays.asKnown().isPresent) 1 else 0) +
+                (trialType.asKnown().getOrNull()?.validity() ?: 0) +
                 (if (cancellationComment.asKnown().isPresent) 1 else 0) +
                 (cancellationFeedback.asKnown().getOrNull()?.validity() ?: 0) +
                 (if (cancelledAt.asKnown().isPresent) 1 else 0) +
@@ -2913,6 +3060,8 @@ private constructor(
                 (scheduledChange.asKnown().getOrNull()?.validity() ?: 0) +
                 (if (taxId.asKnown().isPresent) 1 else 0) +
                 (if (trialAmount.asKnown().isPresent) 1 else 0) +
+                (if (trialEnd.asKnown().isPresent) 1 else 0) +
+                (if (trialStart.asKnown().isPresent) 1 else 0) +
                 (if (usageThresholdAmount.asKnown().isPresent) 1 else 0) +
                 (usageThresholdFailureAction.asKnown().getOrNull()?.validity() ?: 0) +
                 (if (pastDueEndsAt.asKnown().isPresent) 1 else 0) +
@@ -2952,6 +3101,7 @@ private constructor(
                 subscriptionPeriodInterval == other.subscriptionPeriodInterval &&
                 taxInclusive == other.taxInclusive &&
                 trialPeriodDays == other.trialPeriodDays &&
+                trialType == other.trialType &&
                 cancellationComment == other.cancellationComment &&
                 cancellationFeedback == other.cancellationFeedback &&
                 cancelledAt == other.cancelledAt &&
@@ -2970,6 +3120,8 @@ private constructor(
                 scheduledChange == other.scheduledChange &&
                 taxId == other.taxId &&
                 trialAmount == other.trialAmount &&
+                trialEnd == other.trialEnd &&
+                trialStart == other.trialStart &&
                 usageThresholdAmount == other.usageThresholdAmount &&
                 usageThresholdFailureAction == other.usageThresholdFailureAction &&
                 pastDueEndsAt == other.pastDueEndsAt &&
@@ -3007,6 +3159,7 @@ private constructor(
                 subscriptionPeriodInterval,
                 taxInclusive,
                 trialPeriodDays,
+                trialType,
                 cancellationComment,
                 cancellationFeedback,
                 cancelledAt,
@@ -3025,6 +3178,8 @@ private constructor(
                 scheduledChange,
                 taxId,
                 trialAmount,
+                trialEnd,
+                trialStart,
                 usageThresholdAmount,
                 usageThresholdFailureAction,
                 pastDueEndsAt,
@@ -3036,7 +3191,7 @@ private constructor(
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Data{addons=$addons, billing=$billing, billingMode=$billingMode, brandId=$brandId, cancelAtNextBillingDate=$cancelAtNextBillingDate, createdAt=$createdAt, creditEntitlementCart=$creditEntitlementCart, currency=$currency, customer=$customer, hasPaymentMethod=$hasPaymentMethod, metadata=$metadata, meterCreditEntitlementCart=$meterCreditEntitlementCart, meters=$meters, nextBillingDate=$nextBillingDate, onDemand=$onDemand, pauseAtNextBillingDate=$pauseAtNextBillingDate, paymentFrequencyCount=$paymentFrequencyCount, paymentFrequencyInterval=$paymentFrequencyInterval, previousBillingDate=$previousBillingDate, productId=$productId, quantity=$quantity, recurringPreTaxAmount=$recurringPreTaxAmount, status=$status, subscriptionId=$subscriptionId, subscriptionPeriodCount=$subscriptionPeriodCount, subscriptionPeriodInterval=$subscriptionPeriodInterval, taxInclusive=$taxInclusive, trialPeriodDays=$trialPeriodDays, cancellationComment=$cancellationComment, cancellationFeedback=$cancellationFeedback, cancelledAt=$cancelledAt, cancelledBy=$cancelledBy, collectionMethod=$collectionMethod, customFieldResponses=$customFieldResponses, customerBusinessName=$customerBusinessName, discountCyclesRemaining=$discountCyclesRemaining, discountId=$discountId, discounts=$discounts, expiresAt=$expiresAt, pausedAt=$pausedAt, paymentMethodId=$paymentMethodId, paymentTermsDays=$paymentTermsDays, resumesAt=$resumesAt, scheduledChange=$scheduledChange, taxId=$taxId, trialAmount=$trialAmount, usageThresholdAmount=$usageThresholdAmount, usageThresholdFailureAction=$usageThresholdFailureAction, pastDueEndsAt=$pastDueEndsAt, paymentId=$paymentId, additionalProperties=$additionalProperties}"
+            "Data{addons=$addons, billing=$billing, billingMode=$billingMode, brandId=$brandId, cancelAtNextBillingDate=$cancelAtNextBillingDate, createdAt=$createdAt, creditEntitlementCart=$creditEntitlementCart, currency=$currency, customer=$customer, hasPaymentMethod=$hasPaymentMethod, metadata=$metadata, meterCreditEntitlementCart=$meterCreditEntitlementCart, meters=$meters, nextBillingDate=$nextBillingDate, onDemand=$onDemand, pauseAtNextBillingDate=$pauseAtNextBillingDate, paymentFrequencyCount=$paymentFrequencyCount, paymentFrequencyInterval=$paymentFrequencyInterval, previousBillingDate=$previousBillingDate, productId=$productId, quantity=$quantity, recurringPreTaxAmount=$recurringPreTaxAmount, status=$status, subscriptionId=$subscriptionId, subscriptionPeriodCount=$subscriptionPeriodCount, subscriptionPeriodInterval=$subscriptionPeriodInterval, taxInclusive=$taxInclusive, trialPeriodDays=$trialPeriodDays, trialType=$trialType, cancellationComment=$cancellationComment, cancellationFeedback=$cancellationFeedback, cancelledAt=$cancelledAt, cancelledBy=$cancelledBy, collectionMethod=$collectionMethod, customFieldResponses=$customFieldResponses, customerBusinessName=$customerBusinessName, discountCyclesRemaining=$discountCyclesRemaining, discountId=$discountId, discounts=$discounts, expiresAt=$expiresAt, pausedAt=$pausedAt, paymentMethodId=$paymentMethodId, paymentTermsDays=$paymentTermsDays, resumesAt=$resumesAt, scheduledChange=$scheduledChange, taxId=$taxId, trialAmount=$trialAmount, trialEnd=$trialEnd, trialStart=$trialStart, usageThresholdAmount=$usageThresholdAmount, usageThresholdFailureAction=$usageThresholdFailureAction, pastDueEndsAt=$pastDueEndsAt, paymentId=$paymentId, additionalProperties=$additionalProperties}"
     }
 
     override fun equals(other: Any?): Boolean {
