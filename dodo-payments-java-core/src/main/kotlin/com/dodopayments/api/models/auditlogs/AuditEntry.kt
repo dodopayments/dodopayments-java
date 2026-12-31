@@ -1155,6 +1155,8 @@ private constructor(
 
                 @JvmField val SYSTEM = of("system")
 
+                @JvmField val CONNECTED_ACCOUNT = of("connected_account")
+
                 @JvmStatic fun of(value: String) = Type(JsonField.of(value))
             }
 
@@ -1166,6 +1168,7 @@ private constructor(
                 CUSTOMER,
                 DODO_TEAM,
                 SYSTEM,
+                CONNECTED_ACCOUNT,
             }
 
             /**
@@ -1184,6 +1187,7 @@ private constructor(
                 CUSTOMER,
                 DODO_TEAM,
                 SYSTEM,
+                CONNECTED_ACCOUNT,
                 /** An enum member indicating that [Type] was instantiated with an unknown value. */
                 _UNKNOWN,
             }
@@ -1203,6 +1207,7 @@ private constructor(
                     CUSTOMER -> Value.CUSTOMER
                     DODO_TEAM -> Value.DODO_TEAM
                     SYSTEM -> Value.SYSTEM
+                    CONNECTED_ACCOUNT -> Value.CONNECTED_ACCOUNT
                     else -> Value._UNKNOWN
                 }
 
@@ -1223,6 +1228,7 @@ private constructor(
                     CUSTOMER -> Known.CUSTOMER
                     DODO_TEAM -> Known.DODO_TEAM
                     SYSTEM -> Known.SYSTEM
+                    CONNECTED_ACCOUNT -> Known.CONNECTED_ACCOUNT
                     else -> throw DodoPaymentsInvalidDataException("Unknown Type: $value")
                 }
 
@@ -2739,6 +2745,8 @@ private constructor(
 
             @JvmField val SYSTEM = of("system")
 
+            @JvmField val CONNECTED_ACCOUNT_PORTAL = of("connected_account_portal")
+
             @JvmStatic fun of(value: String) = Surface(JsonField.of(value))
         }
 
@@ -2751,6 +2759,7 @@ private constructor(
             CUSTOMER_PORTAL,
             DODO_INTERNAL,
             SYSTEM,
+            CONNECTED_ACCOUNT_PORTAL,
         }
 
         /**
@@ -2770,6 +2779,7 @@ private constructor(
             CUSTOMER_PORTAL,
             DODO_INTERNAL,
             SYSTEM,
+            CONNECTED_ACCOUNT_PORTAL,
             /** An enum member indicating that [Surface] was instantiated with an unknown value. */
             _UNKNOWN,
         }
@@ -2790,6 +2800,7 @@ private constructor(
                 CUSTOMER_PORTAL -> Value.CUSTOMER_PORTAL
                 DODO_INTERNAL -> Value.DODO_INTERNAL
                 SYSTEM -> Value.SYSTEM
+                CONNECTED_ACCOUNT_PORTAL -> Value.CONNECTED_ACCOUNT_PORTAL
                 else -> Value._UNKNOWN
             }
 
@@ -2811,6 +2822,7 @@ private constructor(
                 CUSTOMER_PORTAL -> Known.CUSTOMER_PORTAL
                 DODO_INTERNAL -> Known.DODO_INTERNAL
                 SYSTEM -> Known.SYSTEM
+                CONNECTED_ACCOUNT_PORTAL -> Known.CONNECTED_ACCOUNT_PORTAL
                 else -> throw DodoPaymentsInvalidDataException("Unknown Surface: $value")
             }
 

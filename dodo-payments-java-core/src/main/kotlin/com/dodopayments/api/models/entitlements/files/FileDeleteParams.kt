@@ -12,7 +12,10 @@ import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
-/** Detach a previously-attached file from a `digital_files` entitlement. */
+/**
+ * Detach a previously-attached file from a `digital_files` entitlement. You can also use this
+ * endpoint after you delete the entitlement.
+ */
 class FileDeleteParams
 private constructor(
     private val id: String,
