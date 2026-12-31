@@ -25,6 +25,7 @@ private constructor(
     private val createdAtLte: OffsetDateTime?,
     private val currency: Currency?,
     private val customerId: String?,
+    private val inTrial: Boolean?,
     private val locale: String?,
     private val nextBillingDateGte: OffsetDateTime?,
     private val nextBillingDateLte: OffsetDateTime?,
@@ -63,6 +64,14 @@ private constructor(
 
     /** Filter by customer id */
     fun customerId(): Optional<String> = Optional.ofNullable(customerId)
+
+    /**
+     * Filter by the trial. `true` gives the subscriptions with a trial that runs now: `status` is
+     * `active` and `trial_end` is after the current time. `false` gives all other subscriptions.
+     * For a business with a very large number of subscriptions, `false` can use all of the time of
+     * a list query. Then add a filter, for example `created_at_gte`.
+     */
+    fun inTrial(): Optional<Boolean> = Optional.ofNullable(inTrial)
 
     /**
      * Shows the translated name, description and unit of the catalog entities in this locale. The
@@ -160,6 +169,7 @@ private constructor(
         private var createdAtLte: OffsetDateTime? = null
         private var currency: Currency? = null
         private var customerId: String? = null
+        private var inTrial: Boolean? = null
         private var locale: String? = null
         private var nextBillingDateGte: OffsetDateTime? = null
         private var nextBillingDateLte: OffsetDateTime? = null
@@ -186,6 +196,7 @@ private constructor(
             createdAtLte = subscriptionListParams.createdAtLte
             currency = subscriptionListParams.currency
             customerId = subscriptionListParams.customerId
+            inTrial = subscriptionListParams.inTrial
             locale = subscriptionListParams.locale
             nextBillingDateGte = subscriptionListParams.nextBillingDateGte
             nextBillingDateLte = subscriptionListParams.nextBillingDateLte
@@ -277,6 +288,24 @@ private constructor(
 
         /** Alias for calling [Builder.customerId] with `customerId.orElse(null)`. */
         fun customerId(customerId: Optional<String>) = customerId(customerId.getOrNull())
+
+        /**
+         * Filter by the trial. `true` gives the subscriptions with a trial that runs now: `status`
+         * is `active` and `trial_end` is after the current time. `false` gives all other
+         * subscriptions. For a business with a very large number of subscriptions, `false` can use
+         * all of the time of a list query. Then add a filter, for example `created_at_gte`.
+         */
+        fun inTrial(inTrial: Boolean?) = apply { this.inTrial = inTrial }
+
+        /**
+         * Alias for [Builder.inTrial].
+         *
+         * This unboxed primitive overload exists for backwards compatibility.
+         */
+        fun inTrial(inTrial: Boolean) = inTrial(inTrial as Boolean?)
+
+        /** Alias for calling [Builder.inTrial] with `inTrial.orElse(null)`. */
+        fun inTrial(inTrial: Optional<Boolean>) = inTrial(inTrial.getOrNull())
 
         /**
          * Shows the translated name, description and unit of the catalog entities in this locale.
@@ -585,6 +614,7 @@ private constructor(
                 createdAtLte,
                 currency,
                 customerId,
+                inTrial,
                 locale,
                 nextBillingDateGte,
                 nextBillingDateLte,
@@ -620,6 +650,7 @@ private constructor(
                 }
                 currency?.let { put("currency", it.toString()) }
                 customerId?.let { put("customer_id", it) }
+                inTrial?.let { put("in_trial", it.toString()) }
                 locale?.let { put("locale", it) }
                 nextBillingDateGte?.let {
                     put("next_billing_date_gte", DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(it))
@@ -3894,6 +3925,7 @@ private constructor(
             createdAtLte == other.createdAtLte &&
             currency == other.currency &&
             customerId == other.customerId &&
+            inTrial == other.inTrial &&
             locale == other.locale &&
             nextBillingDateGte == other.nextBillingDateGte &&
             nextBillingDateLte == other.nextBillingDateLte &&
@@ -3921,6 +3953,7 @@ private constructor(
             createdAtLte,
             currency,
             customerId,
+            inTrial,
             locale,
             nextBillingDateGte,
             nextBillingDateLte,
@@ -3940,5 +3973,5 @@ private constructor(
         )
 
     override fun toString() =
-        "SubscriptionListParams{billingCountry=$billingCountry, brandId=$brandId, cancelAtNextBillingDate=$cancelAtNextBillingDate, createdAtGte=$createdAtGte, createdAtLte=$createdAtLte, currency=$currency, customerId=$customerId, locale=$locale, nextBillingDateGte=$nextBillingDateGte, nextBillingDateLte=$nextBillingDateLte, pageNumber=$pageNumber, pageSize=$pageSize, paymentFrequencyInterval=$paymentFrequencyInterval, productId=$productId, q=$q, recurringPreTaxAmountGte=$recurringPreTaxAmountGte, recurringPreTaxAmountLte=$recurringPreTaxAmountLte, sortBy=$sortBy, sortOrder=$sortOrder, status=$status, statuses=$statuses, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
+        "SubscriptionListParams{billingCountry=$billingCountry, brandId=$brandId, cancelAtNextBillingDate=$cancelAtNextBillingDate, createdAtGte=$createdAtGte, createdAtLte=$createdAtLte, currency=$currency, customerId=$customerId, inTrial=$inTrial, locale=$locale, nextBillingDateGte=$nextBillingDateGte, nextBillingDateLte=$nextBillingDateLte, pageNumber=$pageNumber, pageSize=$pageSize, paymentFrequencyInterval=$paymentFrequencyInterval, productId=$productId, q=$q, recurringPreTaxAmountGte=$recurringPreTaxAmountGte, recurringPreTaxAmountLte=$recurringPreTaxAmountLte, sortBy=$sortBy, sortOrder=$sortOrder, status=$status, statuses=$statuses, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
 }
