@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.134.0](https://github.com/dodopayments/dodopayments-java/compare/v1.133.0...v1.134.0) (2026-12-31)
+
+
+### Features
+
+* **api:** trial dates on subscriptions, dispute list filters and network details, Google Pay button style; sync spec to prod 1.129.15 ([b6f0e92](https://github.com/dodopayments/dodopayments-java/commit/b6f0e92ca3631da044960abc8073b713936651bb))
+
 ## [1.133.0](https://github.com/dodopayments/dodopayments-java/compare/v1.132.0...v1.133.0) (2026-12-31)
 
 
