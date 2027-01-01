@@ -6,6 +6,7 @@ import com.dodopayments.api.core.RequestOptions
 import com.dodopayments.api.core.http.HttpClient
 import com.dodopayments.api.core.http.HttpRequest
 import com.dodopayments.api.core.http.HttpResponse
+import com.dodopayments.api.core.http.withIdempotencyKey
 import java.util.concurrent.CompletableFuture
 
 /**
@@ -16,9 +17,12 @@ import java.util.concurrent.CompletableFuture
 internal class WorkloadIdentityHttpClient(
     private val httpClient: HttpClient,
     private val tokenManager: WorkloadIdentityTokenManager,
+    private val idempotencyHeader: String?,
 ) : HttpClient {
 
     override fun execute(request: HttpRequest, requestOptions: RequestOptions): HttpResponse {
+        // The request keeps its key when it is sent again with a new token.
+        val request = request.withIdempotencyKey(idempotencyHeader)
         val accessToken = tokenManager.accessToken()
         val response = httpClient.execute(withAccessToken(request, accessToken), requestOptions)
         if (!shouldRetryWithNewToken(request, response)) {
@@ -35,8 +39,9 @@ internal class WorkloadIdentityHttpClient(
     override fun executeAsync(
         request: HttpRequest,
         requestOptions: RequestOptions,
-    ): CompletableFuture<HttpResponse> =
-        tokenManager.accessTokenAsync().thenCompose { accessToken ->
+    ): CompletableFuture<HttpResponse> {
+        val request = request.withIdempotencyKey(idempotencyHeader)
+        return tokenManager.accessTokenAsync().thenCompose { accessToken ->
             httpClient
                 .executeAsync(withAccessToken(request, accessToken), requestOptions)
                 .thenCompose { response ->
@@ -54,6 +59,7 @@ internal class WorkloadIdentityHttpClient(
                     }
                 }
         }
+    }
 
     override fun close() = httpClient.close()
 
