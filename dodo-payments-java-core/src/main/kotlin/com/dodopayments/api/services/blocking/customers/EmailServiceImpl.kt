@@ -4,6 +4,7 @@ package com.dodopayments.api.services.blocking.customers
 
 import com.dodopayments.api.core.ClientOptions
 import com.dodopayments.api.core.RequestOptions
+import com.dodopayments.api.core.checkPathParam
 import com.dodopayments.api.core.checkRequired
 import com.dodopayments.api.core.handlers.errorBodyHandler
 import com.dodopayments.api.core.handlers.errorHandler
@@ -73,7 +74,11 @@ class EmailServiceImpl internal constructor(private val clientOptions: ClientOpt
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("customers", params._pathParam(0), "emails")
+                    .addPathSegments(
+                        "customers",
+                        checkPathParam("customerId", params._pathParam(0)),
+                        "emails",
+                    )
                     .build()
                     .prepare(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
@@ -112,9 +117,9 @@ class EmailServiceImpl internal constructor(private val clientOptions: ClientOpt
                     .baseUrl(clientOptions.baseUrl())
                     .addPathSegments(
                         "customers",
-                        params._pathParam(0),
+                        checkPathParam("customerId", params._pathParam(0)),
                         "emails",
-                        params._pathParam(1),
+                        checkPathParam("emailLogId", params._pathParam(1)),
                         "body",
                     )
                     .build()

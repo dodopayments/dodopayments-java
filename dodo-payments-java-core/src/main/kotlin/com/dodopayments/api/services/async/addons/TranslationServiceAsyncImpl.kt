@@ -4,6 +4,7 @@ package com.dodopayments.api.services.async.addons
 
 import com.dodopayments.api.core.ClientOptions
 import com.dodopayments.api.core.RequestOptions
+import com.dodopayments.api.core.checkPathParam
 import com.dodopayments.api.core.checkRequired
 import com.dodopayments.api.core.handlers.emptyHandler
 import com.dodopayments.api.core.handlers.errorBodyHandler
@@ -88,9 +89,9 @@ class TranslationServiceAsyncImpl internal constructor(private val clientOptions
                     .baseUrl(clientOptions.baseUrl())
                     .addPathSegments(
                         "addons",
-                        params._pathParam(0),
+                        checkPathParam("id", params._pathParam(0)),
                         "translations",
-                        params._pathParam(1),
+                        checkPathParam("locale", params._pathParam(1)),
                     )
                     .body(json(clientOptions.jsonMapper, params._body()))
                     .build()
@@ -125,7 +126,11 @@ class TranslationServiceAsyncImpl internal constructor(private val clientOptions
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("addons", params._pathParam(0), "translations")
+                    .addPathSegments(
+                        "addons",
+                        checkPathParam("id", params._pathParam(0)),
+                        "translations",
+                    )
                     .build()
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
@@ -159,9 +164,9 @@ class TranslationServiceAsyncImpl internal constructor(private val clientOptions
                     .baseUrl(clientOptions.baseUrl())
                     .addPathSegments(
                         "addons",
-                        params._pathParam(0),
+                        checkPathParam("id", params._pathParam(0)),
                         "translations",
-                        params._pathParam(1),
+                        checkPathParam("locale", params._pathParam(1)),
                     )
                     .apply { params._body().ifPresent { body(json(clientOptions.jsonMapper, it)) } }
                     .build()
