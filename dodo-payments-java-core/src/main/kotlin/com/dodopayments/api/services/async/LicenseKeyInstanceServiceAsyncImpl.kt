@@ -4,6 +4,7 @@ package com.dodopayments.api.services.async
 
 import com.dodopayments.api.core.ClientOptions
 import com.dodopayments.api.core.RequestOptions
+import com.dodopayments.api.core.checkPathParam
 import com.dodopayments.api.core.checkRequired
 import com.dodopayments.api.core.handlers.errorBodyHandler
 import com.dodopayments.api.core.handlers.errorHandler
@@ -90,7 +91,10 @@ internal constructor(private val clientOptions: ClientOptions) : LicenseKeyInsta
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("license_key_instances", params._pathParam(0))
+                    .addPathSegments(
+                        "license_key_instances",
+                        checkPathParam("id", params._pathParam(0)),
+                    )
                     .build()
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
@@ -123,7 +127,10 @@ internal constructor(private val clientOptions: ClientOptions) : LicenseKeyInsta
                 HttpRequest.builder()
                     .method(HttpMethod.PATCH)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("license_key_instances", params._pathParam(0))
+                    .addPathSegments(
+                        "license_key_instances",
+                        checkPathParam("id", params._pathParam(0)),
+                    )
                     .body(json(clientOptions.jsonMapper, params._body()))
                     .build()
                     .prepareAsync(clientOptions, params)

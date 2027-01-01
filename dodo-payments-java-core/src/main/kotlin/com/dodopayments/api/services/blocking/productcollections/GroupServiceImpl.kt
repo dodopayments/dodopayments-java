@@ -4,6 +4,7 @@ package com.dodopayments.api.services.blocking.productcollections
 
 import com.dodopayments.api.core.ClientOptions
 import com.dodopayments.api.core.RequestOptions
+import com.dodopayments.api.core.checkPathParam
 import com.dodopayments.api.core.checkRequired
 import com.dodopayments.api.core.handlers.emptyHandler
 import com.dodopayments.api.core.handlers.errorBodyHandler
@@ -92,7 +93,11 @@ class GroupServiceImpl internal constructor(private val clientOptions: ClientOpt
                 HttpRequest.builder()
                     .method(HttpMethod.POST)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("product-collections", params._pathParam(0), "groups")
+                    .addPathSegments(
+                        "product-collections",
+                        checkPathParam("id", params._pathParam(0)),
+                        "groups",
+                    )
                     .body(json(clientOptions.jsonMapper, params._body()))
                     .build()
                     .prepare(clientOptions, params)
@@ -124,9 +129,9 @@ class GroupServiceImpl internal constructor(private val clientOptions: ClientOpt
                     .baseUrl(clientOptions.baseUrl())
                     .addPathSegments(
                         "product-collections",
-                        params._pathParam(0),
+                        checkPathParam("id", params._pathParam(0)),
                         "groups",
-                        params._pathParam(1),
+                        checkPathParam("groupId", params._pathParam(1)),
                     )
                     .body(json(clientOptions.jsonMapper, params._body()))
                     .build()
@@ -153,9 +158,9 @@ class GroupServiceImpl internal constructor(private val clientOptions: ClientOpt
                     .baseUrl(clientOptions.baseUrl())
                     .addPathSegments(
                         "product-collections",
-                        params._pathParam(0),
+                        checkPathParam("id", params._pathParam(0)),
                         "groups",
-                        params._pathParam(1),
+                        checkPathParam("groupId", params._pathParam(1)),
                     )
                     .apply { params._body().ifPresent { body(json(clientOptions.jsonMapper, it)) } }
                     .build()
