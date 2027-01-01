@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.134.2](https://github.com/dodopayments/dodopayments-java/compare/v1.134.1...v1.134.2) (2027-01-01)
+
+
+### Bug Fixes
+
+* **deps:** update Jackson to 2.23.1, which has security fixes, OkHttp to 5.5.1 and standardwebhooks to 1.3.0 ([e0256f0](https://github.com/dodopayments/dodopayments-java/commit/e0256f026bd053c1b38523e1116e30be6cd3575a))
+* keep the original read error as the cause of an invalid data exception ([e0256f0](https://github.com/dodopayments/dodopayments-java/commit/e0256f026bd053c1b38523e1116e30be6cd3575a))
+
 ## [1.134.1](https://github.com/dodopayments/dodopayments-java/compare/v1.134.0...v1.134.1) (2027-01-01)
 
 
