@@ -22,6 +22,7 @@ class CheckoutSessionCustomization
 private constructor(
     private val checkoutVariant: JsonField<CheckoutVariant>,
     private val forceLanguage: JsonField<String>,
+    private val googlePayButtonStyle: JsonField<GooglePayButtonStyle>,
     private val paymentMethodLayout: JsonField<PaymentMethodLayout>,
     private val showInlineDiscountInput: JsonField<Boolean>,
     private val showNonExpressPaymentMethods: JsonField<Boolean>,
@@ -40,6 +41,9 @@ private constructor(
         @JsonProperty("force_language")
         @ExcludeMissing
         forceLanguage: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("google_pay_button_style")
+        @ExcludeMissing
+        googlePayButtonStyle: JsonField<GooglePayButtonStyle> = JsonMissing.of(),
         @JsonProperty("payment_method_layout")
         @ExcludeMissing
         paymentMethodLayout: JsonField<PaymentMethodLayout> = JsonMissing.of(),
@@ -62,6 +66,7 @@ private constructor(
     ) : this(
         checkoutVariant,
         forceLanguage,
+        googlePayButtonStyle,
         paymentMethodLayout,
         showInlineDiscountInput,
         showNonExpressPaymentMethods,
@@ -91,6 +96,18 @@ private constructor(
      *   the server responded with an unexpected value).
      */
     fun forceLanguage(): Optional<String> = forceLanguage.getOptional("force_language")
+
+    /**
+     * How the Google Pay button looks in a single-page checkout. `logo_only` hides the saved cards
+     * that Google can show on the button. It does not change the payment.
+     *
+     * Default is `standard`
+     *
+     * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g. if
+     *   the server responded with an unexpected value).
+     */
+    fun googlePayButtonStyle(): Optional<GooglePayButtonStyle> =
+        googlePayButtonStyle.getOptional("google_pay_button_style")
 
     /**
      * How a single-page checkout shows the payment methods. Set it only with
@@ -132,6 +149,8 @@ private constructor(
 
     /**
      * Show on demand tag
+     *
+     * This field has no effect, because the checkout does not show the on-demand tag.
      *
      * Default is true
      *
@@ -185,6 +204,16 @@ private constructor(
     @JsonProperty("force_language")
     @ExcludeMissing
     fun _forceLanguage(): JsonField<String> = forceLanguage
+
+    /**
+     * Returns the raw JSON value of [googlePayButtonStyle].
+     *
+     * Unlike [googlePayButtonStyle], this method doesn't throw if the JSON field has an unexpected
+     * type.
+     */
+    @JsonProperty("google_pay_button_style")
+    @ExcludeMissing
+    fun _googlePayButtonStyle(): JsonField<GooglePayButtonStyle> = googlePayButtonStyle
 
     /**
      * Returns the raw JSON value of [paymentMethodLayout].
@@ -276,6 +305,7 @@ private constructor(
 
         private var checkoutVariant: JsonField<CheckoutVariant> = JsonMissing.of()
         private var forceLanguage: JsonField<String> = JsonMissing.of()
+        private var googlePayButtonStyle: JsonField<GooglePayButtonStyle> = JsonMissing.of()
         private var paymentMethodLayout: JsonField<PaymentMethodLayout> = JsonMissing.of()
         private var showInlineDiscountInput: JsonField<Boolean> = JsonMissing.of()
         private var showNonExpressPaymentMethods: JsonField<Boolean> = JsonMissing.of()
@@ -289,6 +319,7 @@ private constructor(
         internal fun from(checkoutSessionCustomization: CheckoutSessionCustomization) = apply {
             checkoutVariant = checkoutSessionCustomization.checkoutVariant
             forceLanguage = checkoutSessionCustomization.forceLanguage
+            googlePayButtonStyle = checkoutSessionCustomization.googlePayButtonStyle
             paymentMethodLayout = checkoutSessionCustomization.paymentMethodLayout
             showInlineDiscountInput = checkoutSessionCustomization.showInlineDiscountInput
             showNonExpressPaymentMethods = checkoutSessionCustomization.showNonExpressPaymentMethods
@@ -336,6 +367,26 @@ private constructor(
          */
         fun forceLanguage(forceLanguage: JsonField<String>) = apply {
             this.forceLanguage = forceLanguage
+        }
+
+        /**
+         * How the Google Pay button looks in a single-page checkout. `logo_only` hides the saved
+         * cards that Google can show on the button. It does not change the payment.
+         *
+         * Default is `standard`
+         */
+        fun googlePayButtonStyle(googlePayButtonStyle: GooglePayButtonStyle) =
+            googlePayButtonStyle(JsonField.of(googlePayButtonStyle))
+
+        /**
+         * Sets [Builder.googlePayButtonStyle] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.googlePayButtonStyle] with a well-typed
+         * [GooglePayButtonStyle] value instead. This method is primarily for setting the field to
+         * an undocumented or not yet supported value.
+         */
+        fun googlePayButtonStyle(googlePayButtonStyle: JsonField<GooglePayButtonStyle>) = apply {
+            this.googlePayButtonStyle = googlePayButtonStyle
         }
 
         /**
@@ -408,6 +459,8 @@ private constructor(
 
         /**
          * Show on demand tag
+         *
+         * This field has no effect, because the checkout does not show the on-demand tag.
          *
          * Default is true
          */
@@ -507,6 +560,7 @@ private constructor(
             CheckoutSessionCustomization(
                 checkoutVariant,
                 forceLanguage,
+                googlePayButtonStyle,
                 paymentMethodLayout,
                 showInlineDiscountInput,
                 showNonExpressPaymentMethods,
@@ -535,6 +589,7 @@ private constructor(
 
         checkoutVariant().ifPresent { it.validate() }
         forceLanguage()
+        googlePayButtonStyle().ifPresent { it.validate() }
         paymentMethodLayout().ifPresent { it.validate() }
         showInlineDiscountInput()
         showNonExpressPaymentMethods()
@@ -562,6 +617,7 @@ private constructor(
     internal fun validity(): Int =
         (checkoutVariant.asKnown().getOrNull()?.validity() ?: 0) +
             (if (forceLanguage.asKnown().isPresent) 1 else 0) +
+            (googlePayButtonStyle.asKnown().getOrNull()?.validity() ?: 0) +
             (paymentMethodLayout.asKnown().getOrNull()?.validity() ?: 0) +
             (if (showInlineDiscountInput.asKnown().isPresent) 1 else 0) +
             (if (showNonExpressPaymentMethods.asKnown().isPresent) 1 else 0) +
@@ -709,6 +765,155 @@ private constructor(
             }
 
             return other is CheckoutVariant && value == other.value
+        }
+
+        override fun hashCode() = value.hashCode()
+
+        override fun toString() = value.toString()
+    }
+
+    /**
+     * How the Google Pay button looks in a single-page checkout. `logo_only` hides the saved cards
+     * that Google can show on the button. It does not change the payment.
+     *
+     * Default is `standard`
+     */
+    class GooglePayButtonStyle
+    @JsonCreator
+    private constructor(private val value: JsonField<String>) : Enum {
+
+        /**
+         * Returns this class instance's raw value.
+         *
+         * This is usually only useful if this instance was deserialized from data that doesn't
+         * match any known member, and you want to know that value. For example, if the SDK is on an
+         * older version than the API, then the API may respond with new members that the SDK is
+         * unaware of.
+         */
+        @com.fasterxml.jackson.annotation.JsonValue fun _value(): JsonField<String> = value
+
+        companion object {
+
+            @JvmField val STANDARD = of("standard")
+
+            @JvmField val LOGO_ONLY = of("logo_only")
+
+            @JvmStatic fun of(value: String) = GooglePayButtonStyle(JsonField.of(value))
+        }
+
+        /** An enum containing [GooglePayButtonStyle]'s known values. */
+        enum class Known {
+            STANDARD,
+            LOGO_ONLY,
+        }
+
+        /**
+         * An enum containing [GooglePayButtonStyle]'s known values, as well as an [_UNKNOWN]
+         * member.
+         *
+         * An instance of [GooglePayButtonStyle] can contain an unknown value in a couple of cases:
+         * - It was deserialized from data that doesn't match any known member. For example, if the
+         *   SDK is on an older version than the API, then the API may respond with new members that
+         *   the SDK is unaware of.
+         * - It was constructed with an arbitrary value using the [of] method.
+         */
+        enum class Value {
+            STANDARD,
+            LOGO_ONLY,
+            /**
+             * An enum member indicating that [GooglePayButtonStyle] was instantiated with an
+             * unknown value.
+             */
+            _UNKNOWN,
+        }
+
+        /**
+         * Returns an enum member corresponding to this class instance's value, or [Value._UNKNOWN]
+         * if the class was instantiated with an unknown value.
+         *
+         * Use the [known] method instead if you're certain the value is always known or if you want
+         * to throw for the unknown case.
+         */
+        fun value(): Value =
+            when (this) {
+                STANDARD -> Value.STANDARD
+                LOGO_ONLY -> Value.LOGO_ONLY
+                else -> Value._UNKNOWN
+            }
+
+        /**
+         * Returns an enum member corresponding to this class instance's value.
+         *
+         * Use the [value] method instead if you're uncertain the value is always known and don't
+         * want to throw for the unknown case.
+         *
+         * @throws DodoPaymentsInvalidDataException if this class instance's value is a not a known
+         *   member.
+         */
+        fun known(): Known =
+            when (this) {
+                STANDARD -> Known.STANDARD
+                LOGO_ONLY -> Known.LOGO_ONLY
+                else ->
+                    throw DodoPaymentsInvalidDataException("Unknown GooglePayButtonStyle: $value")
+            }
+
+        /**
+         * Returns this class instance's primitive wire representation.
+         *
+         * This differs from the [toString] method because that method is primarily for debugging
+         * and generally doesn't throw.
+         *
+         * @throws DodoPaymentsInvalidDataException if this class instance's value does not have the
+         *   expected primitive type.
+         */
+        fun asString(): String =
+            _value().asString().orElseThrow {
+                DodoPaymentsInvalidDataException("Value is not a String")
+            }
+
+        private var validated: Boolean = false
+
+        /**
+         * Validates that the types of all values in this object match their expected types
+         * recursively.
+         *
+         * This method is _not_ forwards compatible with new types from the API for existing fields.
+         *
+         * @throws DodoPaymentsInvalidDataException if any value type in this object doesn't match
+         *   its expected type.
+         */
+        fun validate(): GooglePayButtonStyle = apply {
+            if (validated) {
+                return@apply
+            }
+
+            known()
+            validated = true
+        }
+
+        fun isValid(): Boolean =
+            try {
+                validate()
+                true
+            } catch (e: DodoPaymentsInvalidDataException) {
+                false
+            }
+
+        /**
+         * Returns a score indicating how many valid values are contained in this object
+         * recursively.
+         *
+         * Used for best match union deserialization.
+         */
+        @JvmSynthetic internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
+
+        override fun equals(other: Any?): Boolean {
+            if (this === other) {
+                return true
+            }
+
+            return other is GooglePayButtonStyle && value == other.value
         }
 
         override fun hashCode() = value.hashCode()
@@ -1020,6 +1225,7 @@ private constructor(
         return other is CheckoutSessionCustomization &&
             checkoutVariant == other.checkoutVariant &&
             forceLanguage == other.forceLanguage &&
+            googlePayButtonStyle == other.googlePayButtonStyle &&
             paymentMethodLayout == other.paymentMethodLayout &&
             showInlineDiscountInput == other.showInlineDiscountInput &&
             showNonExpressPaymentMethods == other.showNonExpressPaymentMethods &&
@@ -1034,6 +1240,7 @@ private constructor(
         Objects.hash(
             checkoutVariant,
             forceLanguage,
+            googlePayButtonStyle,
             paymentMethodLayout,
             showInlineDiscountInput,
             showNonExpressPaymentMethods,
@@ -1048,5 +1255,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "CheckoutSessionCustomization{checkoutVariant=$checkoutVariant, forceLanguage=$forceLanguage, paymentMethodLayout=$paymentMethodLayout, showInlineDiscountInput=$showInlineDiscountInput, showNonExpressPaymentMethods=$showNonExpressPaymentMethods, showOnDemandTag=$showOnDemandTag, showOrderDetails=$showOrderDetails, theme=$theme, themeConfig=$themeConfig, additionalProperties=$additionalProperties}"
+        "CheckoutSessionCustomization{checkoutVariant=$checkoutVariant, forceLanguage=$forceLanguage, googlePayButtonStyle=$googlePayButtonStyle, paymentMethodLayout=$paymentMethodLayout, showInlineDiscountInput=$showInlineDiscountInput, showNonExpressPaymentMethods=$showNonExpressPaymentMethods, showOnDemandTag=$showOnDemandTag, showOrderDetails=$showOrderDetails, theme=$theme, themeConfig=$themeConfig, additionalProperties=$additionalProperties}"
 }
