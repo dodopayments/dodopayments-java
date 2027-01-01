@@ -182,24 +182,23 @@ internal class WorkloadIdentityTokenManager(
             .putAllHeaders(config.headers)
             .removeHeaders("Authorization")
 
-    private fun parseToken(response: HttpResponse): WorkloadIdentityAccessToken =
-        response.use {
-            errorHandler.handle(it)
-            val body = config.jsonMapper.readTree(it.body())
-            val accessToken =
-                body.get("access_token")?.asText()?.takeIf { token -> token.isNotEmpty() }
-                    ?: throw WorkloadIdentityException("The token response has no access_token.")
-            val now = config.clock.instant()
-            val expiresAt =
-                body.get("expires_at")?.asText()?.let { value ->
-                    try {
-                        OffsetDateTime.parse(value).toInstant()
-                    } catch (e: DateTimeParseException) {
-                        null
-                    }
-                } ?: now.plusSeconds(body.get("expires_in")?.asLong() ?: 0L)
-            WorkloadIdentityAccessToken(accessToken, expiresAt)
-        }
+    private fun parseToken(response: HttpResponse): WorkloadIdentityAccessToken = response.use {
+        errorHandler.handle(it)
+        val body = config.jsonMapper.readTree(it.body())
+        val accessToken =
+            body.get("access_token")?.asText()?.takeIf { token -> token.isNotEmpty() }
+                ?: throw WorkloadIdentityException("The token response has no access_token.")
+        val now = config.clock.instant()
+        val expiresAt =
+            body.get("expires_at")?.asText()?.let { value ->
+                try {
+                    OffsetDateTime.parse(value).toInstant()
+                } catch (e: DateTimeParseException) {
+                    null
+                }
+            } ?: now.plusSeconds(body.get("expires_in")?.asLong() ?: 0L)
+        WorkloadIdentityAccessToken(accessToken, expiresAt)
+    }
 
     companion object {
 

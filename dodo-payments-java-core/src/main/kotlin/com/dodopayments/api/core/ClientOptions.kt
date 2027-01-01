@@ -140,6 +140,7 @@ private constructor(
      * Defaults to the live_mode environment: `https://live.dodopayments.com`.
      *
      * The following other environments, with dedicated builder methods, are available:
+     *
      * - test_mode: `https://test.dodopayments.com`
      */
     fun baseUrl(): String = baseUrl ?: LIVE_MODE_URL
@@ -289,6 +290,7 @@ private constructor(
          * Defaults to the live_mode environment: `https://live.dodopayments.com`.
          *
          * The following other environments, with dedicated builder methods, are available:
+         *
          * - test_mode: `https://test.dodopayments.com`
          */
         fun baseUrl(baseUrl: String?) = apply { this.baseUrl = baseUrl }
@@ -590,21 +592,20 @@ private constructor(
                     .idempotencyHeader("X-Idempotency-Key")
                     .build()
 
-            val workloadIdentityTokenManager =
-                workloadIdentity?.let {
-                    com.dodopayments.api.workloadidentity.WorkloadIdentityTokenManager(
-                        it,
-                        com.dodopayments.api.workloadidentity.WorkloadIdentityTokenManager.Config(
-                            httpClient = httpClient,
-                            sleeper = sleeper,
-                            clock = clock,
-                            maxRetries = maxRetries,
-                            baseUrl = baseUrl ?: LIVE_MODE_URL,
-                            headers = headers.build(),
-                            jsonMapper = jsonMapper,
-                        ),
-                    )
-                }
+            val workloadIdentityTokenManager = workloadIdentity?.let {
+                com.dodopayments.api.workloadidentity.WorkloadIdentityTokenManager(
+                    it,
+                    com.dodopayments.api.workloadidentity.WorkloadIdentityTokenManager.Config(
+                        httpClient = httpClient,
+                        sleeper = sleeper,
+                        clock = clock,
+                        maxRetries = maxRetries,
+                        baseUrl = baseUrl ?: LIVE_MODE_URL,
+                        headers = headers.build(),
+                        jsonMapper = jsonMapper,
+                    ),
+                )
+            }
 
             return ClientOptions(
                 httpClient,
