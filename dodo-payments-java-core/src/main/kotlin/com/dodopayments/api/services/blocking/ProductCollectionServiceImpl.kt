@@ -4,6 +4,7 @@ package com.dodopayments.api.services.blocking
 
 import com.dodopayments.api.core.ClientOptions
 import com.dodopayments.api.core.RequestOptions
+import com.dodopayments.api.core.checkPathParam
 import com.dodopayments.api.core.checkRequired
 import com.dodopayments.api.core.handlers.emptyHandler
 import com.dodopayments.api.core.handlers.errorBodyHandler
@@ -168,7 +169,10 @@ class ProductCollectionServiceImpl internal constructor(private val clientOption
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("product-collections", params._pathParam(0))
+                    .addPathSegments(
+                        "product-collections",
+                        checkPathParam("id", params._pathParam(0)),
+                    )
                     .build()
                     .prepare(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
@@ -197,7 +201,10 @@ class ProductCollectionServiceImpl internal constructor(private val clientOption
                 HttpRequest.builder()
                     .method(HttpMethod.PATCH)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("product-collections", params._pathParam(0))
+                    .addPathSegments(
+                        "product-collections",
+                        checkPathParam("id", params._pathParam(0)),
+                    )
                     .body(json(clientOptions.jsonMapper, params._body()))
                     .build()
                     .prepare(clientOptions, params)
@@ -255,7 +262,10 @@ class ProductCollectionServiceImpl internal constructor(private val clientOption
                 HttpRequest.builder()
                     .method(HttpMethod.DELETE)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("product-collections", params._pathParam(0))
+                    .addPathSegments(
+                        "product-collections",
+                        checkPathParam("id", params._pathParam(0)),
+                    )
                     .apply { params._body().ifPresent { body(json(clientOptions.jsonMapper, it)) } }
                     .build()
                     .prepare(clientOptions, params)
@@ -280,7 +290,11 @@ class ProductCollectionServiceImpl internal constructor(private val clientOption
                 HttpRequest.builder()
                     .method(HttpMethod.POST)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("product-collections", params._pathParam(0), "unarchive")
+                    .addPathSegments(
+                        "product-collections",
+                        checkPathParam("id", params._pathParam(0)),
+                        "unarchive",
+                    )
                     .apply { params._body().ifPresent { body(json(clientOptions.jsonMapper, it)) } }
                     .build()
                     .prepare(clientOptions, params)
@@ -311,7 +325,11 @@ class ProductCollectionServiceImpl internal constructor(private val clientOption
                 HttpRequest.builder()
                     .method(HttpMethod.PUT)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("product-collections", params._pathParam(0), "images")
+                    .addPathSegments(
+                        "product-collections",
+                        checkPathParam("id", params._pathParam(0)),
+                        "images",
+                    )
                     .apply { params._body().ifPresent { body(json(clientOptions.jsonMapper, it)) } }
                     .build()
                     .prepare(clientOptions, params)

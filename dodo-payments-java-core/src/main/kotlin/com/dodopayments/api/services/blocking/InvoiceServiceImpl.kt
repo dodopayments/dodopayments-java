@@ -4,6 +4,7 @@ package com.dodopayments.api.services.blocking
 
 import com.dodopayments.api.core.ClientOptions
 import com.dodopayments.api.core.RequestOptions
+import com.dodopayments.api.core.checkPathParam
 import com.dodopayments.api.core.checkRequired
 import com.dodopayments.api.core.handlers.emptyHandler
 import com.dodopayments.api.core.handlers.errorBodyHandler
@@ -210,7 +211,11 @@ class InvoiceServiceImpl internal constructor(private val clientOptions: ClientO
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("billing", "invoices", params._pathParam(0))
+                    .addPathSegments(
+                        "billing",
+                        "invoices",
+                        checkPathParam("invoiceId", params._pathParam(0)),
+                    )
                     .build()
                     .prepare(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
@@ -239,7 +244,11 @@ class InvoiceServiceImpl internal constructor(private val clientOptions: ClientO
                 HttpRequest.builder()
                     .method(HttpMethod.PATCH)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("billing", "invoices", params._pathParam(0))
+                    .addPathSegments(
+                        "billing",
+                        "invoices",
+                        checkPathParam("invoiceId", params._pathParam(0)),
+                    )
                     .body(json(clientOptions.jsonMapper, params._body()))
                     .build()
                     .prepare(clientOptions, params)
@@ -303,7 +312,11 @@ class InvoiceServiceImpl internal constructor(private val clientOptions: ClientO
                 HttpRequest.builder()
                     .method(HttpMethod.DELETE)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("billing", "invoices", params._pathParam(0))
+                    .addPathSegments(
+                        "billing",
+                        "invoices",
+                        checkPathParam("invoiceId", params._pathParam(0)),
+                    )
                     .apply { params._body().ifPresent { body(json(clientOptions.jsonMapper, it)) } }
                     .build()
                     .prepare(clientOptions, params)
@@ -328,7 +341,12 @@ class InvoiceServiceImpl internal constructor(private val clientOptions: ClientO
                 HttpRequest.builder()
                     .method(HttpMethod.POST)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("billing", "invoices", params._pathParam(0), "notes")
+                    .addPathSegments(
+                        "billing",
+                        "invoices",
+                        checkPathParam("invoiceId", params._pathParam(0)),
+                        "notes",
+                    )
                     .body(json(clientOptions.jsonMapper, params._body()))
                     .build()
                     .prepare(clientOptions, params)
@@ -359,7 +377,12 @@ class InvoiceServiceImpl internal constructor(private val clientOptions: ClientO
                 HttpRequest.builder()
                     .method(HttpMethod.POST)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("billing", "invoices", params._pathParam(0), "hosted-link")
+                    .addPathSegments(
+                        "billing",
+                        "invoices",
+                        checkPathParam("invoiceId", params._pathParam(0)),
+                        "hosted-link",
+                    )
                     .apply { params._body().ifPresent { body(json(clientOptions.jsonMapper, it)) } }
                     .build()
                     .prepare(clientOptions, params)
@@ -390,7 +413,12 @@ class InvoiceServiceImpl internal constructor(private val clientOptions: ClientO
                 HttpRequest.builder()
                     .method(HttpMethod.POST)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("billing", "invoices", params._pathParam(0), "duplicate")
+                    .addPathSegments(
+                        "billing",
+                        "invoices",
+                        checkPathParam("invoiceId", params._pathParam(0)),
+                        "duplicate",
+                    )
                     .apply { params._body().ifPresent { body(json(clientOptions.jsonMapper, it)) } }
                     .build()
                     .prepare(clientOptions, params)
@@ -421,7 +449,12 @@ class InvoiceServiceImpl internal constructor(private val clientOptions: ClientO
                 HttpRequest.builder()
                     .method(HttpMethod.POST)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("billing", "invoices", params._pathParam(0), "finalize")
+                    .addPathSegments(
+                        "billing",
+                        "invoices",
+                        checkPathParam("invoiceId", params._pathParam(0)),
+                        "finalize",
+                    )
                     .body(json(clientOptions.jsonMapper, params._body()))
                     .build()
                     .prepare(clientOptions, params)
@@ -452,7 +485,12 @@ class InvoiceServiceImpl internal constructor(private val clientOptions: ClientO
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("billing", "invoices", params._pathParam(0), "events")
+                    .addPathSegments(
+                        "billing",
+                        "invoices",
+                        checkPathParam("invoiceId", params._pathParam(0)),
+                        "events",
+                    )
                     .build()
                     .prepare(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
@@ -485,7 +523,7 @@ class InvoiceServiceImpl internal constructor(private val clientOptions: ClientO
                     .addPathSegments(
                         "billing",
                         "invoices",
-                        params._pathParam(0),
+                        checkPathParam("invoiceId", params._pathParam(0)),
                         "mark-uncollectable",
                     )
                     .apply { params._body().ifPresent { body(json(clientOptions.jsonMapper, it)) } }
@@ -533,7 +571,12 @@ class InvoiceServiceImpl internal constructor(private val clientOptions: ClientO
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("billing", "invoices", params._pathParam(0), "preview")
+                    .addPathSegments(
+                        "billing",
+                        "invoices",
+                        checkPathParam("invoiceId", params._pathParam(0)),
+                        "preview",
+                    )
                     .putHeader("Accept", "application/pdf")
                     .build()
                     .prepare(clientOptions, params)
@@ -555,7 +598,12 @@ class InvoiceServiceImpl internal constructor(private val clientOptions: ClientO
                 HttpRequest.builder()
                     .method(HttpMethod.POST)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("billing", "invoices", params._pathParam(0), "retry")
+                    .addPathSegments(
+                        "billing",
+                        "invoices",
+                        checkPathParam("invoiceId", params._pathParam(0)),
+                        "retry",
+                    )
                     .apply { params._body().ifPresent { body(json(clientOptions.jsonMapper, it)) } }
                     .build()
                     .prepare(clientOptions, params)
@@ -585,7 +633,12 @@ class InvoiceServiceImpl internal constructor(private val clientOptions: ClientO
                 HttpRequest.builder()
                     .method(HttpMethod.POST)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("billing", "invoices", params._pathParam(0), "send")
+                    .addPathSegments(
+                        "billing",
+                        "invoices",
+                        checkPathParam("invoiceId", params._pathParam(0)),
+                        "send",
+                    )
                     .apply { params._body().ifPresent { body(json(clientOptions.jsonMapper, it)) } }
                     .build()
                     .prepare(clientOptions, params)
@@ -616,7 +669,12 @@ class InvoiceServiceImpl internal constructor(private val clientOptions: ClientO
                 HttpRequest.builder()
                     .method(HttpMethod.POST)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("billing", "invoices", params._pathParam(0), "dunning")
+                    .addPathSegments(
+                        "billing",
+                        "invoices",
+                        checkPathParam("invoiceId", params._pathParam(0)),
+                        "dunning",
+                    )
                     .body(json(clientOptions.jsonMapper, params._body()))
                     .build()
                     .prepare(clientOptions, params)
@@ -646,7 +704,12 @@ class InvoiceServiceImpl internal constructor(private val clientOptions: ClientO
                 HttpRequest.builder()
                     .method(HttpMethod.POST)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("billing", "invoices", params._pathParam(0), "void")
+                    .addPathSegments(
+                        "billing",
+                        "invoices",
+                        checkPathParam("invoiceId", params._pathParam(0)),
+                        "void",
+                    )
                     .apply { params._body().ifPresent { body(json(clientOptions.jsonMapper, it)) } }
                     .build()
                     .prepare(clientOptions, params)
