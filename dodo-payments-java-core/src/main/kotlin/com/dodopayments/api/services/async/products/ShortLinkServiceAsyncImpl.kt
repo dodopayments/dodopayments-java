@@ -4,6 +4,7 @@ package com.dodopayments.api.services.async.products
 
 import com.dodopayments.api.core.ClientOptions
 import com.dodopayments.api.core.RequestOptions
+import com.dodopayments.api.core.checkPathParam
 import com.dodopayments.api.core.checkRequired
 import com.dodopayments.api.core.handlers.errorBodyHandler
 import com.dodopayments.api.core.handlers.errorHandler
@@ -78,7 +79,11 @@ class ShortLinkServiceAsyncImpl internal constructor(private val clientOptions: 
                 HttpRequest.builder()
                     .method(HttpMethod.POST)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("products", params._pathParam(0), "short_links")
+                    .addPathSegments(
+                        "products",
+                        checkPathParam("id", params._pathParam(0)),
+                        "short_links",
+                    )
                     .body(json(clientOptions.jsonMapper, params._body()))
                     .build()
                     .prepareAsync(clientOptions, params)
