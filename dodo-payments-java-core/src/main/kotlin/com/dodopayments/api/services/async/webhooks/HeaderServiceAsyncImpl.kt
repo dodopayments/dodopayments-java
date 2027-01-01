@@ -4,6 +4,7 @@ package com.dodopayments.api.services.async.webhooks
 
 import com.dodopayments.api.core.ClientOptions
 import com.dodopayments.api.core.RequestOptions
+import com.dodopayments.api.core.checkPathParam
 import com.dodopayments.api.core.checkRequired
 import com.dodopayments.api.core.handlers.emptyHandler
 import com.dodopayments.api.core.handlers.errorBodyHandler
@@ -77,7 +78,11 @@ class HeaderServiceAsyncImpl internal constructor(private val clientOptions: Cli
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("webhooks", params._pathParam(0), "headers")
+                    .addPathSegments(
+                        "webhooks",
+                        checkPathParam("webhookId", params._pathParam(0)),
+                        "headers",
+                    )
                     .build()
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
@@ -109,7 +114,11 @@ class HeaderServiceAsyncImpl internal constructor(private val clientOptions: Cli
                 HttpRequest.builder()
                     .method(HttpMethod.PATCH)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("webhooks", params._pathParam(0), "headers")
+                    .addPathSegments(
+                        "webhooks",
+                        checkPathParam("webhookId", params._pathParam(0)),
+                        "headers",
+                    )
                     .body(json(clientOptions.jsonMapper, params._body()))
                     .build()
                     .prepareAsync(clientOptions, params)

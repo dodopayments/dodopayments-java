@@ -4,6 +4,7 @@ package com.dodopayments.api.services.async.entitlements
 
 import com.dodopayments.api.core.ClientOptions
 import com.dodopayments.api.core.RequestOptions
+import com.dodopayments.api.core.checkPathParam
 import com.dodopayments.api.core.checkRequired
 import com.dodopayments.api.core.handlers.emptyHandler
 import com.dodopayments.api.core.handlers.errorBodyHandler
@@ -78,9 +79,9 @@ class FileServiceAsyncImpl internal constructor(private val clientOptions: Clien
                     .baseUrl(clientOptions.baseUrl())
                     .addPathSegments(
                         "entitlements",
-                        params._pathParam(0),
+                        checkPathParam("id", params._pathParam(0)),
                         "files",
-                        params._pathParam(1),
+                        checkPathParam("fileId", params._pathParam(1)),
                     )
                     .apply { params._body().ifPresent { body(json(clientOptions.jsonMapper, it)) } }
                     .build()
@@ -109,7 +110,11 @@ class FileServiceAsyncImpl internal constructor(private val clientOptions: Clien
                 HttpRequest.builder()
                     .method(HttpMethod.POST)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("entitlements", params._pathParam(0), "files")
+                    .addPathSegments(
+                        "entitlements",
+                        checkPathParam("id", params._pathParam(0)),
+                        "files",
+                    )
                     .apply { params._body().ifPresent { body(json(clientOptions.jsonMapper, it)) } }
                     .build()
                     .prepareAsync(clientOptions, params)

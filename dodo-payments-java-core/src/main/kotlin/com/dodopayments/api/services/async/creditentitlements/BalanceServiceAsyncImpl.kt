@@ -4,6 +4,7 @@ package com.dodopayments.api.services.async.creditentitlements
 
 import com.dodopayments.api.core.ClientOptions
 import com.dodopayments.api.core.RequestOptions
+import com.dodopayments.api.core.checkPathParam
 import com.dodopayments.api.core.checkRequired
 import com.dodopayments.api.core.handlers.errorBodyHandler
 import com.dodopayments.api.core.handlers.errorHandler
@@ -109,9 +110,9 @@ class BalanceServiceAsyncImpl internal constructor(private val clientOptions: Cl
                     .baseUrl(clientOptions.baseUrl())
                     .addPathSegments(
                         "credit-entitlements",
-                        params._pathParam(0),
+                        checkPathParam("creditEntitlementId", params._pathParam(0)),
                         "balances",
-                        params._pathParam(1),
+                        checkPathParam("customerId", params._pathParam(1)),
                     )
                     .build()
                     .prepareAsync(clientOptions, params)
@@ -145,7 +146,11 @@ class BalanceServiceAsyncImpl internal constructor(private val clientOptions: Cl
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("credit-entitlements", params._pathParam(0), "balances")
+                    .addPathSegments(
+                        "credit-entitlements",
+                        checkPathParam("creditEntitlementId", params._pathParam(0)),
+                        "balances",
+                    )
                     .build()
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
@@ -188,9 +193,9 @@ class BalanceServiceAsyncImpl internal constructor(private val clientOptions: Cl
                     .baseUrl(clientOptions.baseUrl())
                     .addPathSegments(
                         "credit-entitlements",
-                        params._pathParam(0),
+                        checkPathParam("creditEntitlementId", params._pathParam(0)),
                         "balances",
-                        params._pathParam(1),
+                        checkPathParam("customerId", params._pathParam(1)),
                         "ledger-entries",
                     )
                     .body(json(clientOptions.jsonMapper, params._body()))
@@ -228,9 +233,9 @@ class BalanceServiceAsyncImpl internal constructor(private val clientOptions: Cl
                     .baseUrl(clientOptions.baseUrl())
                     .addPathSegments(
                         "credit-entitlements",
-                        params._pathParam(0),
+                        checkPathParam("creditEntitlementId", params._pathParam(0)),
                         "balances",
-                        params._pathParam(1),
+                        checkPathParam("customerId", params._pathParam(1)),
                         "grants",
                     )
                     .build()
@@ -275,9 +280,9 @@ class BalanceServiceAsyncImpl internal constructor(private val clientOptions: Cl
                     .baseUrl(clientOptions.baseUrl())
                     .addPathSegments(
                         "credit-entitlements",
-                        params._pathParam(0),
+                        checkPathParam("creditEntitlementId", params._pathParam(0)),
                         "balances",
-                        params._pathParam(1),
+                        checkPathParam("customerId", params._pathParam(1)),
                         "ledger",
                     )
                     .build()
