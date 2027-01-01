@@ -1,17 +1,5 @@
 # Changelog
 
-## [1.134.1](https://github.com/dodopayments/dodopayments-java/compare/v1.134.0...v1.134.1) (2027-01-01)
-
-
-### Bug Fixes
-
-* **webhooks:** unwrap(UnwrapWebhookParams) always verifies the signature, and throws when the headers or the key are missing or empty. Use unwrap(String) to read an event without the check ([51648a8](https://github.com/dodopayments/dodopayments-java/commit/51648a8e4ab5362aad855f47ec725d005192cf91))
-
-
-### Documentation
-
-* name security@dodopayments.com in SECURITY.md ([51648a8](https://github.com/dodopayments/dodopayments-java/commit/51648a8e4ab5362aad855f47ec725d005192cf91))
-
 ## [1.134.0](https://github.com/dodopayments/dodopayments-java/compare/v1.133.0...v1.134.0) (2026-12-31)
 
 
