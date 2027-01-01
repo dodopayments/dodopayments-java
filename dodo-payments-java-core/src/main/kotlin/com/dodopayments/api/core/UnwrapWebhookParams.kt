@@ -17,7 +17,7 @@ private constructor(
     /** The raw JSON body of the webhook request. */
     fun body(): String = body
 
-    /** The headers from the webhook request. */
+    /** The headers from the webhook request. They are required to verify the webhook signature. */
     fun headers(): Optional<Headers> = Optional.ofNullable(headers)
 
     /** The secret used to verify the webhook signature. */
@@ -55,7 +55,9 @@ private constructor(
         /** The raw JSON body of the webhook request. */
         fun body(body: String) = apply { this.body = body }
 
-        /** The headers from the webhook request. */
+        /**
+         * The headers from the webhook request. They are required to verify the webhook signature.
+         */
         fun headers(headers: Headers?) = apply { this.headers = headers }
 
         /** Alias for calling [Builder.headers] with `headers.orElse(null)`. */
