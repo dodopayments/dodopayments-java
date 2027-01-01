@@ -1,3 +1,5 @@
+import org.jetbrains.dokka.gradle.DokkaExtension
+
 plugins {
     id("dodo-payments.kotlin")
     id("dodo-payments.publish")
@@ -7,23 +9,11 @@ dependencies {
     api(project(":dodo-payments-java-client-okhttp"))
 }
 
-// Redefine `dokkaJavadoc` to:
-// - Depend on the root project's task for merging the docs of all the projects
-// - Forward that task's output to this task's output
-tasks.named("dokkaJavadoc").configure {
-    actions.clear()
-
-    val dokkaJavadocCollector = rootProject.tasks["dokkaJavadocCollector"]
-    dependsOn(dokkaJavadocCollector)
-
-    val outputDirectory = project.layout.buildDirectory.dir("dokka/javadoc")
-    doLast {
-        copy {
-            from(dokkaJavadocCollector.outputs.files)
-            into(outputDirectory)
-            duplicatesStrategy = DuplicatesStrategy.INCLUDE
+// This project has no sources. Its docs cover the sources of all the published projects.
+configure<DokkaExtension> {
+    dokkaSourceSets.named("main") {
+        listOf("dodo-payments-java-core", "dodo-payments-java-client-okhttp").forEach {
+            sourceRoots.from(rootProject.file("$it/src/main/kotlin"))
         }
     }
-
-    outputs.dir(outputDirectory)
 }
