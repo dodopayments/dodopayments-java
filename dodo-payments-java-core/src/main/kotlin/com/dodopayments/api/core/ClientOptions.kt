@@ -613,6 +613,7 @@ private constructor(
                     com.dodopayments.api.workloadidentity.WorkloadIdentityHttpClient(
                         retryingHttpClient,
                         it,
+                        "X-Idempotency-Key",
                     )
                 } ?: retryingHttpClient,
                 checkJacksonVersionCompatibility,
