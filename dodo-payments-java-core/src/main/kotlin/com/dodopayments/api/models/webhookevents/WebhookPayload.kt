@@ -14,25 +14,25 @@ import com.dodopayments.api.core.checkRequired
 import com.dodopayments.api.core.getOrThrow
 import com.dodopayments.api.core.toImmutable
 import com.dodopayments.api.errors.DodoPaymentsInvalidDataException
-import com.dodopayments.api.models.creditentitlements.balances.CreditLedgerEntry as GlobalCreditLedgerEntry
-import com.dodopayments.api.models.customers.Customer as GlobalCustomer
-import com.dodopayments.api.models.discounts.Discount as GlobalDiscount
+import com.dodopayments.api.models.creditentitlements.balances.CreditLedgerEntry
+import com.dodopayments.api.models.customers.Customer
+import com.dodopayments.api.models.discounts.Discount
 import com.dodopayments.api.models.discounts.DiscountDetail
 import com.dodopayments.api.models.discounts.DiscountType
-import com.dodopayments.api.models.disputes.Dispute as GlobalDispute
+import com.dodopayments.api.models.disputes.Dispute
 import com.dodopayments.api.models.disputes.DisputeStage
 import com.dodopayments.api.models.disputes.DisputeStatus
 import com.dodopayments.api.models.disputes.GetDispute
 import com.dodopayments.api.models.entitlements.EntitlementIntegrationType
 import com.dodopayments.api.models.entitlements.Feature
-import com.dodopayments.api.models.entitlements.grants.EntitlementGrant as GlobalEntitlementGrant
+import com.dodopayments.api.models.entitlements.grants.EntitlementGrant
 import com.dodopayments.api.models.entitlements.grants.LicenseKeyGrant
 import com.dodopayments.api.models.invoices.CollectionMethod
 import com.dodopayments.api.models.invoices.DunningState
-import com.dodopayments.api.models.invoices.Invoice as GlobalInvoice
+import com.dodopayments.api.models.invoices.Invoice
 import com.dodopayments.api.models.invoices.InvoiceLine
 import com.dodopayments.api.models.invoices.InvoiceStatus
-import com.dodopayments.api.models.licensekeys.LicenseKey as GlobalLicenseKey
+import com.dodopayments.api.models.licensekeys.LicenseKey
 import com.dodopayments.api.models.licensekeys.LicenseKeyStatus
 import com.dodopayments.api.models.misc.CountryCode
 import com.dodopayments.api.models.misc.Currency
@@ -46,7 +46,7 @@ import com.dodopayments.api.models.payments.ChargeType
 import com.dodopayments.api.models.payments.CustomFieldResponse
 import com.dodopayments.api.models.payments.CustomerLimitedDetails
 import com.dodopayments.api.models.payments.IntentStatus
-import com.dodopayments.api.models.payments.Payment as GlobalPayment
+import com.dodopayments.api.models.payments.Payment
 import com.dodopayments.api.models.payments.PaymentRefundStatus
 import com.dodopayments.api.models.payments.RefundListItem
 import com.dodopayments.api.models.payments.SubscriptionServicePeriod
@@ -56,10 +56,10 @@ import com.dodopayments.api.models.products.CreditEntitlementMappingResponse
 import com.dodopayments.api.models.products.DigitalProductDelivery
 import com.dodopayments.api.models.products.LicenseKeyDuration
 import com.dodopayments.api.models.products.Price
-import com.dodopayments.api.models.products.Product as GlobalProduct
+import com.dodopayments.api.models.products.Product
 import com.dodopayments.api.models.products.ProductEntitlementSummary
 import com.dodopayments.api.models.products.localizedprices.PricingMode
-import com.dodopayments.api.models.refunds.Refund as GlobalRefund
+import com.dodopayments.api.models.refunds.Refund
 import com.dodopayments.api.models.refunds.RefundNetworkReferenceType
 import com.dodopayments.api.models.refunds.RefundStatus
 import com.dodopayments.api.models.subscriptions.AddonCartResponseItem
@@ -68,7 +68,7 @@ import com.dodopayments.api.models.subscriptions.CreditEntitlementCartResponse
 import com.dodopayments.api.models.subscriptions.MeterCartResponseItem
 import com.dodopayments.api.models.subscriptions.MeterCreditEntitlementCartResponse
 import com.dodopayments.api.models.subscriptions.ScheduledPlanChange
-import com.dodopayments.api.models.subscriptions.Subscription as GlobalSubscription
+import com.dodopayments.api.models.subscriptions.Subscription
 import com.dodopayments.api.models.subscriptions.SubscriptionCancelledBy
 import com.dodopayments.api.models.subscriptions.SubscriptionStatus
 import com.dodopayments.api.models.subscriptions.TimeInterval
@@ -1140,13 +1140,13 @@ private constructor(
             private val currency: JsonField<Currency>,
             private val customer: JsonField<CustomerLimitedDetails>,
             private val digitalProductsDelivered: JsonField<Boolean>,
-            private val disputes: JsonField<List<GlobalDispute>>,
+            private val disputes: JsonField<List<Dispute>>,
             private val includesUsage: JsonField<Boolean>,
             private val isMultiSubscription: JsonField<Boolean>,
             private val isUpdatePaymentMethod: JsonField<Boolean>,
             private val metadata: JsonField<Metadata>,
             private val paymentId: JsonField<String>,
-            private val paymentProvider: JsonField<GlobalPayment.PaymentProvider>,
+            private val paymentProvider: JsonField<Payment.PaymentProvider>,
             private val refunds: JsonField<List<RefundListItem>>,
             private val retryAttempt: JsonField<Int>,
             private val servicePeriods: JsonField<List<SubscriptionServicePeriod>>,
@@ -1175,7 +1175,7 @@ private constructor(
             private val paymentMethod: JsonField<String>,
             private val paymentMethodId: JsonField<String>,
             private val paymentMethodType: JsonField<String>,
-            private val productCart: JsonField<List<GlobalPayment.ProductCart>>,
+            private val productCart: JsonField<List<Payment.ProductCart>>,
             private val refundStatus: JsonField<PaymentRefundStatus>,
             private val settlementFee: JsonField<Long>,
             private val settlementTax: JsonField<Int>,
@@ -1219,7 +1219,7 @@ private constructor(
                 digitalProductsDelivered: JsonField<Boolean> = JsonMissing.of(),
                 @JsonProperty("disputes")
                 @ExcludeMissing
-                disputes: JsonField<List<GlobalDispute>> = JsonMissing.of(),
+                disputes: JsonField<List<Dispute>> = JsonMissing.of(),
                 @JsonProperty("includes_usage")
                 @ExcludeMissing
                 includesUsage: JsonField<Boolean> = JsonMissing.of(),
@@ -1237,7 +1237,7 @@ private constructor(
                 paymentId: JsonField<String> = JsonMissing.of(),
                 @JsonProperty("payment_provider")
                 @ExcludeMissing
-                paymentProvider: JsonField<GlobalPayment.PaymentProvider> = JsonMissing.of(),
+                paymentProvider: JsonField<Payment.PaymentProvider> = JsonMissing.of(),
                 @JsonProperty("refunds")
                 @ExcludeMissing
                 refunds: JsonField<List<RefundListItem>> = JsonMissing.of(),
@@ -1324,7 +1324,7 @@ private constructor(
                 paymentMethodType: JsonField<String> = JsonMissing.of(),
                 @JsonProperty("product_cart")
                 @ExcludeMissing
-                productCart: JsonField<List<GlobalPayment.ProductCart>> = JsonMissing.of(),
+                productCart: JsonField<List<Payment.ProductCart>> = JsonMissing.of(),
                 @JsonProperty("refund_status")
                 @ExcludeMissing
                 refundStatus: JsonField<PaymentRefundStatus> = JsonMissing.of(),
@@ -1419,8 +1419,8 @@ private constructor(
                 mutableMapOf(),
             )
 
-            fun toPayment(): GlobalPayment =
-                GlobalPayment.builder()
+            fun toPayment(): Payment =
+                Payment.builder()
                     .acceptedPolicies(acceptedPolicies)
                     .billing(billing)
                     .brandId(brandId)
@@ -1560,7 +1560,7 @@ private constructor(
              *   is unexpectedly missing or null (e.g. if the server responded with an unexpected
              *   value).
              */
-            fun disputes(): List<GlobalDispute> = disputes.getRequired("disputes")
+            fun disputes(): List<Dispute> = disputes.getRequired("disputes")
 
             /**
              * True when this payment also bills metered usage or credit overage. The usage is for
@@ -1622,7 +1622,7 @@ private constructor(
              *   is unexpectedly missing or null (e.g. if the server responded with an unexpected
              *   value).
              */
-            fun paymentProvider(): GlobalPayment.PaymentProvider =
+            fun paymentProvider(): Payment.PaymentProvider =
                 paymentProvider.getRequired("payment_provider")
 
             /**
@@ -1902,7 +1902,7 @@ private constructor(
              * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type
              *   (e.g. if the server responded with an unexpected value).
              */
-            fun productCart(): Optional<List<GlobalPayment.ProductCart>> =
+            fun productCart(): Optional<List<Payment.ProductCart>> =
                 productCart.getOptional("product_cart")
 
             /**
@@ -2106,7 +2106,7 @@ private constructor(
              */
             @JsonProperty("disputes")
             @ExcludeMissing
-            fun _disputes(): JsonField<List<GlobalDispute>> = disputes
+            fun _disputes(): JsonField<List<Dispute>> = disputes
 
             /**
              * Returns the raw JSON value of [includesUsage].
@@ -2166,7 +2166,7 @@ private constructor(
              */
             @JsonProperty("payment_provider")
             @ExcludeMissing
-            fun _paymentProvider(): JsonField<GlobalPayment.PaymentProvider> = paymentProvider
+            fun _paymentProvider(): JsonField<Payment.PaymentProvider> = paymentProvider
 
             /**
              * Returns the raw JSON value of [refunds].
@@ -2455,7 +2455,7 @@ private constructor(
              */
             @JsonProperty("product_cart")
             @ExcludeMissing
-            fun _productCart(): JsonField<List<GlobalPayment.ProductCart>> = productCart
+            fun _productCart(): JsonField<List<Payment.ProductCart>> = productCart
 
             /**
              * Returns the raw JSON value of [refundStatus].
@@ -2619,13 +2619,13 @@ private constructor(
                 private var currency: JsonField<Currency>? = null
                 private var customer: JsonField<CustomerLimitedDetails>? = null
                 private var digitalProductsDelivered: JsonField<Boolean>? = null
-                private var disputes: JsonField<MutableList<GlobalDispute>>? = null
+                private var disputes: JsonField<MutableList<Dispute>>? = null
                 private var includesUsage: JsonField<Boolean>? = null
                 private var isMultiSubscription: JsonField<Boolean>? = null
                 private var isUpdatePaymentMethod: JsonField<Boolean>? = null
                 private var metadata: JsonField<Metadata>? = null
                 private var paymentId: JsonField<String>? = null
-                private var paymentProvider: JsonField<GlobalPayment.PaymentProvider>? = null
+                private var paymentProvider: JsonField<Payment.PaymentProvider>? = null
                 private var refunds: JsonField<MutableList<RefundListItem>>? = null
                 private var retryAttempt: JsonField<Int>? = null
                 private var servicePeriods: JsonField<MutableList<SubscriptionServicePeriod>>? =
@@ -2656,7 +2656,7 @@ private constructor(
                 private var paymentMethod: JsonField<String> = JsonMissing.of()
                 private var paymentMethodId: JsonField<String> = JsonMissing.of()
                 private var paymentMethodType: JsonField<String> = JsonMissing.of()
-                private var productCart: JsonField<MutableList<GlobalPayment.ProductCart>>? = null
+                private var productCart: JsonField<MutableList<Payment.ProductCart>>? = null
                 private var refundStatus: JsonField<PaymentRefundStatus> = JsonMissing.of()
                 private var settlementFee: JsonField<Long> = JsonMissing.of()
                 private var settlementTax: JsonField<Int> = JsonMissing.of()
@@ -2856,7 +2856,7 @@ private constructor(
                 }
 
                 /** List of disputes associated with this payment */
-                fun disputes(disputes: List<GlobalDispute>) = disputes(JsonField.of(disputes))
+                fun disputes(disputes: List<Dispute>) = disputes(JsonField.of(disputes))
 
                 /**
                  * Sets [Builder.disputes] to an arbitrary JSON value.
@@ -2865,7 +2865,7 @@ private constructor(
                  * value instead. This method is primarily for setting the field to an undocumented
                  * or not yet supported value.
                  */
-                fun disputes(disputes: JsonField<List<GlobalDispute>>) = apply {
+                fun disputes(disputes: JsonField<List<Dispute>>) = apply {
                     this.disputes = disputes.map { it.toMutableList() }
                 }
 
@@ -2874,7 +2874,7 @@ private constructor(
                  *
                  * @throws IllegalStateException if the field was previously set to a non-list.
                  */
-                fun addDispute(dispute: GlobalDispute) = apply {
+                fun addDispute(dispute: Dispute) = apply {
                     disputes =
                         (disputes ?: JsonField.of(mutableListOf())).also {
                             checkKnown("disputes", it).add(dispute)
@@ -2965,7 +2965,7 @@ private constructor(
                  * Which processor handled this payment. `stripe` / `adyen` for BYOP routes (the
                  * merchant's own payment connector); `dodo` for everything Dodo processed itself.
                  */
-                fun paymentProvider(paymentProvider: GlobalPayment.PaymentProvider) =
+                fun paymentProvider(paymentProvider: Payment.PaymentProvider) =
                     paymentProvider(JsonField.of(paymentProvider))
 
                 /**
@@ -2975,10 +2975,9 @@ private constructor(
                  * [Payment.PaymentProvider] value instead. This method is primarily for setting the
                  * field to an undocumented or not yet supported value.
                  */
-                fun paymentProvider(paymentProvider: JsonField<GlobalPayment.PaymentProvider>) =
-                    apply {
-                        this.paymentProvider = paymentProvider
-                    }
+                fun paymentProvider(paymentProvider: JsonField<Payment.PaymentProvider>) = apply {
+                    this.paymentProvider = paymentProvider
+                }
 
                 /** List of refunds issued for this payment */
                 fun refunds(refunds: List<RefundListItem>) = refunds(JsonField.of(refunds))
@@ -3612,11 +3611,11 @@ private constructor(
                 }
 
                 /** List of products purchased in a one-time payment */
-                fun productCart(productCart: List<GlobalPayment.ProductCart>?) =
+                fun productCart(productCart: List<Payment.ProductCart>?) =
                     productCart(JsonField.ofNullable(productCart))
 
                 /** Alias for calling [Builder.productCart] with `productCart.orElse(null)`. */
-                fun productCart(productCart: Optional<List<GlobalPayment.ProductCart>>) =
+                fun productCart(productCart: Optional<List<Payment.ProductCart>>) =
                     productCart(productCart.getOrNull())
 
                 /**
@@ -3626,7 +3625,7 @@ private constructor(
                  * `List<Payment.ProductCart>` value instead. This method is primarily for setting
                  * the field to an undocumented or not yet supported value.
                  */
-                fun productCart(productCart: JsonField<List<GlobalPayment.ProductCart>>) = apply {
+                fun productCart(productCart: JsonField<List<Payment.ProductCart>>) = apply {
                     this.productCart = productCart.map { it.toMutableList() }
                 }
 
@@ -3635,7 +3634,7 @@ private constructor(
                  *
                  * @throws IllegalStateException if the field was previously set to a non-list.
                  */
-                fun addProductCart(productCart: GlobalPayment.ProductCart) = apply {
+                fun addProductCart(productCart: Payment.ProductCart) = apply {
                     this.productCart =
                         (this.productCart ?: JsonField.of(mutableListOf())).also {
                             checkKnown("productCart", it).add(productCart)
@@ -4332,7 +4331,7 @@ private constructor(
         private constructor(
             private val addons: JsonField<List<AddonCartResponseItem>>,
             private val billing: JsonField<BillingAddress>,
-            private val billingMode: JsonField<GlobalSubscription.BillingMode>,
+            private val billingMode: JsonField<Subscription.BillingMode>,
             private val brandId: JsonField<String>,
             private val cancelAtNextBillingDate: JsonField<Boolean>,
             private val createdAt: JsonField<OffsetDateTime>,
@@ -4398,7 +4397,7 @@ private constructor(
                 billing: JsonField<BillingAddress> = JsonMissing.of(),
                 @JsonProperty("billing_mode")
                 @ExcludeMissing
-                billingMode: JsonField<GlobalSubscription.BillingMode> = JsonMissing.of(),
+                billingMode: JsonField<Subscription.BillingMode> = JsonMissing.of(),
                 @JsonProperty("brand_id")
                 @ExcludeMissing
                 brandId: JsonField<String> = JsonMissing.of(),
@@ -4611,8 +4610,8 @@ private constructor(
                 mutableMapOf(),
             )
 
-            fun toSubscription(): GlobalSubscription =
-                GlobalSubscription.builder()
+            fun toSubscription(): Subscription =
+                Subscription.builder()
                     .addons(addons)
                     .billing(billing)
                     .billingMode(billingMode)
@@ -4691,8 +4690,7 @@ private constructor(
              *   is unexpectedly missing or null (e.g. if the server responded with an unexpected
              *   value).
              */
-            fun billingMode(): GlobalSubscription.BillingMode =
-                billingMode.getRequired("billing_mode")
+            fun billingMode(): Subscription.BillingMode = billingMode.getRequired("billing_mode")
 
             /**
              * Brand id this subscription belongs to
@@ -5204,7 +5202,7 @@ private constructor(
              */
             @JsonProperty("billing_mode")
             @ExcludeMissing
-            fun _billingMode(): JsonField<GlobalSubscription.BillingMode> = billingMode
+            fun _billingMode(): JsonField<Subscription.BillingMode> = billingMode
 
             /**
              * Returns the raw JSON value of [brandId].
@@ -5757,7 +5755,7 @@ private constructor(
 
                 private var addons: JsonField<MutableList<AddonCartResponseItem>>? = null
                 private var billing: JsonField<BillingAddress>? = null
-                private var billingMode: JsonField<GlobalSubscription.BillingMode>? = null
+                private var billingMode: JsonField<Subscription.BillingMode>? = null
                 private var brandId: JsonField<String>? = null
                 private var cancelAtNextBillingDate: JsonField<Boolean>? = null
                 private var createdAt: JsonField<OffsetDateTime>? = null
@@ -5918,7 +5916,7 @@ private constructor(
                 fun billing(billing: JsonField<BillingAddress>) = apply { this.billing = billing }
 
                 /** `invoice_led` when invoices bill the subscription. `normal` otherwise. */
-                fun billingMode(billingMode: GlobalSubscription.BillingMode) =
+                fun billingMode(billingMode: Subscription.BillingMode) =
                     billingMode(JsonField.of(billingMode))
 
                 /**
@@ -5928,7 +5926,7 @@ private constructor(
                  * [Subscription.BillingMode] value instead. This method is primarily for setting
                  * the field to an undocumented or not yet supported value.
                  */
-                fun billingMode(billingMode: JsonField<GlobalSubscription.BillingMode>) = apply {
+                fun billingMode(billingMode: JsonField<Subscription.BillingMode>) = apply {
                     this.billingMode = billingMode
                 }
 
@@ -6075,8 +6073,9 @@ private constructor(
                 fun meterCreditEntitlementCart(
                     meterCreditEntitlementCart: JsonField<List<MeterCreditEntitlementCartResponse>>
                 ) = apply {
-                    this.meterCreditEntitlementCart =
-                        meterCreditEntitlementCart.map { it.toMutableList() }
+                    this.meterCreditEntitlementCart = meterCreditEntitlementCart.map {
+                        it.toMutableList()
+                    }
                 }
 
                 /**
@@ -7454,8 +7453,8 @@ private constructor(
                 mutableMapOf(),
             )
 
-            fun toRefund(): GlobalRefund =
-                GlobalRefund.builder()
+            fun toRefund(): Refund =
+                Refund.builder()
                     .brandId(brandId)
                     .businessId(businessId)
                     .createdAt(createdAt)
@@ -9680,7 +9679,7 @@ private constructor(
             private val instancesCount: JsonField<Int>,
             private val key: JsonField<String>,
             private val productId: JsonField<String>,
-            private val source: JsonField<GlobalLicenseKey.Source>,
+            private val source: JsonField<LicenseKey.Source>,
             private val status: JsonField<LicenseKeyStatus>,
             private val activationsLimit: JsonField<Int>,
             private val expiresAt: JsonField<OffsetDateTime>,
@@ -9715,7 +9714,7 @@ private constructor(
                 productId: JsonField<String> = JsonMissing.of(),
                 @JsonProperty("source")
                 @ExcludeMissing
-                source: JsonField<GlobalLicenseKey.Source> = JsonMissing.of(),
+                source: JsonField<LicenseKey.Source> = JsonMissing.of(),
                 @JsonProperty("status")
                 @ExcludeMissing
                 status: JsonField<LicenseKeyStatus> = JsonMissing.of(),
@@ -9757,8 +9756,8 @@ private constructor(
                 mutableMapOf(),
             )
 
-            fun toLicenseKey(): GlobalLicenseKey =
-                GlobalLicenseKey.builder()
+            fun toLicenseKey(): LicenseKey =
+                LicenseKey.builder()
                     .id(id)
                     .brandId(brandId)
                     .businessId(businessId)
@@ -9856,7 +9855,7 @@ private constructor(
              *   is unexpectedly missing or null (e.g. if the server responded with an unexpected
              *   value).
              */
-            fun source(): GlobalLicenseKey.Source = source.getRequired("source")
+            fun source(): LicenseKey.Source = source.getRequired("source")
 
             /**
              * The current status of the license key (e.g., active, inactive, expired).
@@ -10000,7 +9999,7 @@ private constructor(
              */
             @JsonProperty("source")
             @ExcludeMissing
-            fun _source(): JsonField<GlobalLicenseKey.Source> = source
+            fun _source(): JsonField<LicenseKey.Source> = source
 
             /**
              * Returns the raw JSON value of [status].
@@ -10106,7 +10105,7 @@ private constructor(
                 private var instancesCount: JsonField<Int>? = null
                 private var key: JsonField<String>? = null
                 private var productId: JsonField<String>? = null
-                private var source: JsonField<GlobalLicenseKey.Source>? = null
+                private var source: JsonField<LicenseKey.Source>? = null
                 private var status: JsonField<LicenseKeyStatus>? = null
                 private var activationsLimit: JsonField<Int> = JsonMissing.of()
                 private var expiresAt: JsonField<OffsetDateTime> = JsonMissing.of()
@@ -10246,7 +10245,7 @@ private constructor(
                  * The source of the license key - 'auto' for keys generated by payment/subscription
                  * flows, 'import' for merchant-imported keys.
                  */
-                fun source(source: GlobalLicenseKey.Source) = source(JsonField.of(source))
+                fun source(source: LicenseKey.Source) = source(JsonField.of(source))
 
                 /**
                  * Sets [Builder.source] to an arbitrary JSON value.
@@ -10255,9 +10254,7 @@ private constructor(
                  * value instead. This method is primarily for setting the field to an undocumented
                  * or not yet supported value.
                  */
-                fun source(source: JsonField<GlobalLicenseKey.Source>) = apply {
-                    this.source = source
-                }
+                fun source(source: JsonField<LicenseKey.Source>) = apply { this.source = source }
 
                 /** The current status of the license key (e.g., active, inactive, expired). */
                 fun status(status: LicenseKeyStatus) = status(JsonField.of(status))
@@ -11471,9 +11468,11 @@ private constructor(
                  * An enum containing [Status]'s known values, as well as an [_UNKNOWN] member.
                  *
                  * An instance of [Status] can contain an unknown value in a couple of cases:
+                 *
                  * - It was deserialized from data that doesn't match any known member. For example,
                  *   if the SDK is on an older version than the API, then the API may respond with
                  *   new members that the SDK is unaware of.
+                 *
                  * - It was constructed with an arbitrary value using the [of] method.
                  */
                 enum class Value {
@@ -11659,7 +11658,7 @@ private constructor(
             private val metadata: JsonField<Metadata>,
             private val overageAfter: JsonField<String>,
             private val overageBefore: JsonField<String>,
-            private val transactionType: JsonField<GlobalCreditLedgerEntry.TransactionType>,
+            private val transactionType: JsonField<CreditLedgerEntry.TransactionType>,
             private val description: JsonField<String>,
             private val grantId: JsonField<String>,
             private val referenceId: JsonField<String>,
@@ -11709,8 +11708,7 @@ private constructor(
                 overageBefore: JsonField<String> = JsonMissing.of(),
                 @JsonProperty("transaction_type")
                 @ExcludeMissing
-                transactionType: JsonField<GlobalCreditLedgerEntry.TransactionType> =
-                    JsonMissing.of(),
+                transactionType: JsonField<CreditLedgerEntry.TransactionType> = JsonMissing.of(),
                 @JsonProperty("description")
                 @ExcludeMissing
                 description: JsonField<String> = JsonMissing.of(),
@@ -11749,8 +11747,8 @@ private constructor(
                 mutableMapOf(),
             )
 
-            fun toCreditLedgerEntry(): GlobalCreditLedgerEntry =
-                GlobalCreditLedgerEntry.builder()
+            fun toCreditLedgerEntry(): CreditLedgerEntry =
+                CreditLedgerEntry.builder()
                     .id(id)
                     .amount(amount)
                     .balanceAfter(balanceAfter)
@@ -11872,7 +11870,7 @@ private constructor(
              *   is unexpectedly missing or null (e.g. if the server responded with an unexpected
              *   value).
              */
-            fun transactionType(): GlobalCreditLedgerEntry.TransactionType =
+            fun transactionType(): CreditLedgerEntry.TransactionType =
                 transactionType.getRequired("transaction_type")
 
             /**
@@ -12041,8 +12039,7 @@ private constructor(
              */
             @JsonProperty("transaction_type")
             @ExcludeMissing
-            fun _transactionType(): JsonField<GlobalCreditLedgerEntry.TransactionType> =
-                transactionType
+            fun _transactionType(): JsonField<CreditLedgerEntry.TransactionType> = transactionType
 
             /**
              * Returns the raw JSON value of [description].
@@ -12135,8 +12132,7 @@ private constructor(
                 private var metadata: JsonField<Metadata>? = null
                 private var overageAfter: JsonField<String>? = null
                 private var overageBefore: JsonField<String>? = null
-                private var transactionType: JsonField<GlobalCreditLedgerEntry.TransactionType>? =
-                    null
+                private var transactionType: JsonField<CreditLedgerEntry.TransactionType>? = null
                 private var description: JsonField<String> = JsonMissing.of()
                 private var grantId: JsonField<String> = JsonMissing.of()
                 private var referenceId: JsonField<String> = JsonMissing.of()
@@ -12332,7 +12328,7 @@ private constructor(
                     this.overageBefore = overageBefore
                 }
 
-                fun transactionType(transactionType: GlobalCreditLedgerEntry.TransactionType) =
+                fun transactionType(transactionType: CreditLedgerEntry.TransactionType) =
                     transactionType(JsonField.of(transactionType))
 
                 /**
@@ -12342,9 +12338,10 @@ private constructor(
                  * [CreditLedgerEntry.TransactionType] value instead. This method is primarily for
                  * setting the field to an undocumented or not yet supported value.
                  */
-                fun transactionType(
-                    transactionType: JsonField<GlobalCreditLedgerEntry.TransactionType>
-                ) = apply { this.transactionType = transactionType }
+                fun transactionType(transactionType: JsonField<CreditLedgerEntry.TransactionType>) =
+                    apply {
+                        this.transactionType = transactionType
+                    }
 
                 fun description(description: String?) =
                     description(JsonField.ofNullable(description))
@@ -14402,9 +14399,11 @@ private constructor(
                  *
                  * An instance of [AbandonmentReason] can contain an unknown value in a couple of
                  * cases:
+                 *
                  * - It was deserialized from data that doesn't match any known member. For example,
                  *   if the SDK is on an older version than the API, then the API may respond with
                  *   new members that the SDK is unaware of.
+                 *
                  * - It was constructed with an arbitrary value using the [of] method.
                  */
                 enum class Value {
@@ -14555,9 +14554,11 @@ private constructor(
                  * An enum containing [Status]'s known values, as well as an [_UNKNOWN] member.
                  *
                  * An instance of [Status] can contain an unknown value in a couple of cases:
+                 *
                  * - It was deserialized from data that doesn't match any known member. For example,
                  *   if the SDK is on an older version than the API, then the API may respond with
                  *   new members that the SDK is unaware of.
+                 *
                  * - It was constructed with an arbitrary value using the [of] method.
                  */
                 enum class Value {
@@ -15197,9 +15198,11 @@ private constructor(
                  * An enum containing [Status]'s known values, as well as an [_UNKNOWN] member.
                  *
                  * An instance of [Status] can contain an unknown value in a couple of cases:
+                 *
                  * - It was deserialized from data that doesn't match any known member. For example,
                  *   if the SDK is on an older version than the API, then the API may respond with
                  *   new members that the SDK is unaware of.
+                 *
                  * - It was constructed with an arbitrary value using the [of] method.
                  */
                 enum class Value {
@@ -15346,9 +15349,11 @@ private constructor(
                  * member.
                  *
                  * An instance of [TriggerState] can contain an unknown value in a couple of cases:
+                 *
                  * - It was deserialized from data that doesn't match any known member. For example,
                  *   if the SDK is on an older version than the API, then the API may respond with
                  *   new members that the SDK is unaware of.
+                 *
                  * - It was constructed with an arbitrary value using the [of] method.
                  */
                 enum class Value {
@@ -15511,7 +15516,7 @@ private constructor(
             private val entitlementId: JsonField<String>,
             private val integrationType: JsonField<EntitlementIntegrationType>,
             private val metadata: JsonField<Metadata>,
-            private val status: JsonField<GlobalEntitlementGrant.Status>,
+            private val status: JsonField<EntitlementGrant.Status>,
             private val updatedAt: JsonField<OffsetDateTime>,
             private val deliveredAt: JsonField<OffsetDateTime>,
             private val digitalProductDelivery: JsonField<DigitalProductDelivery>,
@@ -15555,7 +15560,7 @@ private constructor(
                 metadata: JsonField<Metadata> = JsonMissing.of(),
                 @JsonProperty("status")
                 @ExcludeMissing
-                status: JsonField<GlobalEntitlementGrant.Status> = JsonMissing.of(),
+                status: JsonField<EntitlementGrant.Status> = JsonMissing.of(),
                 @JsonProperty("updated_at")
                 @ExcludeMissing
                 updatedAt: JsonField<OffsetDateTime> = JsonMissing.of(),
@@ -15625,8 +15630,8 @@ private constructor(
                 mutableMapOf(),
             )
 
-            fun toEntitlementGrant(): GlobalEntitlementGrant =
-                GlobalEntitlementGrant.builder()
+            fun toEntitlementGrant(): EntitlementGrant =
+                EntitlementGrant.builder()
                     .id(id)
                     .brandId(brandId)
                     .businessId(businessId)
@@ -15731,7 +15736,7 @@ private constructor(
              *   is unexpectedly missing or null (e.g. if the server responded with an unexpected
              *   value).
              */
-            fun status(): GlobalEntitlementGrant.Status = status.getRequired("status")
+            fun status(): EntitlementGrant.Status = status.getRequired("status")
 
             /**
              * Timestamp when the grant was last modified.
@@ -15940,7 +15945,7 @@ private constructor(
              */
             @JsonProperty("status")
             @ExcludeMissing
-            fun _status(): JsonField<GlobalEntitlementGrant.Status> = status
+            fun _status(): JsonField<EntitlementGrant.Status> = status
 
             /**
              * Returns the raw JSON value of [updatedAt].
@@ -16113,7 +16118,7 @@ private constructor(
                 private var entitlementId: JsonField<String>? = null
                 private var integrationType: JsonField<EntitlementIntegrationType>? = null
                 private var metadata: JsonField<Metadata>? = null
-                private var status: JsonField<GlobalEntitlementGrant.Status>? = null
+                private var status: JsonField<EntitlementGrant.Status>? = null
                 private var updatedAt: JsonField<OffsetDateTime>? = null
                 private var deliveredAt: JsonField<OffsetDateTime> = JsonMissing.of()
                 private var digitalProductDelivery: JsonField<DigitalProductDelivery> =
@@ -16269,7 +16274,7 @@ private constructor(
                 fun metadata(metadata: JsonField<Metadata>) = apply { this.metadata = metadata }
 
                 /** Lifecycle status of the grant. */
-                fun status(status: GlobalEntitlementGrant.Status) = status(JsonField.of(status))
+                fun status(status: EntitlementGrant.Status) = status(JsonField.of(status))
 
                 /**
                  * Sets [Builder.status] to an arbitrary JSON value.
@@ -16278,7 +16283,7 @@ private constructor(
                  * [EntitlementGrant.Status] value instead. This method is primarily for setting the
                  * field to an undocumented or not yet supported value.
                  */
-                fun status(status: JsonField<GlobalEntitlementGrant.Status>) = apply {
+                fun status(status: JsonField<EntitlementGrant.Status>) = apply {
                     this.status = status
                 }
 
@@ -16778,19 +16783,19 @@ private constructor(
         class Invoice
         @JsonCreator(mode = JsonCreator.Mode.DISABLED)
         private constructor(
-            private val allowedActions: JsonField<List<GlobalInvoice.AllowedAction>>,
+            private val allowedActions: JsonField<List<Invoice.AllowedAction>>,
             private val amountDue: JsonField<Long>,
             private val amountPaid: JsonField<Long>,
             private val amountRefunded: JsonField<Long>,
-            private val billingMode: JsonField<GlobalInvoice.BillingMode>,
+            private val billingMode: JsonField<Invoice.BillingMode>,
             private val businessId: JsonField<String>,
             private val createdAt: JsonField<OffsetDateTime>,
             private val credits: JsonField<Long>,
             private val currency: JsonField<Currency>,
-            private val customer: JsonField<GlobalInvoice.Customer>,
+            private val customer: JsonField<Invoice.Customer>,
             private val discountIds: JsonField<List<String>>,
-            private val editableFields: JsonField<List<GlobalInvoice.EditableField>>,
-            private val frequency: JsonField<GlobalInvoice.Frequency>,
+            private val editableFields: JsonField<List<Invoice.EditableField>>,
+            private val frequency: JsonField<Invoice.Frequency>,
             private val invoiceId: JsonField<String>,
             private val metadata: JsonValue,
             private val refundIds: JsonField<List<String>>,
@@ -16799,7 +16804,7 @@ private constructor(
             private val rowVersion: JsonField<Long>,
             private val status: JsonField<InvoiceStatus>,
             private val subscriptionIds: JsonField<List<String>>,
-            private val tags: JsonField<List<GlobalInvoice.Tag>>,
+            private val tags: JsonField<List<Invoice.Tag>>,
             private val tax: JsonField<Int>,
             private val totalAmount: JsonField<Int>,
             private val collectionMethod: JsonField<CollectionMethod>,
@@ -16813,9 +16818,9 @@ private constructor(
             private val nextRetryAt: JsonField<OffsetDateTime>,
             private val paymentMethodId: JsonField<String>,
             private val paymentTermsDays: JsonField<Int>,
-            private val payments: JsonField<List<GlobalInvoice.Payment>>,
+            private val payments: JsonField<List<Invoice.Payment>>,
             private val pdfUrl: JsonField<String>,
-            private val reminderSettings: JsonField<GlobalInvoice.ReminderSettings>,
+            private val reminderSettings: JsonField<Invoice.ReminderSettings>,
             private val reviewDeadline: JsonField<OffsetDateTime>,
             private val sentAt: JsonField<OffsetDateTime>,
             private val payloadType: JsonValue,
@@ -16826,7 +16831,7 @@ private constructor(
             private constructor(
                 @JsonProperty("allowed_actions")
                 @ExcludeMissing
-                allowedActions: JsonField<List<GlobalInvoice.AllowedAction>> = JsonMissing.of(),
+                allowedActions: JsonField<List<Invoice.AllowedAction>> = JsonMissing.of(),
                 @JsonProperty("amount_due")
                 @ExcludeMissing
                 amountDue: JsonField<Long> = JsonMissing.of(),
@@ -16838,7 +16843,7 @@ private constructor(
                 amountRefunded: JsonField<Long> = JsonMissing.of(),
                 @JsonProperty("billing_mode")
                 @ExcludeMissing
-                billingMode: JsonField<GlobalInvoice.BillingMode> = JsonMissing.of(),
+                billingMode: JsonField<Invoice.BillingMode> = JsonMissing.of(),
                 @JsonProperty("business_id")
                 @ExcludeMissing
                 businessId: JsonField<String> = JsonMissing.of(),
@@ -16853,16 +16858,16 @@ private constructor(
                 currency: JsonField<Currency> = JsonMissing.of(),
                 @JsonProperty("customer")
                 @ExcludeMissing
-                customer: JsonField<GlobalInvoice.Customer> = JsonMissing.of(),
+                customer: JsonField<Invoice.Customer> = JsonMissing.of(),
                 @JsonProperty("discount_ids")
                 @ExcludeMissing
                 discountIds: JsonField<List<String>> = JsonMissing.of(),
                 @JsonProperty("editable_fields")
                 @ExcludeMissing
-                editableFields: JsonField<List<GlobalInvoice.EditableField>> = JsonMissing.of(),
+                editableFields: JsonField<List<Invoice.EditableField>> = JsonMissing.of(),
                 @JsonProperty("frequency")
                 @ExcludeMissing
-                frequency: JsonField<GlobalInvoice.Frequency> = JsonMissing.of(),
+                frequency: JsonField<Invoice.Frequency> = JsonMissing.of(),
                 @JsonProperty("invoice_id")
                 @ExcludeMissing
                 invoiceId: JsonField<String> = JsonMissing.of(),
@@ -16887,7 +16892,7 @@ private constructor(
                 subscriptionIds: JsonField<List<String>> = JsonMissing.of(),
                 @JsonProperty("tags")
                 @ExcludeMissing
-                tags: JsonField<List<GlobalInvoice.Tag>> = JsonMissing.of(),
+                tags: JsonField<List<Invoice.Tag>> = JsonMissing.of(),
                 @JsonProperty("tax") @ExcludeMissing tax: JsonField<Int> = JsonMissing.of(),
                 @JsonProperty("total_amount")
                 @ExcludeMissing
@@ -16925,13 +16930,13 @@ private constructor(
                 paymentTermsDays: JsonField<Int> = JsonMissing.of(),
                 @JsonProperty("payments")
                 @ExcludeMissing
-                payments: JsonField<List<GlobalInvoice.Payment>> = JsonMissing.of(),
+                payments: JsonField<List<Invoice.Payment>> = JsonMissing.of(),
                 @JsonProperty("pdf_url")
                 @ExcludeMissing
                 pdfUrl: JsonField<String> = JsonMissing.of(),
                 @JsonProperty("reminder_settings")
                 @ExcludeMissing
-                reminderSettings: JsonField<GlobalInvoice.ReminderSettings> = JsonMissing.of(),
+                reminderSettings: JsonField<Invoice.ReminderSettings> = JsonMissing.of(),
                 @JsonProperty("review_deadline")
                 @ExcludeMissing
                 reviewDeadline: JsonField<OffsetDateTime> = JsonMissing.of(),
@@ -16986,8 +16991,8 @@ private constructor(
                 mutableMapOf(),
             )
 
-            fun toInvoice(): GlobalInvoice =
-                GlobalInvoice.builder()
+            fun toInvoice(): Invoice =
+                Invoice.builder()
                     .allowedActions(allowedActions)
                     .amountDue(amountDue)
                     .amountPaid(amountPaid)
@@ -17037,7 +17042,7 @@ private constructor(
              *   is unexpectedly missing or null (e.g. if the server responded with an unexpected
              *   value).
              */
-            fun allowedActions(): List<GlobalInvoice.AllowedAction> =
+            fun allowedActions(): List<Invoice.AllowedAction> =
                 allowedActions.getRequired("allowed_actions")
 
             /**
@@ -17074,7 +17079,7 @@ private constructor(
              *   is unexpectedly missing or null (e.g. if the server responded with an unexpected
              *   value).
              */
-            fun billingMode(): GlobalInvoice.BillingMode = billingMode.getRequired("billing_mode")
+            fun billingMode(): Invoice.BillingMode = billingMode.getRequired("billing_mode")
 
             /**
              * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or
@@ -17111,7 +17116,7 @@ private constructor(
              *   is unexpectedly missing or null (e.g. if the server responded with an unexpected
              *   value).
              */
-            fun customer(): GlobalInvoice.Customer = customer.getRequired("customer")
+            fun customer(): Invoice.Customer = customer.getRequired("customer")
 
             /**
              * The discount codes of the invoice.
@@ -17129,7 +17134,7 @@ private constructor(
              *   is unexpectedly missing or null (e.g. if the server responded with an unexpected
              *   value).
              */
-            fun editableFields(): List<GlobalInvoice.EditableField> =
+            fun editableFields(): List<Invoice.EditableField> =
                 editableFields.getRequired("editable_fields")
 
             /**
@@ -17140,7 +17145,7 @@ private constructor(
              *   is unexpectedly missing or null (e.g. if the server responded with an unexpected
              *   value).
              */
-            fun frequency(): GlobalInvoice.Frequency = frequency.getRequired("frequency")
+            fun frequency(): Invoice.Frequency = frequency.getRequired("frequency")
 
             /**
              * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or
@@ -17215,7 +17220,7 @@ private constructor(
              *   is unexpectedly missing or null (e.g. if the server responded with an unexpected
              *   value).
              */
-            fun tags(): List<GlobalInvoice.Tag> = tags.getRequired("tags")
+            fun tags(): List<Invoice.Tag> = tags.getRequired("tags")
 
             /**
              * Tax in the smallest currency unit.
@@ -17324,7 +17329,7 @@ private constructor(
              * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type
              *   (e.g. if the server responded with an unexpected value).
              */
-            fun payments(): Optional<List<GlobalInvoice.Payment>> = payments.getOptional("payments")
+            fun payments(): Optional<List<Invoice.Payment>> = payments.getOptional("payments")
 
             /**
              * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type
@@ -17338,7 +17343,7 @@ private constructor(
              * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type
              *   (e.g. if the server responded with an unexpected value).
              */
-            fun reminderSettings(): Optional<GlobalInvoice.ReminderSettings> =
+            fun reminderSettings(): Optional<Invoice.ReminderSettings> =
                 reminderSettings.getOptional("reminder_settings")
 
             /**
@@ -17377,7 +17382,7 @@ private constructor(
              */
             @JsonProperty("allowed_actions")
             @ExcludeMissing
-            fun _allowedActions(): JsonField<List<GlobalInvoice.AllowedAction>> = allowedActions
+            fun _allowedActions(): JsonField<List<Invoice.AllowedAction>> = allowedActions
 
             /**
              * Returns the raw JSON value of [amountDue].
@@ -17417,7 +17422,7 @@ private constructor(
              */
             @JsonProperty("billing_mode")
             @ExcludeMissing
-            fun _billingMode(): JsonField<GlobalInvoice.BillingMode> = billingMode
+            fun _billingMode(): JsonField<Invoice.BillingMode> = billingMode
 
             /**
              * Returns the raw JSON value of [businessId].
@@ -17464,7 +17469,7 @@ private constructor(
              */
             @JsonProperty("customer")
             @ExcludeMissing
-            fun _customer(): JsonField<GlobalInvoice.Customer> = customer
+            fun _customer(): JsonField<Invoice.Customer> = customer
 
             /**
              * Returns the raw JSON value of [discountIds].
@@ -17484,7 +17489,7 @@ private constructor(
              */
             @JsonProperty("editable_fields")
             @ExcludeMissing
-            fun _editableFields(): JsonField<List<GlobalInvoice.EditableField>> = editableFields
+            fun _editableFields(): JsonField<List<Invoice.EditableField>> = editableFields
 
             /**
              * Returns the raw JSON value of [frequency].
@@ -17494,7 +17499,7 @@ private constructor(
              */
             @JsonProperty("frequency")
             @ExcludeMissing
-            fun _frequency(): JsonField<GlobalInvoice.Frequency> = frequency
+            fun _frequency(): JsonField<Invoice.Frequency> = frequency
 
             /**
              * Returns the raw JSON value of [invoiceId].
@@ -17568,9 +17573,7 @@ private constructor(
              *
              * Unlike [tags], this method doesn't throw if the JSON field has an unexpected type.
              */
-            @JsonProperty("tags")
-            @ExcludeMissing
-            fun _tags(): JsonField<List<GlobalInvoice.Tag>> = tags
+            @JsonProperty("tags") @ExcludeMissing fun _tags(): JsonField<List<Invoice.Tag>> = tags
 
             /**
              * Returns the raw JSON value of [tax].
@@ -17700,7 +17703,7 @@ private constructor(
              */
             @JsonProperty("payments")
             @ExcludeMissing
-            fun _payments(): JsonField<List<GlobalInvoice.Payment>> = payments
+            fun _payments(): JsonField<List<Invoice.Payment>> = payments
 
             /**
              * Returns the raw JSON value of [pdfUrl].
@@ -17717,7 +17720,7 @@ private constructor(
              */
             @JsonProperty("reminder_settings")
             @ExcludeMissing
-            fun _reminderSettings(): JsonField<GlobalInvoice.ReminderSettings> = reminderSettings
+            fun _reminderSettings(): JsonField<Invoice.ReminderSettings> = reminderSettings
 
             /**
              * Returns the raw JSON value of [reviewDeadline].
@@ -17789,21 +17792,19 @@ private constructor(
             /** A builder for [Invoice]. */
             class Builder internal constructor() {
 
-                private var allowedActions: JsonField<MutableList<GlobalInvoice.AllowedAction>>? =
-                    null
+                private var allowedActions: JsonField<MutableList<Invoice.AllowedAction>>? = null
                 private var amountDue: JsonField<Long>? = null
                 private var amountPaid: JsonField<Long>? = null
                 private var amountRefunded: JsonField<Long>? = null
-                private var billingMode: JsonField<GlobalInvoice.BillingMode>? = null
+                private var billingMode: JsonField<Invoice.BillingMode>? = null
                 private var businessId: JsonField<String>? = null
                 private var createdAt: JsonField<OffsetDateTime>? = null
                 private var credits: JsonField<Long>? = null
                 private var currency: JsonField<Currency>? = null
-                private var customer: JsonField<GlobalInvoice.Customer>? = null
+                private var customer: JsonField<Invoice.Customer>? = null
                 private var discountIds: JsonField<MutableList<String>>? = null
-                private var editableFields: JsonField<MutableList<GlobalInvoice.EditableField>>? =
-                    null
-                private var frequency: JsonField<GlobalInvoice.Frequency>? = null
+                private var editableFields: JsonField<MutableList<Invoice.EditableField>>? = null
+                private var frequency: JsonField<Invoice.Frequency>? = null
                 private var invoiceId: JsonField<String>? = null
                 private var metadata: JsonValue? = null
                 private var refundIds: JsonField<MutableList<String>>? = null
@@ -17812,7 +17813,7 @@ private constructor(
                 private var rowVersion: JsonField<Long>? = null
                 private var status: JsonField<InvoiceStatus>? = null
                 private var subscriptionIds: JsonField<MutableList<String>>? = null
-                private var tags: JsonField<MutableList<GlobalInvoice.Tag>>? = null
+                private var tags: JsonField<MutableList<Invoice.Tag>>? = null
                 private var tax: JsonField<Int>? = null
                 private var totalAmount: JsonField<Int>? = null
                 private var collectionMethod: JsonField<CollectionMethod> = JsonMissing.of()
@@ -17826,10 +17827,9 @@ private constructor(
                 private var nextRetryAt: JsonField<OffsetDateTime> = JsonMissing.of()
                 private var paymentMethodId: JsonField<String> = JsonMissing.of()
                 private var paymentTermsDays: JsonField<Int> = JsonMissing.of()
-                private var payments: JsonField<MutableList<GlobalInvoice.Payment>>? = null
+                private var payments: JsonField<MutableList<Invoice.Payment>>? = null
                 private var pdfUrl: JsonField<String> = JsonMissing.of()
-                private var reminderSettings: JsonField<GlobalInvoice.ReminderSettings> =
-                    JsonMissing.of()
+                private var reminderSettings: JsonField<Invoice.ReminderSettings> = JsonMissing.of()
                 private var reviewDeadline: JsonField<OffsetDateTime> = JsonMissing.of()
                 private var sentAt: JsonField<OffsetDateTime> = JsonMissing.of()
                 private var payloadType: JsonValue = JsonValue.from("Invoice")
@@ -17882,7 +17882,7 @@ private constructor(
                 }
 
                 /** The actions that the current status accepts. */
-                fun allowedActions(allowedActions: List<GlobalInvoice.AllowedAction>) =
+                fun allowedActions(allowedActions: List<Invoice.AllowedAction>) =
                     allowedActions(JsonField.of(allowedActions))
 
                 /**
@@ -17892,17 +17892,16 @@ private constructor(
                  * `List<Invoice.AllowedAction>` value instead. This method is primarily for setting
                  * the field to an undocumented or not yet supported value.
                  */
-                fun allowedActions(allowedActions: JsonField<List<GlobalInvoice.AllowedAction>>) =
-                    apply {
-                        this.allowedActions = allowedActions.map { it.toMutableList() }
-                    }
+                fun allowedActions(allowedActions: JsonField<List<Invoice.AllowedAction>>) = apply {
+                    this.allowedActions = allowedActions.map { it.toMutableList() }
+                }
 
                 /**
                  * Adds a single [Invoice.AllowedAction] to [allowedActions].
                  *
                  * @throws IllegalStateException if the field was previously set to a non-list.
                  */
-                fun addAllowedAction(allowedAction: GlobalInvoice.AllowedAction) = apply {
+                fun addAllowedAction(allowedAction: Invoice.AllowedAction) = apply {
                     allowedActions =
                         (allowedActions ?: JsonField.of(mutableListOf())).also {
                             checkKnown("allowedActions", it).add(allowedAction)
@@ -17957,7 +17956,7 @@ private constructor(
                     this.amountRefunded = amountRefunded
                 }
 
-                fun billingMode(billingMode: GlobalInvoice.BillingMode) =
+                fun billingMode(billingMode: Invoice.BillingMode) =
                     billingMode(JsonField.of(billingMode))
 
                 /**
@@ -17967,7 +17966,7 @@ private constructor(
                  * [Invoice.BillingMode] value instead. This method is primarily for setting the
                  * field to an undocumented or not yet supported value.
                  */
-                fun billingMode(billingMode: JsonField<GlobalInvoice.BillingMode>) = apply {
+                fun billingMode(billingMode: JsonField<Invoice.BillingMode>) = apply {
                     this.billingMode = billingMode
                 }
 
@@ -18023,7 +18022,7 @@ private constructor(
                  */
                 fun currency(currency: JsonField<Currency>) = apply { this.currency = currency }
 
-                fun customer(customer: GlobalInvoice.Customer) = customer(JsonField.of(customer))
+                fun customer(customer: Invoice.Customer) = customer(JsonField.of(customer))
 
                 /**
                  * Sets [Builder.customer] to an arbitrary JSON value.
@@ -18032,7 +18031,7 @@ private constructor(
                  * value instead. This method is primarily for setting the field to an undocumented
                  * or not yet supported value.
                  */
-                fun customer(customer: JsonField<GlobalInvoice.Customer>) = apply {
+                fun customer(customer: JsonField<Invoice.Customer>) = apply {
                     this.customer = customer
                 }
 
@@ -18063,7 +18062,7 @@ private constructor(
                 }
 
                 /** The fields that `PATCH` can change in the current status. */
-                fun editableFields(editableFields: List<GlobalInvoice.EditableField>) =
+                fun editableFields(editableFields: List<Invoice.EditableField>) =
                     editableFields(JsonField.of(editableFields))
 
                 /**
@@ -18073,17 +18072,16 @@ private constructor(
                  * `List<Invoice.EditableField>` value instead. This method is primarily for setting
                  * the field to an undocumented or not yet supported value.
                  */
-                fun editableFields(editableFields: JsonField<List<GlobalInvoice.EditableField>>) =
-                    apply {
-                        this.editableFields = editableFields.map { it.toMutableList() }
-                    }
+                fun editableFields(editableFields: JsonField<List<Invoice.EditableField>>) = apply {
+                    this.editableFields = editableFields.map { it.toMutableList() }
+                }
 
                 /**
                  * Adds a single [Invoice.EditableField] to [editableFields].
                  *
                  * @throws IllegalStateException if the field was previously set to a non-list.
                  */
-                fun addEditableField(editableField: GlobalInvoice.EditableField) = apply {
+                fun addEditableField(editableField: Invoice.EditableField) = apply {
                     editableFields =
                         (editableFields ?: JsonField.of(mutableListOf())).also {
                             checkKnown("editableFields", it).add(editableField)
@@ -18094,8 +18092,7 @@ private constructor(
                  * How often the invoice lines bill. `mixed` covers several intervals, or one-time
                  * lines next to a plan.
                  */
-                fun frequency(frequency: GlobalInvoice.Frequency) =
-                    frequency(JsonField.of(frequency))
+                fun frequency(frequency: Invoice.Frequency) = frequency(JsonField.of(frequency))
 
                 /**
                  * Sets [Builder.frequency] to an arbitrary JSON value.
@@ -18104,21 +18101,21 @@ private constructor(
                  * value instead. This method is primarily for setting the field to an undocumented
                  * or not yet supported value.
                  */
-                fun frequency(frequency: JsonField<GlobalInvoice.Frequency>) = apply {
+                fun frequency(frequency: JsonField<Invoice.Frequency>) = apply {
                     this.frequency = frequency
                 }
 
                 /** Alias for calling [frequency] with `Invoice.Frequency.ofOneTime()`. */
-                fun frequencyOneTime() = frequency(GlobalInvoice.Frequency.ofOneTime())
+                fun frequencyOneTime() = frequency(Invoice.Frequency.ofOneTime())
 
                 /**
                  * Alias for calling [frequency] with `Invoice.Frequency.ofRecurring(recurring)`.
                  */
-                fun frequency(recurring: GlobalInvoice.Frequency.Recurring) =
-                    frequency(GlobalInvoice.Frequency.ofRecurring(recurring))
+                fun frequency(recurring: Invoice.Frequency.Recurring) =
+                    frequency(Invoice.Frequency.ofRecurring(recurring))
 
                 /** Alias for calling [frequency] with `Invoice.Frequency.ofMixed()`. */
-                fun frequencyMixed() = frequency(GlobalInvoice.Frequency.ofMixed())
+                fun frequencyMixed() = frequency(Invoice.Frequency.ofMixed())
 
                 fun invoiceId(invoiceId: String) = invoiceId(JsonField.of(invoiceId))
 
@@ -18239,7 +18236,7 @@ private constructor(
                         }
                 }
 
-                fun tags(tags: List<GlobalInvoice.Tag>) = tags(JsonField.of(tags))
+                fun tags(tags: List<Invoice.Tag>) = tags(JsonField.of(tags))
 
                 /**
                  * Sets [Builder.tags] to an arbitrary JSON value.
@@ -18248,7 +18245,7 @@ private constructor(
                  * value instead. This method is primarily for setting the field to an undocumented
                  * or not yet supported value.
                  */
-                fun tags(tags: JsonField<List<GlobalInvoice.Tag>>) = apply {
+                fun tags(tags: JsonField<List<Invoice.Tag>>) = apply {
                     this.tags = tags.map { it.toMutableList() }
                 }
 
@@ -18257,7 +18254,7 @@ private constructor(
                  *
                  * @throws IllegalStateException if the field was previously set to a non-list.
                  */
-                fun addTag(tag: GlobalInvoice.Tag) = apply {
+                fun addTag(tag: Invoice.Tag) = apply {
                     tags =
                         (tags ?: JsonField.of(mutableListOf())).also {
                             checkKnown("tags", it).add(tag)
@@ -18519,11 +18516,11 @@ private constructor(
                 }
 
                 /** Only on a single invoice. A list leaves it out. */
-                fun payments(payments: List<GlobalInvoice.Payment>?) =
+                fun payments(payments: List<Invoice.Payment>?) =
                     payments(JsonField.ofNullable(payments))
 
                 /** Alias for calling [Builder.payments] with `payments.orElse(null)`. */
-                fun payments(payments: Optional<List<GlobalInvoice.Payment>>) =
+                fun payments(payments: Optional<List<Invoice.Payment>>) =
                     payments(payments.getOrNull())
 
                 /**
@@ -18533,7 +18530,7 @@ private constructor(
                  * `List<Invoice.Payment>` value instead. This method is primarily for setting the
                  * field to an undocumented or not yet supported value.
                  */
-                fun payments(payments: JsonField<List<GlobalInvoice.Payment>>) = apply {
+                fun payments(payments: JsonField<List<Invoice.Payment>>) = apply {
                     this.payments = payments.map { it.toMutableList() }
                 }
 
@@ -18542,7 +18539,7 @@ private constructor(
                  *
                  * @throws IllegalStateException if the field was previously set to a non-list.
                  */
-                fun addPayment(payment: GlobalInvoice.Payment) = apply {
+                fun addPayment(payment: Invoice.Payment) = apply {
                     payments =
                         (payments ?: JsonField.of(mutableListOf())).also {
                             checkKnown("payments", it).add(payment)
@@ -18564,14 +18561,14 @@ private constructor(
                 fun pdfUrl(pdfUrl: JsonField<String>) = apply { this.pdfUrl = pdfUrl }
 
                 /** `null` on a draft that keeps all reminder settings of the business. */
-                fun reminderSettings(reminderSettings: GlobalInvoice.ReminderSettings?) =
+                fun reminderSettings(reminderSettings: Invoice.ReminderSettings?) =
                     reminderSettings(JsonField.ofNullable(reminderSettings))
 
                 /**
                  * Alias for calling [Builder.reminderSettings] with
                  * `reminderSettings.orElse(null)`.
                  */
-                fun reminderSettings(reminderSettings: Optional<GlobalInvoice.ReminderSettings>) =
+                fun reminderSettings(reminderSettings: Optional<Invoice.ReminderSettings>) =
                     reminderSettings(reminderSettings.getOrNull())
 
                 /**
@@ -18581,7 +18578,7 @@ private constructor(
                  * [Invoice.ReminderSettings] value instead. This method is primarily for setting
                  * the field to an undocumented or not yet supported value.
                  */
-                fun reminderSettings(reminderSettings: JsonField<GlobalInvoice.ReminderSettings>) =
+                fun reminderSettings(reminderSettings: JsonField<Invoice.ReminderSettings>) =
                     apply {
                         this.reminderSettings = reminderSettings
                     }
@@ -18590,15 +18587,15 @@ private constructor(
                  * Alias for calling [reminderSettings] with
                  * `Invoice.ReminderSettings.ofSnapshot(snapshot)`.
                  */
-                fun reminderSettings(snapshot: GlobalInvoice.ReminderSettings.Snapshot) =
-                    reminderSettings(GlobalInvoice.ReminderSettings.ofSnapshot(snapshot))
+                fun reminderSettings(snapshot: Invoice.ReminderSettings.Snapshot) =
+                    reminderSettings(Invoice.ReminderSettings.ofSnapshot(snapshot))
 
                 /**
                  * Alias for calling [reminderSettings] with
                  * `Invoice.ReminderSettings.ofOverride(override)`.
                  */
-                fun reminderSettings(override: GlobalInvoice.ReminderSettings.Override) =
-                    reminderSettings(GlobalInvoice.ReminderSettings.ofOverride(override))
+                fun reminderSettings(override: Invoice.ReminderSettings.Override) =
+                    reminderSettings(Invoice.ReminderSettings.ofOverride(override))
 
                 /** The time at which a draft that waits for review finalises. */
                 fun reviewDeadline(reviewDeadline: OffsetDateTime?) =
@@ -20559,9 +20556,11 @@ private constructor(
                  * An enum containing [Origin]'s known values, as well as an [_UNKNOWN] member.
                  *
                  * An instance of [Origin] can contain an unknown value in a couple of cases:
+                 *
                  * - It was deserialized from data that doesn't match any known member. For example,
                  *   if the SDK is on an older version than the API, then the API may respond with
                  *   new members that the SDK is unaware of.
+                 *
                  * - It was constructed with an arbitrary value using the [of] method.
                  */
                 enum class Value {
@@ -20972,9 +20971,11 @@ private constructor(
                  * An enum containing [SessionType]'s known values, as well as an [_UNKNOWN] member.
                  *
                  * An instance of [SessionType] can contain an unknown value in a couple of cases:
+                 *
                  * - It was deserialized from data that doesn't match any known member. For example,
                  *   if the SDK is on an older version than the API, then the API may respond with
                  *   new members that the SDK is unaware of.
+                 *
                  * - It was constructed with an arbitrary value using the [of] method.
                  */
                 enum class Value {
@@ -21118,9 +21119,11 @@ private constructor(
                  * An enum containing [Status]'s known values, as well as an [_UNKNOWN] member.
                  *
                  * An instance of [Status] can contain an unknown value in a couple of cases:
+                 *
                  * - It was deserialized from data that doesn't match any known member. For example,
                  *   if the SDK is on an older version than the API, then the API may respond with
                  *   new members that the SDK is unaware of.
+                 *
                  * - It was constructed with an arbitrary value using the [of] method.
                  */
                 enum class Value {
@@ -21350,8 +21353,8 @@ private constructor(
                 mutableMapOf(),
             )
 
-            fun toCustomer(): GlobalCustomer =
-                GlobalCustomer.builder()
+            fun toCustomer(): Customer =
+                Customer.builder()
                     .businessId(businessId)
                     .createdAt(createdAt)
                     .customerId(customerId)
@@ -22075,8 +22078,8 @@ private constructor(
                 mutableMapOf(),
             )
 
-            fun toProduct(): GlobalProduct =
-                GlobalProduct.builder()
+            fun toProduct(): Product =
+                Product.builder()
                     .brandId(brandId)
                     .businessId(businessId)
                     .createdAt(createdAt)
@@ -23391,14 +23394,14 @@ private constructor(
             private val businessId: JsonField<String>,
             private val code: JsonField<String>,
             private val createdAt: JsonField<OffsetDateTime>,
-            private val customerEligibility: JsonField<GlobalDiscount.CustomerEligibility>,
+            private val customerEligibility: JsonField<Discount.CustomerEligibility>,
             private val discountId: JsonField<String>,
             private val metadata: JsonField<Metadata>,
             private val preserveOnPlanChange: JsonField<Boolean>,
             private val restrictedTo: JsonField<List<String>>,
             private val timesUsed: JsonField<Int>,
             private val type: JsonField<DiscountType>,
-            private val currencyOptions: JsonField<List<GlobalDiscount.CurrencyOption>>,
+            private val currencyOptions: JsonField<List<Discount.CurrencyOption>>,
             private val expiresAt: JsonField<OffsetDateTime>,
             private val name: JsonField<String>,
             private val perCustomerUsageLimit: JsonField<Int>,
@@ -23423,8 +23426,7 @@ private constructor(
                 createdAt: JsonField<OffsetDateTime> = JsonMissing.of(),
                 @JsonProperty("customer_eligibility")
                 @ExcludeMissing
-                customerEligibility: JsonField<GlobalDiscount.CustomerEligibility> =
-                    JsonMissing.of(),
+                customerEligibility: JsonField<Discount.CustomerEligibility> = JsonMissing.of(),
                 @JsonProperty("discount_id")
                 @ExcludeMissing
                 discountId: JsonField<String> = JsonMissing.of(),
@@ -23445,7 +23447,7 @@ private constructor(
                 type: JsonField<DiscountType> = JsonMissing.of(),
                 @JsonProperty("currency_options")
                 @ExcludeMissing
-                currencyOptions: JsonField<List<GlobalDiscount.CurrencyOption>> = JsonMissing.of(),
+                currencyOptions: JsonField<List<Discount.CurrencyOption>> = JsonMissing.of(),
                 @JsonProperty("expires_at")
                 @ExcludeMissing
                 expiresAt: JsonField<OffsetDateTime> = JsonMissing.of(),
@@ -23496,8 +23498,8 @@ private constructor(
                 mutableMapOf(),
             )
 
-            fun toDiscount(): GlobalDiscount =
-                GlobalDiscount.builder()
+            fun toDiscount(): Discount =
+                Discount.builder()
                     .amount(amount)
                     .businessId(businessId)
                     .code(code)
@@ -23562,7 +23564,7 @@ private constructor(
              *   is unexpectedly missing or null (e.g. if the server responded with an unexpected
              *   value).
              */
-            fun customerEligibility(): GlobalDiscount.CustomerEligibility =
+            fun customerEligibility(): Discount.CustomerEligibility =
                 customerEligibility.getRequired("customer_eligibility")
 
             /**
@@ -23628,7 +23630,7 @@ private constructor(
              * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type
              *   (e.g. if the server responded with an unexpected value).
              */
-            fun currencyOptions(): Optional<List<GlobalDiscount.CurrencyOption>> =
+            fun currencyOptions(): Optional<List<Discount.CurrencyOption>> =
                 currencyOptions.getOptional("currency_options")
 
             /**
@@ -23757,7 +23759,7 @@ private constructor(
              */
             @JsonProperty("customer_eligibility")
             @ExcludeMissing
-            fun _customerEligibility(): JsonField<GlobalDiscount.CustomerEligibility> =
+            fun _customerEligibility(): JsonField<Discount.CustomerEligibility> =
                 customerEligibility
 
             /**
@@ -23823,7 +23825,7 @@ private constructor(
              */
             @JsonProperty("currency_options")
             @ExcludeMissing
-            fun _currencyOptions(): JsonField<List<GlobalDiscount.CurrencyOption>> = currencyOptions
+            fun _currencyOptions(): JsonField<List<Discount.CurrencyOption>> = currencyOptions
 
             /**
              * Returns the raw JSON value of [expiresAt].
@@ -23944,17 +23946,14 @@ private constructor(
                 private var businessId: JsonField<String>? = null
                 private var code: JsonField<String>? = null
                 private var createdAt: JsonField<OffsetDateTime>? = null
-                private var customerEligibility: JsonField<GlobalDiscount.CustomerEligibility>? =
-                    null
+                private var customerEligibility: JsonField<Discount.CustomerEligibility>? = null
                 private var discountId: JsonField<String>? = null
                 private var metadata: JsonField<Metadata>? = null
                 private var preserveOnPlanChange: JsonField<Boolean>? = null
                 private var restrictedTo: JsonField<MutableList<String>>? = null
                 private var timesUsed: JsonField<Int>? = null
                 private var type: JsonField<DiscountType>? = null
-                private var currencyOptions:
-                    JsonField<MutableList<GlobalDiscount.CurrencyOption>>? =
-                    null
+                private var currencyOptions: JsonField<MutableList<Discount.CurrencyOption>>? = null
                 private var expiresAt: JsonField<OffsetDateTime> = JsonMissing.of()
                 private var name: JsonField<String> = JsonMissing.of()
                 private var perCustomerUsageLimit: JsonField<Int> = JsonMissing.of()
@@ -24045,18 +24044,18 @@ private constructor(
                 }
 
                 /** Who may redeem this discount code. */
-                fun customerEligibility(customerEligibility: GlobalDiscount.CustomerEligibility) =
+                fun customerEligibility(customerEligibility: Discount.CustomerEligibility) =
                     customerEligibility(JsonField.of(customerEligibility))
 
                 /**
                  * Sets [Builder.customerEligibility] to an arbitrary JSON value.
                  *
                  * You should usually call [Builder.customerEligibility] with a well-typed
-                 * [GlobalDiscount.CustomerEligibility] value instead. This method is primarily for
+                 * [Discount.CustomerEligibility] value instead. This method is primarily for
                  * setting the field to an undocumented or not yet supported value.
                  */
                 fun customerEligibility(
-                    customerEligibility: JsonField<GlobalDiscount.CustomerEligibility>
+                    customerEligibility: JsonField<Discount.CustomerEligibility>
                 ) = apply { this.customerEligibility = customerEligibility }
 
                 /** The unique discount ID */
@@ -24163,26 +24162,27 @@ private constructor(
                  * Per-currency options (flat deduction / percentage cap + minimum subtotal). Empty
                  * for discounts without any configured currency options.
                  */
-                fun currencyOptions(currencyOptions: List<GlobalDiscount.CurrencyOption>) =
+                fun currencyOptions(currencyOptions: List<Discount.CurrencyOption>) =
                     currencyOptions(JsonField.of(currencyOptions))
 
                 /**
                  * Sets [Builder.currencyOptions] to an arbitrary JSON value.
                  *
                  * You should usually call [Builder.currencyOptions] with a well-typed
-                 * `List<GlobalDiscount.CurrencyOption>` value instead. This method is primarily for
+                 * `List<Discount.CurrencyOption>` value instead. This method is primarily for
                  * setting the field to an undocumented or not yet supported value.
                  */
-                fun currencyOptions(
-                    currencyOptions: JsonField<List<GlobalDiscount.CurrencyOption>>
-                ) = apply { this.currencyOptions = currencyOptions.map { it.toMutableList() } }
+                fun currencyOptions(currencyOptions: JsonField<List<Discount.CurrencyOption>>) =
+                    apply {
+                        this.currencyOptions = currencyOptions.map { it.toMutableList() }
+                    }
 
                 /**
-                 * Adds a single [GlobalDiscount.CurrencyOption] to [currencyOptions].
+                 * Adds a single [Discount.CurrencyOption] to [currencyOptions].
                  *
                  * @throws IllegalStateException if the field was previously set to a non-list.
                  */
-                fun addCurrencyOption(currencyOption: GlobalDiscount.CurrencyOption) = apply {
+                fun addCurrencyOption(currencyOption: Discount.CurrencyOption) = apply {
                     currencyOptions =
                         (currencyOptions ?: JsonField.of(mutableListOf())).also {
                             checkKnown("currencyOptions", it).add(currencyOption)
