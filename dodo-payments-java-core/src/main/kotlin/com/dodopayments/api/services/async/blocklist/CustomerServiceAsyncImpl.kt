@@ -4,6 +4,7 @@ package com.dodopayments.api.services.async.blocklist
 
 import com.dodopayments.api.core.ClientOptions
 import com.dodopayments.api.core.RequestOptions
+import com.dodopayments.api.core.checkPathParam
 import com.dodopayments.api.core.checkRequired
 import com.dodopayments.api.core.handlers.emptyHandler
 import com.dodopayments.api.core.handlers.errorBodyHandler
@@ -138,7 +139,11 @@ class CustomerServiceAsyncImpl internal constructor(private val clientOptions: C
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("blocklist", "customers", params._pathParam(0))
+                    .addPathSegments(
+                        "blocklist",
+                        "customers",
+                        checkPathParam("entryId", params._pathParam(0)),
+                    )
                     .build()
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
@@ -208,7 +213,11 @@ class CustomerServiceAsyncImpl internal constructor(private val clientOptions: C
                 HttpRequest.builder()
                     .method(HttpMethod.DELETE)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("blocklist", "customers", params._pathParam(0))
+                    .addPathSegments(
+                        "blocklist",
+                        "customers",
+                        checkPathParam("entryId", params._pathParam(0)),
+                    )
                     .apply { params._body().ifPresent { body(json(clientOptions.jsonMapper, it)) } }
                     .build()
                     .prepareAsync(clientOptions, params)

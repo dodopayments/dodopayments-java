@@ -4,6 +4,7 @@ package com.dodopayments.api.services.blocking
 
 import com.dodopayments.api.core.ClientOptions
 import com.dodopayments.api.core.RequestOptions
+import com.dodopayments.api.core.checkPathParam
 import com.dodopayments.api.core.checkRequired
 import com.dodopayments.api.core.handlers.emptyHandler
 import com.dodopayments.api.core.handlers.errorBodyHandler
@@ -156,7 +157,10 @@ class CreditEntitlementServiceImpl internal constructor(private val clientOption
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("credit-entitlements", params._pathParam(0))
+                    .addPathSegments(
+                        "credit-entitlements",
+                        checkPathParam("id", params._pathParam(0)),
+                    )
                     .build()
                     .prepare(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
@@ -185,7 +189,10 @@ class CreditEntitlementServiceImpl internal constructor(private val clientOption
                 HttpRequest.builder()
                     .method(HttpMethod.PATCH)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("credit-entitlements", params._pathParam(0))
+                    .addPathSegments(
+                        "credit-entitlements",
+                        checkPathParam("id", params._pathParam(0)),
+                    )
                     .body(json(clientOptions.jsonMapper, params._body()))
                     .build()
                     .prepare(clientOptions, params)
@@ -243,7 +250,10 @@ class CreditEntitlementServiceImpl internal constructor(private val clientOption
                 HttpRequest.builder()
                     .method(HttpMethod.DELETE)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("credit-entitlements", params._pathParam(0))
+                    .addPathSegments(
+                        "credit-entitlements",
+                        checkPathParam("id", params._pathParam(0)),
+                    )
                     .apply { params._body().ifPresent { body(json(clientOptions.jsonMapper, it)) } }
                     .build()
                     .prepare(clientOptions, params)
@@ -267,7 +277,11 @@ class CreditEntitlementServiceImpl internal constructor(private val clientOption
                 HttpRequest.builder()
                     .method(HttpMethod.POST)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("credit-entitlements", params._pathParam(0), "undelete")
+                    .addPathSegments(
+                        "credit-entitlements",
+                        checkPathParam("id", params._pathParam(0)),
+                        "undelete",
+                    )
                     .apply { params._body().ifPresent { body(json(clientOptions.jsonMapper, it)) } }
                     .build()
                     .prepare(clientOptions, params)
