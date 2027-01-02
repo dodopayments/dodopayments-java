@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.134.3](https://github.com/dodopayments/dodopayments-java/compare/v1.134.2...v1.134.3) (2027-01-01)
+
+
+### Bug Fixes
+
+* **client:** an empty ID, "." and ".." in a path throw IllegalStateException before a request is sent ([46c2c8f](https://github.com/dodopayments/dodopayments-java/commit/46c2c8f71637f810168cffba0017772506804018))
+* **client:** the async client retries connection errors and timeouts. To limit the whole call, set the retries to 0 ([46c2c8f](https://github.com/dodopayments/dodopayments-java/commit/46c2c8f71637f810168cffba0017772506804018))
+* **client:** the text form of Headers and UnwrapWebhookParams no longer contains keys and tokens ([46c2c8f](https://github.com/dodopayments/dodopayments-java/commit/46c2c8f71637f810168cffba0017772506804018))
+* **client:** use a Retry-After header only from 0 to 60 seconds, and the normal back-off otherwise ([46c2c8f](https://github.com/dodopayments/dodopayments-java/commit/46c2c8f71637f810168cffba0017772506804018))
+* **client:** with workload identity, a request that is sent again after a 401 keeps its idempotency key ([46c2c8f](https://github.com/dodopayments/dodopayments-java/commit/46c2c8f71637f810168cffba0017772506804018))
+* **webhooks:** a webhook key that is not valid throws DodoPaymentsWebhookException. Code that catches IllegalArgumentException for this must change ([46c2c8f](https://github.com/dodopayments/dodopayments-java/commit/46c2c8f71637f810168cffba0017772506804018))
+* **webhooks:** unwrap accepts a signature header that a proxy split or joined with commas ([46c2c8f](https://github.com/dodopayments/dodopayments-java/commit/46c2c8f71637f810168cffba0017772506804018))
+
 ## [1.134.2](https://github.com/dodopayments/dodopayments-java/compare/v1.134.1...v1.134.2) (2027-01-01)
 
 
