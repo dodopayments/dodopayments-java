@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.135.0](https://github.com/dodopayments/dodopayments-java/compare/v1.134.3...v1.135.0) (2027-01-02)
+
+
+### Features
+
+* **api:** list, attach and detach the customers of a discount, with discounts().customers() ([bba90f8](https://github.com/dodopayments/dodopayments-java/commit/bba90f8b826fa7aae23af1f69151356421f89971))
+* **client:** DodoPaymentsServiceException has code(), the error code of the API, for example PREVIOUS_PAYMENT_PENDING. It is empty when the response has none ([bba90f8](https://github.com/dodopayments/dodopayments-java/commit/bba90f8b826fa7aae23af1f69151356421f89971))
+
+
+### Bug Fixes
+
+* **docs:** the samples in the README compile on Java 8, and CI checks them ([bba90f8](https://github.com/dodopayments/dodopayments-java/commit/bba90f8b826fa7aae23af1f69151356421f89971))
+
 ## [1.134.3](https://github.com/dodopayments/dodopayments-java/compare/v1.134.2...v1.134.3) (2027-01-01)
 
 
