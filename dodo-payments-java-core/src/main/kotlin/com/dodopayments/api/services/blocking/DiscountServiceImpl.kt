@@ -29,6 +29,8 @@ import com.dodopayments.api.models.discounts.DiscountRetrieveParams
 import com.dodopayments.api.models.discounts.DiscountRetrieveReservationsParams
 import com.dodopayments.api.models.discounts.DiscountRetrieveReservationsResponse
 import com.dodopayments.api.models.discounts.DiscountUpdateParams
+import com.dodopayments.api.services.blocking.discounts.CustomerService
+import com.dodopayments.api.services.blocking.discounts.CustomerServiceImpl
 import java.util.function.Consumer
 import kotlin.jvm.optionals.getOrNull
 
@@ -39,10 +41,14 @@ class DiscountServiceImpl internal constructor(private val clientOptions: Client
         WithRawResponseImpl(clientOptions)
     }
 
+    private val customers: CustomerService by lazy { CustomerServiceImpl(clientOptions) }
+
     override fun withRawResponse(): DiscountService.WithRawResponse = withRawResponse
 
     override fun withOptions(modifier: Consumer<ClientOptions.Builder>): DiscountService =
         DiscountServiceImpl(clientOptions.toBuilder().apply(modifier::accept).build())
+
+    override fun customers(): CustomerService = customers
 
     override fun create(params: DiscountCreateParams, requestOptions: RequestOptions): Discount =
         // post /discounts
@@ -91,12 +97,18 @@ class DiscountServiceImpl internal constructor(private val clientOptions: Client
         private val errorHandler: Handler<HttpResponse> =
             errorHandler(errorBodyHandler(clientOptions.jsonMapper))
 
+        private val customers: CustomerService.WithRawResponse by lazy {
+            CustomerServiceImpl.WithRawResponseImpl(clientOptions)
+        }
+
         override fun withOptions(
             modifier: Consumer<ClientOptions.Builder>
         ): DiscountService.WithRawResponse =
             DiscountServiceImpl.WithRawResponseImpl(
                 clientOptions.toBuilder().apply(modifier::accept).build()
             )
+
+        override fun customers(): CustomerService.WithRawResponse = customers
 
         private val createHandler: Handler<Discount> =
             jsonHandler<Discount>(clientOptions.jsonMapper)
