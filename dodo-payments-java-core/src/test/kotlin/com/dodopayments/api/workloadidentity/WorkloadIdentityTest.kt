@@ -9,6 +9,7 @@ import com.dodopayments.api.errors.UnauthorizedException
 import com.github.tomakehurst.wiremock.client.WireMock.absent
 import com.github.tomakehurst.wiremock.client.WireMock.equalTo
 import com.github.tomakehurst.wiremock.client.WireMock.equalToJson
+import com.github.tomakehurst.wiremock.client.WireMock.findAll
 import com.github.tomakehurst.wiremock.client.WireMock.get
 import com.github.tomakehurst.wiremock.client.WireMock.getRequestedFor
 import com.github.tomakehurst.wiremock.client.WireMock.okJson
@@ -25,6 +26,7 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import org.assertj.core.api.Assertions.assertThat
+import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
@@ -189,6 +191,29 @@ internal class WorkloadIdentityTest {
 
         verify(2, postRequestedFor(urlPathEqualTo(TOKEN_PATH)))
         verify(2, getRequestedFor(urlPathEqualTo(API_PATH)))
+    }
+
+    @Test
+    fun retryAfterUnauthorizedKeepsTheIdempotencyKey() {
+        stubExchange()
+        stubFor(get(urlPathEqualTo(API_PATH)).willReturn(status(401).withBody("{}")))
+
+        assertThrows<UnauthorizedException> { client().misc().listSupportedCountries() }
+        val keys =
+            findAll(getRequestedFor(urlPathEqualTo(API_PATH))).map {
+                it.getHeader("X-Idempotency-Key")
+            }
+        assertThatThrownBy { client().async().misc().listSupportedCountries().join() }
+            .hasCauseInstanceOf(UnauthorizedException::class.java)
+        val asyncKeys =
+            findAll(getRequestedFor(urlPathEqualTo(API_PATH)))
+                .map { it.getHeader("X-Idempotency-Key") }
+                .drop(2)
+
+        assertThat(keys).hasSize(2).doesNotContainNull()
+        assertThat(keys.distinct()).hasSize(1)
+        assertThat(asyncKeys).hasSize(2).doesNotContainNull()
+        assertThat(asyncKeys.distinct()).hasSize(1).doesNotContainAnyElementsOf(keys)
     }
 
     @Test

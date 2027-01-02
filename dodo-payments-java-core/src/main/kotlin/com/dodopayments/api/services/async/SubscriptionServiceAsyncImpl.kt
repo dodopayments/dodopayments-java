@@ -4,6 +4,7 @@ package com.dodopayments.api.services.async
 
 import com.dodopayments.api.core.ClientOptions
 import com.dodopayments.api.core.RequestOptions
+import com.dodopayments.api.core.checkPathParam
 import com.dodopayments.api.core.checkRequired
 import com.dodopayments.api.core.handlers.emptyHandler
 import com.dodopayments.api.core.handlers.errorBodyHandler
@@ -210,7 +211,10 @@ class SubscriptionServiceAsyncImpl internal constructor(private val clientOption
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("subscriptions", params._pathParam(0))
+                    .addPathSegments(
+                        "subscriptions",
+                        checkPathParam("subscriptionId", params._pathParam(0)),
+                    )
                     .build()
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
@@ -243,7 +247,10 @@ class SubscriptionServiceAsyncImpl internal constructor(private val clientOption
                 HttpRequest.builder()
                     .method(HttpMethod.PATCH)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("subscriptions", params._pathParam(0))
+                    .addPathSegments(
+                        "subscriptions",
+                        checkPathParam("subscriptionId", params._pathParam(0)),
+                    )
                     .body(json(clientOptions.jsonMapper, params._body()))
                     .build()
                     .prepareAsync(clientOptions, params)
@@ -316,7 +323,7 @@ class SubscriptionServiceAsyncImpl internal constructor(private val clientOption
                     .baseUrl(clientOptions.baseUrl())
                     .addPathSegments(
                         "subscriptions",
-                        params._pathParam(0),
+                        checkPathParam("subscriptionId", params._pathParam(0)),
                         "change-plan",
                         "scheduled",
                     )
@@ -347,7 +354,11 @@ class SubscriptionServiceAsyncImpl internal constructor(private val clientOption
                 HttpRequest.builder()
                     .method(HttpMethod.POST)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("subscriptions", params._pathParam(0), "change-plan")
+                    .addPathSegments(
+                        "subscriptions",
+                        checkPathParam("subscriptionId", params._pathParam(0)),
+                        "change-plan",
+                    )
                     .body(json(clientOptions.jsonMapper, params._body()))
                     .build()
                     .prepareAsync(clientOptions, params)
@@ -381,7 +392,11 @@ class SubscriptionServiceAsyncImpl internal constructor(private val clientOption
                 HttpRequest.builder()
                     .method(HttpMethod.POST)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("subscriptions", params._pathParam(0), "charge")
+                    .addPathSegments(
+                        "subscriptions",
+                        checkPathParam("subscriptionId", params._pathParam(0)),
+                        "charge",
+                    )
                     .body(json(clientOptions.jsonMapper, params._body()))
                     .build()
                     .prepareAsync(clientOptions, params)
@@ -417,7 +432,7 @@ class SubscriptionServiceAsyncImpl internal constructor(private val clientOption
                     .baseUrl(clientOptions.baseUrl())
                     .addPathSegments(
                         "subscriptions",
-                        params._pathParam(0),
+                        checkPathParam("subscriptionId", params._pathParam(0)),
                         "change-plan",
                         "preview",
                     )
@@ -454,7 +469,11 @@ class SubscriptionServiceAsyncImpl internal constructor(private val clientOption
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("subscriptions", params._pathParam(0), "credit-usage")
+                    .addPathSegments(
+                        "subscriptions",
+                        checkPathParam("subscriptionId", params._pathParam(0)),
+                        "credit-usage",
+                    )
                     .build()
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
@@ -487,7 +506,11 @@ class SubscriptionServiceAsyncImpl internal constructor(private val clientOption
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("subscriptions", params._pathParam(0), "upcoming-invoice")
+                    .addPathSegments(
+                        "subscriptions",
+                        checkPathParam("subscriptionId", params._pathParam(0)),
+                        "upcoming-invoice",
+                    )
                     .build()
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
@@ -521,7 +544,11 @@ class SubscriptionServiceAsyncImpl internal constructor(private val clientOption
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("subscriptions", params._pathParam(0), "usage-history")
+                    .addPathSegments(
+                        "subscriptions",
+                        checkPathParam("subscriptionId", params._pathParam(0)),
+                        "usage-history",
+                    )
                     .build()
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
@@ -593,7 +620,11 @@ class SubscriptionServiceAsyncImpl internal constructor(private val clientOption
                 HttpRequest.builder()
                     .method(HttpMethod.POST)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("subscriptions", params._pathParam(0), "update-payment-method")
+                    .addPathSegments(
+                        "subscriptions",
+                        checkPathParam("subscriptionId", params._pathParam(0)),
+                        "update-payment-method",
+                    )
                     .body(json(clientOptions.jsonMapper, params._body()))
                     .build()
                     .prepareAsync(clientOptions, params)
