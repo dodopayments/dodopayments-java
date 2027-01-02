@@ -40,7 +40,7 @@ repositories {
 }
 
 dependencies {
-    implementation("com.github.dodopayments.dodopayments-java:dodo-payments-java:1.134.3")
+    implementation("com.github.dodopayments.dodopayments-java:dodo-payments-java:1.135.0")
 }
 ```
 
@@ -57,7 +57,7 @@ dependencies {
 <dependency>
   <groupId>com.github.dodopayments.dodopayments-java</groupId>
   <artifactId>dodo-payments-java</artifactId>
-  <version>1.134.3</version>
+  <version>1.135.0</version>
 </dependency>
 ```
 
@@ -302,11 +302,17 @@ Or transfer the response content to any [`OutputStream`](https://docs.oracle.com
 
 ```java
 import com.dodopayments.api.core.http.HttpResponse;
+import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 
-try (HttpResponse response = client.invoices().preview(params)) {
-    response.body().transferTo(Files.newOutputStream(Paths.get(path)));
+try (HttpResponse response = client.invoices().preview(params);
+        OutputStream output = Files.newOutputStream(Paths.get(path))) {
+    byte[] buffer = new byte[8192];
+    int count;
+    while ((count = response.body().read(buffer)) != -1) {
+        output.write(buffer, 0, count);
+    }
 } catch (Exception e) {
     System.out.println("Something went wrong!");
     throw new RuntimeException(e);
@@ -371,6 +377,32 @@ The SDK throws custom unchecked exception types:
 
 - [`DodoPaymentsException`](dodo-payments-java-core/src/main/kotlin/com/dodopayments/api/errors/DodoPaymentsException.kt): Base class for all exceptions. Most errors will result in one of the previously mentioned ones, but completely generic errors may be thrown using the base class.
 
+`code()` of [`DodoPaymentsServiceException`](dodo-payments-java-core/src/main/kotlin/com/dodopayments/api/errors/DodoPaymentsServiceException.kt) returns the [error code](https://docs.dodopayments.com/api-reference/error-codes) of the response, if it has one. For example, a plan change fails with `PREVIOUS_PAYMENT_PENDING` while the payment of the previous plan change is not complete:
+
+```java
+import com.dodopayments.api.errors.DodoPaymentsServiceException;
+import com.dodopayments.api.models.subscriptions.SubscriptionChangePlanParams;
+import com.dodopayments.api.models.subscriptions.UpdateSubscriptionPlanReq;
+
+SubscriptionChangePlanParams params = SubscriptionChangePlanParams.builder()
+    .subscriptionId("sub_example")
+    .updateSubscriptionPlanReq(UpdateSubscriptionPlanReq.builder()
+        .productId("pdt_example")
+        .prorationBillingMode(UpdateSubscriptionPlanReq.ProrationBillingMode.PRORATED_IMMEDIATELY)
+        .quantity(1)
+        .build())
+    .build();
+
+try {
+    client.subscriptions().changePlan(params);
+} catch (DodoPaymentsServiceException e) {
+    if (!e.code().orElse("").equals("PREVIOUS_PAYMENT_PENDING")) {
+        throw e;
+    }
+    System.out.println("The payment of the previous plan change is not complete. Try again later.");
+}
+```
+
 ## Pagination
 
 The SDK defines methods that return a paginated lists of results. It provides convenient ways to access the results either one page at a time or item-by-item across all pages.
@@ -410,12 +442,12 @@ import java.util.concurrent.CompletableFuture;
 
 CompletableFuture<PaymentListPageAsync> pageFuture = client.async().payments().list();
 
-pageFuture.thenRun(page -> page.autoPager().subscribe(payment -> {
+pageFuture.thenAccept(page -> page.autoPager().subscribe(payment -> {
     System.out.println(payment);
 }));
 
 // If you need to handle errors or completion of the stream
-pageFuture.thenRun(page -> page.autoPager().subscribe(new AsyncStreamResponse.Handler<>() {
+pageFuture.thenAccept(page -> page.autoPager().subscribe(new AsyncStreamResponse.Handler<PaymentListResponse>() {
     @Override
     public void onNext(PaymentListResponse payment) {
         System.out.println(payment);
@@ -433,7 +465,7 @@ pageFuture.thenRun(page -> page.autoPager().subscribe(new AsyncStreamResponse.Ha
 }));
 
 // Or use futures
-pageFuture.thenRun(page -> page.autoPager()
+pageFuture.thenAccept(page -> page.autoPager()
     .subscribe(payment -> {
         System.out.println(payment);
     })
@@ -552,7 +584,9 @@ Requests time out after 1 minute by default.
 To set a custom timeout, configure the method call using the `timeout` method:
 
 ```java
+import com.dodopayments.api.core.RequestOptions;
 import com.dodopayments.api.models.checkoutsessions.CheckoutSessionResponse;
+import java.time.Duration;
 
 CheckoutSessionResponse checkoutSessionResponse = client.checkoutSessions().create(
   params, RequestOptions.builder().timeout(Duration.ofSeconds(30)).build()
@@ -601,7 +635,7 @@ import com.dodopayments.api.core.http.ProxyAuthenticator;
 
 DodoPaymentsClient client = DodoPaymentsOkHttpClient.builder()
     .fromEnv()
-    .proxy(...)
+    .proxy(yourProxy)
     // Or a custom implementation of `ProxyAuthenticator`.
     .proxyAuthenticator(ProxyAuthenticator.basic("username", "password"))
     .build();
@@ -703,16 +737,24 @@ The SDK is typed for convenient usage of the documented API. However, it also su
 
 ### Parameters
 
-To set undocumented parameters, call the `putAdditionalHeader`, `putAdditionalQueryParam`, or `putAdditionalBodyProperty` methods on any `Params` class:
+To set undocumented parameters, call the `putAdditionalHeader`, `putAdditionalQueryParam`, or `putAdditionalBodyProperty` methods on any `Params` class. If the body has its own class, call `putAdditionalProperty` on that class:
 
 ```java
 import com.dodopayments.api.core.JsonValue;
 import com.dodopayments.api.models.checkoutsessions.CheckoutSessionCreateParams;
+import com.dodopayments.api.models.checkoutsessions.CheckoutSessionRequest;
+import com.dodopayments.api.models.checkoutsessions.ProductItemReq;
 
 CheckoutSessionCreateParams params = CheckoutSessionCreateParams.builder()
     .putAdditionalHeader("Secret-Header", "42")
     .putAdditionalQueryParam("secret_query_param", "42")
-    .putAdditionalBodyProperty("secretProperty", JsonValue.from("42"))
+    .checkoutSessionRequest(CheckoutSessionRequest.builder()
+        .addProductCart(ProductItemReq.builder()
+            .productId("product_id")
+            .quantity(0)
+            .build())
+        .putAdditionalProperty("secretProperty", JsonValue.from("42"))
+        .build())
     .build();
 ```
 
@@ -739,6 +781,8 @@ The most straightforward way to create a [`JsonValue`](dodo-payments-java-core/s
 
 ```java
 import com.dodopayments.api.core.JsonValue;
+import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -749,29 +793,23 @@ JsonValue numberValue = JsonValue.from(42);
 JsonValue stringValue = JsonValue.from("Hello World!");
 
 // Create a JSON array value equivalent to `["Hello", "World"]`
-JsonValue arrayValue = JsonValue.from(List.of(
-  "Hello", "World"
-));
+JsonValue arrayValue = JsonValue.from(Arrays.asList("Hello", "World"));
 
 // Create a JSON object value equivalent to `{ "a": 1, "b": 2 }`
-JsonValue objectValue = JsonValue.from(Map.of(
-  "a", 1,
-  "b", 2
-));
+Map<String, Integer> numbers = new HashMap<>();
+numbers.put("a", 1);
+numbers.put("b", 2);
+JsonValue objectValue = JsonValue.from(numbers);
 
 // Create an arbitrarily nested JSON equivalent to:
 // {
 //   "a": [1, 2],
 //   "b": [3, 4]
 // }
-JsonValue complexValue = JsonValue.from(Map.of(
-  "a", List.of(
-    1, 2
-  ),
-  "b", List.of(
-    3, 4
-  )
-));
+Map<String, List<Integer>> lists = new HashMap<>();
+lists.put("a", Arrays.asList(1, 2));
+lists.put("b", Arrays.asList(3, 4));
+JsonValue complexValue = JsonValue.from(lists);
 ```
 
 Normally a `Builder` class's `build` method will throw [`IllegalStateException`](https://docs.oracle.com/javase/8/docs/api/java/lang/IllegalStateException.html) if any required parameter or property is unset.
@@ -786,12 +824,8 @@ import com.dodopayments.api.models.checkoutsessions.ProductItemReq;
 
 CheckoutSessionCreateParams params = CheckoutSessionCreateParams.builder()
     .checkoutSessionRequest(CheckoutSessionRequest.builder()
-        .addProductCart(ProductItemReq.builder()
-            .productId("product_id")
-            .quantity(0)
-            .build())
+        .productCart(JsonMissing.of())
         .build())
-    .productCart(JsonMissing.of())
     .build();
 ```
 
@@ -806,7 +840,7 @@ import java.util.Map;
 Map<String, JsonValue> additionalProperties = client.checkoutSessions().create(params)._additionalProperties();
 JsonValue secretPropertyValue = additionalProperties.get("secretProperty");
 
-String result = secretPropertyValue.accept(new JsonValue.Visitor<>() {
+String result = secretPropertyValue.accept(new JsonValue.Visitor<String>() {
     @Override
     public String visitNull() {
         return "It's null!";
@@ -833,19 +867,19 @@ To access a property's raw JSON value, which may be undocumented, call its `_` p
 import com.dodopayments.api.core.JsonField;
 import java.util.Optional;
 
-JsonField<Object> field = client.checkoutSessions().create(params)._field();
+JsonField<String> sessionId = client.checkoutSessions().create(params)._sessionId();
 
-if (field.isMissing()) {
+if (sessionId.isMissing()) {
   // The property is absent from the JSON response
-} else if (field.isNull()) {
+} else if (sessionId.isNull()) {
   // The property was set to literal null
 } else {
   // Check if value was provided as a string
   // Other methods include `asNumber()`, `asBoolean()`, etc.
-  Optional<String> jsonString = field.asString();
+  Optional<String> jsonString = sessionId.asString();
 
   // Try to deserialize into a custom type
-  MyClass myObject = field.asUnknown().orElseThrow().convert(MyClass.class);
+  MyClass myObject = sessionId.asUnknown().get().convert(MyClass.class);
 }
 ```
 
@@ -868,6 +902,7 @@ CheckoutSessionResponse checkoutSessionResponse = client.checkoutSessions().crea
 Or configure the method call to validate the response using the `responseValidation` method:
 
 ```java
+import com.dodopayments.api.core.RequestOptions;
 import com.dodopayments.api.models.checkoutsessions.CheckoutSessionResponse;
 
 CheckoutSessionResponse checkoutSessionResponse = client.checkoutSessions().create(
